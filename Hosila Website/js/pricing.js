@@ -1,10 +1,10 @@
-// Pricing page currency/term toggle + instant WhatsApp / Contact Sales routing
+// Pricing page currency/term toggle + Contact Sales routing
 const currencyBtns = document.querySelectorAll('[data-currency-btn]');
 const termBtns = document.querySelectorAll('[data-term-btn]');
 const priceDisplays = document.querySelectorAll('[data-price-display]');
 const termSuffixes = document.querySelectorAll('[data-term-suffix]');
 const termNotes = document.querySelectorAll('[data-term-note]');
-const buyLinks = document.querySelectorAll('[data-whatsapp-buy]');
+const buyLinks = document.querySelectorAll('[data-contact-buy]');
 
 const SUFFIX_MAP = { monthly: '/ month', yearly: '/ year', lifetime: 'one-time' };
 const NOTE_MAP = {
@@ -28,7 +28,7 @@ function syncPricingUI() {
     el.textContent = NOTE_MAP[activeTerm];
   });
   buyLinks.forEach((link) => {
-    const product = link.getAttribute('data-whatsapp-buy') || 'hosila-pms';
+    const product = link.getAttribute('data-contact-buy') || 'hosila-pms';
     link.setAttribute(
       'href',
       `/contact?product=${encodeURIComponent(product)}&term=${encodeURIComponent(activeTerm)}&intent=license`

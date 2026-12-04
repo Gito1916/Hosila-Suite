@@ -365,7 +365,7 @@ function buildHomepage(pmsRel, imsRel) {
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
         <a href="/downloads" class="btn btn-primary icon-trigger">${icon('download-tray', 16)}<span>Download for Windows</span></a>
-        <a href="/contact" class="btn btn-secondary icon-trigger">${icon('whatsapp', 16)}<span>Contact Sales</span></a>
+        <a href="/contact" class="btn btn-secondary icon-trigger">${icon('mail', 16)}<span>Contact Sales</span></a>
       </div>
     </div>
   </div>
@@ -891,11 +891,11 @@ function buildDownloadsPage(pmsRel, imsRel, allReleases) {
     <div class="card card-mint-edge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;background-color:var(--mint-12);">
       <div style="display:grid;gap:0.3rem;max-inline-size:36rem;">
         <h2 class="heading-md">Ready to activate your license?</h2>
-        <p style="font-size:0.94rem;color:var(--ink-80);">Message Hosila Sales on WhatsApp (<strong>09063814659</strong>) or email <strong>Hosilateam@gmail.com</strong>.</p>
+        <p style="font-size:0.94rem;color:var(--ink-80);">Email Hosila Sales at <strong>Hosilateam@gmail.com</strong> or open our contact form.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-        <a href="/contact?intent=license" class="btn btn-primary icon-trigger">${icon('whatsapp', 17)}<span>Message Sales on WhatsApp</span></a>
-        <a href="mailto:Hosilateam@gmail.com?subject=Hosila%20License%20Request" class="btn btn-secondary icon-trigger">${icon('mail', 16)}<span>Email Sales</span></a>
+        <a href="/contact?intent=license" class="btn btn-primary icon-trigger">${icon('mail', 17)}<span>Contact Sales</span></a>
+        <a href="mailto:Hosilateam@gmail.com?subject=Hosila%20License%20Request" class="btn btn-secondary icon-trigger">${icon('mail', 16)}<span>Email Hosilateam@gmail.com</span></a>
       </div>
     </div>
 
@@ -1051,7 +1051,7 @@ function buildPricingPage() {
     <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.45rem;font-size:0.92rem;color:var(--ink-80);">${featureList}</ul>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-    <a href="/contact?product=${plan.product}&amp;term=yearly&amp;intent=license" class="btn btn-primary icon-trigger" data-whatsapp-buy="${plan.product}" style="flex:1;justify-content:center;">${icon('whatsapp', 16)}<span>Pay &amp; Get License via WhatsApp</span></a>
+    <a href="/contact?product=${plan.product}&amp;term=yearly&amp;intent=license" class="btn btn-primary icon-trigger" data-contact-buy="${plan.product}" style="flex:1;justify-content:center;">${icon('mail', 16)}<span>Pay &amp; Get License via Email</span></a>
     <a href="/downloads" class="btn btn-secondary btn-sm">Download Free Trial</a>
   </div>
 </article>`;
@@ -1081,10 +1081,10 @@ function buildPricingPage() {
       <div style="display:grid;gap:0.35rem;max-inline-size:36rem;">
         <div class="eyebrow"><span class="accent-dot"></span><span>Sales &amp; Support</span></div>
         <h2 class="heading-md">Ready to get licensed?</h2>
-        <p style="font-size:0.95rem;">Message us on WhatsApp (<strong>09063814659</strong>) or email <strong>Hosilateam@gmail.com</strong>.</p>
+        <p style="font-size:0.95rem;">Email us at <strong>Hosilateam@gmail.com</strong> or use our sales form.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
-        <a href="/contact?intent=license" class="btn btn-primary btn-lg icon-trigger">${icon('whatsapp', 17)}<span>Open Sales Form</span></a>
+        <a href="/contact?intent=license" class="btn btn-primary btn-lg icon-trigger">${icon('mail', 17)}<span>Open Sales Form</span></a>
         <a href="mailto:Hosilateam@gmail.com?subject=Hosila%20Pricing%20Inquiry" class="btn btn-secondary btn-lg icon-trigger">${icon('mail', 17)}<span>Hosilateam@gmail.com</span></a>
       </div>
     </div>
@@ -1115,7 +1115,7 @@ function buildPricingPage() {
     'pricing/index.html',
     renderHtmlDocument({
       title: 'Pricing & Plans — Hosila PMS & Hosila IMS',
-      description: 'Transparent pricing for Hosila PMS and Hosila IMS. Download free for 14 days, then contact Hosila Sales on WhatsApp or email to pay and activate.',
+      description: 'Transparent pricing for Hosila PMS and Hosila IMS. Download free for 14 days, then email Hosila Sales at Hosilateam@gmail.com to pay and activate.',
       canonicalPath: '/pricing',
       schemas,
       pageScripts: ['/js/pricing.js'],
@@ -1130,24 +1130,16 @@ function buildContactPage() {
     <div style="display:grid;gap:0.65rem;max-inline-size:40rem;">
       <div class="eyebrow"><span class="accent-dot"></span><span>Sales &amp; Support</span></div>
       <h1 class="display-xl" style="font-size:clamp(2rem,4vw,3.2rem);">Contact Hosila Sales</h1>
-      <p style="font-size:1.06rem;color:var(--ink-80);">Message us on WhatsApp or email to pay for a license, request support, or book a demo.</p>
+      <p style="font-size:1.06rem;color:var(--ink-80);">Email our team to pay for a license, request support, or book a demo.</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;">
-      <a href="https://wa.me/2349063814659" target="_blank" rel="noopener noreferrer" class="card card-interactive icon-trigger" style="display:flex;align-items:flex-start;gap:0.9rem;">
-        <span class="icon-frame" style="padding:0.65rem;">${icon('whatsapp', 22)}</span>
-        <div style="display:grid;gap:0.2rem;">
-          <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-accent-ink);">Sales WhatsApp</div>
-          <div class="mono" style="font-size:1.1rem;font-weight:700;color:var(--color-ink);">09063814659</div>
-          <div style="font-size:0.88rem;color:var(--ink-65);">Fastest way to pay for a license or ask for support.</div>
-        </div>
-      </a>
+    <div style="display:grid;grid-template-columns:1fr;gap:1rem;">
       <a href="mailto:Hosilateam@gmail.com" class="card card-interactive icon-trigger" style="display:flex;align-items:flex-start;gap:0.9rem;">
         <span class="icon-frame" style="padding:0.65rem;">${icon('mail', 22)}</span>
         <div style="display:grid;gap:0.2rem;">
           <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-accent-ink);">Sales Email</div>
           <div style="font-size:1.05rem;font-weight:700;color:var(--color-ink);word-break:break-word;">Hosilateam@gmail.com</div>
-          <div style="font-size:0.88rem;color:var(--ink-65);">Send invoices, multi-property requests, or inquiries.</div>
+          <div style="font-size:0.88rem;color:var(--ink-65);">Send license requests, payment confirmations, or support inquiries.</div>
         </div>
       </a>
     </div>
@@ -1155,13 +1147,13 @@ function buildContactPage() {
     <div class="card card-elevated" style="display:grid;gap:1.5rem;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
         <div>
-          <h2 class="heading-md">Send a Pre-filled WhatsApp Message</h2>
-          <p style="font-size:0.92rem;margin-block-start:0.2rem;">Complete the fields below and jump straight into WhatsApp DM with all your details ready.</p>
+          <h2 class="heading-md">Send a Pre-filled Email</h2>
+          <p style="font-size:0.92rem;margin-block-start:0.2rem;">Complete the fields below to prepare an email to Hosilateam@gmail.com with all your details ready.</p>
         </div>
-        <span class="badge badge-mint">Instant WhatsApp DM</span>
+        <span class="badge badge-mint">Direct Email</span>
       </div>
 
-      <form id="contact-whatsapp-form" novalidate style="display:grid;gap:1.15rem;">
+      <form id="contact-email-form" novalidate style="display:grid;gap:1.15rem;">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;">
           <div class="form-field">
             <label for="ct-name">Your Full Name *</label>
@@ -1220,15 +1212,15 @@ function buildContactPage() {
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;padding-block-start:0.5rem;border-block-start:1px solid var(--ink-08);">
-          <button type="submit" id="ct-submit" class="btn btn-primary btn-lg icon-trigger">${icon('whatsapp', 18)}<span>Continue to WhatsApp Chat</span></button>
-          <a id="ct-email-btn" href="mailto:Hosilateam@gmail.com" class="btn btn-secondary btn-lg icon-trigger">${icon('mail', 17)}<span>Send via Email Instead</span></a>
+          <button type="submit" id="ct-submit" class="btn btn-primary btn-lg icon-trigger">${icon('mail', 18)}<span>Open Email Draft</span></button>
+          <button type="button" id="ct-copy-btn" class="btn btn-secondary btn-lg icon-trigger">${icon('copy', 17)}<span>Copy Message</span></button>
         </div>
       </form>
 
       <p id="ct-live-status" aria-live="polite" style="font-size:0.9rem;font-weight:600;color:var(--color-accent-ink);margin:0;min-block-size:1.25rem;"></p>
 
       <div id="ct-preview-box" hidden class="card-subtle" style="display:grid;gap:0.5rem;">
-        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-45);">Your Pre-filled WhatsApp Message</div>
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-45);">Your Pre-filled Email Message</div>
         <pre id="ct-preview-text" class="mono" style="margin:0;white-space:pre-wrap;font-size:0.85rem;line-height:1.55;color:var(--color-ink);"></pre>
       </div>
     </div>
@@ -1241,7 +1233,7 @@ function buildContactPage() {
       '@type': 'ContactPage',
       name: 'Contact Hosila Sales & Support',
       url: `${SITE_URL}/contact`,
-      description: 'Contact Hosila Sales via WhatsApp (09063814659) or email (Hosilateam@gmail.com) to purchase a license, activate Hosila PMS or IMS, or request support.',
+      description: 'Email Hosila Sales at Hosilateam@gmail.com to purchase a license, activate Hosila PMS or IMS, or request support.',
     },
     breadcrumbSchema([
       { name: 'Home', path: '/' },
@@ -1253,7 +1245,7 @@ function buildContactPage() {
     'contact/index.html',
     renderHtmlDocument({
       title: 'Contact Sales & Support — Hosila Software',
-      description: 'Message Hosila Sales on WhatsApp (09063814659) or email Hosilateam@gmail.com to pay for a license, request support, or book a setup demo.',
+      description: 'Email Hosila Sales at Hosilateam@gmail.com to pay for a license, request support, or book a setup demo.',
       canonicalPath: '/contact',
       schemas,
       pageScripts: ['/js/contact.js'],

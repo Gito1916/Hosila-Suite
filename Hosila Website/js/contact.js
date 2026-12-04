@@ -1,5 +1,4 @@
-// Contact Sales & Instant WhatsApp Pre-filled DM Form
-const WHATSAPP_NUMBER = '2349063814659';
+// Contact Sales & Pre-filled Email Form
 const SALES_EMAIL = 'Hosilateam@gmail.com';
 
 const PRODUCT_LABELS = {
@@ -24,7 +23,7 @@ const TERM_LABELS = {
   undecided: 'Not sure yet — advise me',
 };
 
-const form = document.getElementById('contact-whatsapp-form');
+const form = document.getElementById('contact-email-form');
 if (form) {
   const nameInput = document.getElementById('ct-name');
   const bizInput = document.getElementById('ct-business');
@@ -37,7 +36,7 @@ if (form) {
   const statusEl = document.getElementById('ct-live-status');
   const previewBox = document.getElementById('ct-preview-box');
   const previewText = document.getElementById('ct-preview-text');
-  const emailBtn = document.getElementById('ct-email-btn');
+  const copyBtn = document.getElementById('ct-copy-btn');
 
   // Pre-fill from query string (?product=hosila-pms&term=yearly&intent=license)
   const params = new URLSearchParams(window.location.search);
@@ -100,15 +99,14 @@ if (form) {
     return lines.join('\n');
   }
 
+  function buildMailtoUrl(msg) {
+    const subject = `Hosila Inquiry — ${PRODUCT_LABELS[productSelect?.value] || 'Hosila'} (${INTENT_LABELS[intentSelect?.value] || 'Sales'})`;
+    return `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+  }
+
   function updatePreview() {
     const msg = buildMessage();
     if (previewText) previewText.textContent = msg;
-    if (emailBtn) {
-      const subject = encodeURIComponent(
-        `Hosila Inquiry — ${PRODUCT_LABELS[productSelect?.value] || 'Hosila'} (${INTENT_LABELS[intentSelect?.value] || 'Sales'})`
-      );
-      emailBtn.href = `mailto:${SALES_EMAIL}?subject=${subject}&body=${encodeURIComponent(msg)}`;
-    }
   }
 
   function validateForm() {
@@ -150,6 +148,31 @@ if (form) {
     if (bizInput.value.trim().length > 0) setFieldError(bizInput, 'ct-business-err', bizInput.value.trim().length < 2);
   });
 
+  copyBtn?.addEventListener('click', async () => {
+    const msg = buildMessage();
+    if (previewBox) previewBox.hidden = false;
+    try {
+      await navigator.clipboard.writeText(`To: ${SALES_EMAIL}\n\n${msg}`);
+      const label = copyBtn.querySelector('span:last-child');
+      if (label) {
+        const orig = label.textContent;
+        label.textContent = 'Copied!';
+        setTimeout(() => {
+          label.textContent = orig;
+        }, 1600);
+      }
+      if (statusEl) {
+        statusEl.style.color = 'var(--color-accent-ink)';
+        statusEl.textContent = `Message copied. Send it to ${SALES_EMAIL} from your email app.`;
+      }
+    } catch {
+      if (statusEl) {
+        statusEl.style.color = 'var(--color-accent-ink)';
+        statusEl.textContent = `Copy the preview below and send it to ${SALES_EMAIL}.`;
+      }
+    }
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (statusEl) statusEl.textContent = '';
@@ -157,7 +180,7 @@ if (form) {
     if (!validateForm()) {
       if (statusEl) {
         statusEl.style.color = 'var(--color-danger-ink)';
-        statusEl.textContent = 'Please enter your name and hotel or business name before opening WhatsApp.';
+        statusEl.textContent = 'Please enter your name and hotel or business name before opening your email app.';
       }
       const firstInvalid = form.querySelector('[aria-invalid="true"]');
       if (firstInvalid instanceof HTMLElement) firstInvalid.focus();
@@ -165,13 +188,13 @@ if (form) {
     }
 
     const msg = buildMessage();
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    const mailtoUrl = buildMailtoUrl(msg);
     if (previewBox) previewBox.hidden = false;
     if (statusEl) {
       statusEl.style.color = 'var(--color-accent-ink)';
-      statusEl.innerHTML = `Opening WhatsApp chat with Hosila Sales (09063814659)... <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Click here if it did not open automatically</a>.`;
+      statusEl.innerHTML = `Opening email draft to ${SALES_EMAIL}... <a href="${mailtoUrl}" style="text-decoration:underline;">Click here if it did not open automatically</a>.`;
     }
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    window.location.href = mailtoUrl;
   });
 
   syncPlanVisibility();

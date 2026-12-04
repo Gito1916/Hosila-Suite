@@ -32,7 +32,6 @@ const ICON_BODIES = {
   'check-circle': `<circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.8-4.8" stroke="var(--color-accent-ink)" />`,
   'swap-pc': `<rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /><path d="m9 10 2-2 4 4" class="swap-arrows" stroke="var(--color-accent-ink)" />`,
   copy: `<rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />`,
-  whatsapp: `<path d="M21 11.5a8.5 8.5 0 0 1-12.55 7.47L3 20.5l1.6-5.15A8.5 8.5 0 1 1 21 11.5Z" /><path d="M9.5 9.2c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.4.5-2.6.1-1.6-.6-3.4-2.1-4.3-3.9-.6-1.2-.5-2.2 0-3Z" stroke="var(--color-accent-ink)" />`,
   mail: `<rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" stroke="var(--color-accent-ink)" />`,
 };
 
@@ -203,7 +202,7 @@ export function renderHeader(canonicalPath) {
       </ul>
       <div style="display:grid;gap:0.6rem;border-block-start:1px solid var(--ink-10);padding-block-start:1rem;">
         <a href="/downloads" class="btn btn-primary" style="width:100%;">Download for Windows</a>
-        <a href="/contact" class="btn btn-secondary" style="width:100%;">Contact Sales on WhatsApp</a>
+        <a href="/contact" class="btn btn-secondary" style="width:100%;">Contact Sales</a>
       </div>
     </nav>
   </div>
@@ -248,7 +247,6 @@ export function renderFooter() {
         <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-45);">Sales &amp; Support</div>
         <a href="/pricing" class="nav-link" style="padding:0.2rem 0;">Pricing &amp; Plans</a>
         <a href="/contact" class="nav-link" style="padding:0.2rem 0;">Contact Sales Form</a>
-        <a href="https://wa.me/2349063814659" target="_blank" rel="noopener noreferrer" class="nav-link" style="padding:0.2rem 0;">WhatsApp: 09063814659</a>
         <a href="mailto:Hosilateam@gmail.com" class="nav-link" style="padding:0.2rem 0;">Hosilateam@gmail.com</a>
       </div>
     </div>

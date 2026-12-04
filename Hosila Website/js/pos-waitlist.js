@@ -1,5 +1,5 @@
-// Hosila POS Early-Access Waitlist Form -> Instant WhatsApp DM (100% static-compatible)
-const WHATSAPP_NUMBER = '2349063814659';
+// Hosila POS Early-Access Waitlist Form -> Email draft (100% static-compatible)
+const SALES_EMAIL = 'Hosilateam@gmail.com';
 const form = document.getElementById('pos-waitlist-form');
 const emailInput = document.getElementById('wl-email');
 const bizInput = document.getElementById('wl-biz');
@@ -45,9 +45,10 @@ if (form && emailInput && statusEl) {
       ...(biz ? [`Business / Venue: ${biz}`] : []),
     ].join('\n');
 
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-    statusEl.innerHTML = `Opening WhatsApp to register your venue... <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">Open WhatsApp</a>`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    const subject = 'Hosila POS Early-Access Request';
+    const mailtoUrl = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+    statusEl.innerHTML = `Opening your email app to register your venue... <a href="${mailtoUrl}" style="text-decoration:underline;">Open Email Draft</a>`;
+    window.location.href = mailtoUrl;
     form.reset();
   });
 }

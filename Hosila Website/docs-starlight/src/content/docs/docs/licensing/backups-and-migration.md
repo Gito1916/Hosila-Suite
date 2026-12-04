@@ -20,5 +20,5 @@ If you upgrade or replace your main reception or store computer:
 
 1. Install Hosila on the replacement Windows computer and note the new **Machine ID** (`HSLA-XXXX-XXXX-XXXX`) shown on the Activation screen.
 2. Restore your latest backup onto the replacement computer so all your records carry over cleanly.
-3. Contact Hosila Support via the [Contact Sales & Support form](/contact) (select **Move License to a New Computer**), or message **WhatsApp: 09063814659** / **Hosilateam@gmail.com** with your business name and new Machine ID.
+3. Contact Hosila Support via the [Contact Sales & Support form](/contact) (select **Move License to a New Computer**), or email **Hosilateam@gmail.com** with your business name and new Machine ID.
 4. Our team will issue your replacement computer's activation key so your remaining license period carries over smoothly.
