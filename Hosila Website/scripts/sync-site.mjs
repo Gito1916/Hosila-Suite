@@ -504,12 +504,12 @@ function buildPmsPage(pmsRel) {
       <div class="card icon-trigger" data-stagger-item style="display:grid;gap:0.65rem;">
         ${icon('restaurant-docket', 22, { drawn: true })}
         <h3>Hotel Restaurant &amp; Bar</h3>
-        <p style="font-size:0.92rem;">Open restaurant tables, post room-service orders straight to guest room bills, print kitchen order dockets, or turn the dining module off for room-only lodges.</p>
+        <p style="font-size:0.92rem;">Open tables, post room-service orders straight to guest room bills, print kitchen dockets, and bulk-import menus from CSV or Excel with item codes and serving units.</p>
       </div>
       <div class="card icon-trigger" data-stagger-item style="display:grid;gap:0.65rem;">
         ${icon('lock-rbac', 22, { drawn: true })}
-        <h3>Clear Staff Permissions</h3>
-        <p style="font-size:0.92rem;">Dedicated roles for Management, Accountant, Auditor, Front Desk, and Restaurant. Sensitive actions like voids and waivers stay protected behind manager approval.</p>
+        <h3>Clear Staff Permissions &amp; Sales</h3>
+        <p style="font-size:0.92rem;">Dedicated staff roles with built-in password reset and Host PC recovery, plus itemized Restaurant Sales and Room Sales reporting in Finance.</p>
       </div>
     </div>
 

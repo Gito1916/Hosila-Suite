@@ -49,6 +49,7 @@ export interface HotelSettings {
   tax_applies_to: TaxAppliesTo;
   tax_rules: TaxRuleRow[];
   pos_enabled: number;
+  lan_sync_enabled: number;
   email_enabled: number;
   email_on_reservation: number;
   email_on_checkin: number;
@@ -411,6 +412,9 @@ function ensureSettingsColumns(): void {
   if (!names.has('tax_applies_to')) {
     db.exec("ALTER TABLE settings ADD COLUMN tax_applies_to TEXT NOT NULL DEFAULT 'both'");
   }
+  if (!names.has('pos_enabled')) {
+    db.exec('ALTER TABLE settings ADD COLUMN pos_enabled INTEGER NOT NULL DEFAULT 1');
+  }
   if (!names.has('email_enabled')) {
     db.exec('ALTER TABLE settings ADD COLUMN email_enabled INTEGER NOT NULL DEFAULT 1');
   }
@@ -441,6 +445,9 @@ function ensureSettingsColumns(): void {
   }
   if (!names.has('last_night_audit_at')) {
     db.exec("ALTER TABLE settings ADD COLUMN last_night_audit_at TEXT NOT NULL DEFAULT ''");
+  }
+  if (!names.has('lan_sync_enabled')) {
+    db.exec('ALTER TABLE settings ADD COLUMN lan_sync_enabled INTEGER NOT NULL DEFAULT 1');
   }
   if (!names.has('currency_migrated_ngn')) {
     db.exec('ALTER TABLE settings ADD COLUMN currency_migrated_ngn INTEGER NOT NULL DEFAULT 0');
@@ -745,6 +752,17 @@ function ensureEmailLogsColumns(): void {
   }
 }
 
+function ensureMenuItemsColumns(): void {
+  const cols = db.prepare('PRAGMA table_info(menu_items)').all() as Array<{ name: string }>;
+  const names = new Set(cols.map((c) => c.name));
+  if (!names.has('item_code')) {
+    db.exec("ALTER TABLE menu_items ADD COLUMN item_code TEXT NOT NULL DEFAULT ''");
+  }
+  if (!names.has('unit')) {
+    db.exec("ALTER TABLE menu_items ADD COLUMN unit TEXT NOT NULL DEFAULT 'Portion'");
+  }
+}
+
 export function initDatabase(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -932,8 +950,10 @@ export function initDatabase(): void {
 
     CREATE TABLE IF NOT EXISTS menu_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_code TEXT NOT NULL DEFAULT '',
       name TEXT NOT NULL,
       category TEXT NOT NULL,
+      unit TEXT NOT NULL DEFAULT 'Portion',
       price REAL NOT NULL,
       available INTEGER NOT NULL DEFAULT 1,
       description TEXT NOT NULL DEFAULT ''
@@ -1025,6 +1045,7 @@ export function initDatabase(): void {
   ensurePosOrdersColumns();
   ensureShiftsAndFinanceColumns();
   ensureEmailLogsColumns();
+  ensureMenuItemsColumns();
   ensureStaysSchema();
 
   const existingSettings = db.prepare('SELECT id FROM settings WHERE id = 1').get();
@@ -1319,7 +1340,7 @@ export function getSettings(): HotelSettings {
       `SELECT hotel_name, hotel_tagline, hotel_address, hotel_phone, hotel_email, hotel_website, hotel_logo_url,
               check_in_time, check_out_time, tax_id, currency_symbol,
               tax_enabled, tax_name, tax_rate, tax_mode, tax_applies_to,
-              pos_enabled, email_enabled, email_on_reservation, email_on_checkin, email_on_checkout,
+              pos_enabled, COALESCE(lan_sync_enabled, 1) AS lan_sync_enabled, email_enabled, email_on_reservation, email_on_checkin, email_on_checkout,
               resend_from_email,
               business_date, night_audit_enabled, night_audit_time, auto_backup_after_audit,
               backup_retention_count, last_night_audit_date, last_night_audit_at
@@ -1948,5 +1969,201 @@ export function computeReports(fromDate: string, toDate: string) {
     expenseByCategory,
     expenses: periodExpenses,
     extraIncome: periodExtraIncome,
+  };
+}
+
+export function computeSalesReport(fromDate: string, toDate: string) {
+  const menuRows = db.prepare('SELECT item_code, name, unit FROM menu_items').all() as Array<{
+    item_code: string;
+    name: string;
+    unit: string;
+  }>;
+  const menuLookup = new Map<string, { itemCode: string; unit: string }>();
+  for (const m of menuRows) {
+    menuLookup.set(m.name.trim().toLowerCase(), {
+      itemCode: (m.item_code || '').trim(),
+      unit: (m.unit || 'Portion').trim() || 'Portion',
+    });
+  }
+
+  const posOrders = db
+    .prepare(
+      `SELECT items_json
+       FROM pos_orders
+       WHERE COALESCE(voided, 0) = 0
+         AND substr(created_at, 1, 10) >= ?
+         AND substr(created_at, 1, 10) <= ?`
+    )
+    .all(fromDate, toDate) as Array<{ items_json: string }>;
+
+  const restaurantMap = new Map<
+    string,
+    {
+      itemCode: string;
+      item: string;
+      unit: string;
+      unitPrice: number;
+      unitsSold: number;
+      totalAmount: number;
+    }
+  >();
+
+  const upsertRestaurantRow = (
+    itemCode: string,
+    item: string,
+    unit: string,
+    unitPrice: number,
+    qty: number,
+    lineTotal: number
+  ) => {
+    const cleanPrice = roundMoney(unitPrice);
+    const key = `${itemCode.toLowerCase()}||${item.toLowerCase()}||${unit.toLowerCase()}||${cleanPrice}`;
+    const existing = restaurantMap.get(key);
+    if (existing) {
+      existing.unitsSold += qty;
+      existing.totalAmount = roundMoney(existing.totalAmount + lineTotal);
+    } else {
+      restaurantMap.set(key, {
+        itemCode,
+        item,
+        unit,
+        unitPrice: cleanPrice,
+        unitsSold: qty,
+        totalAmount: roundMoney(lineTotal),
+      });
+    }
+  };
+
+  for (const order of posOrders) {
+    let items: Array<{ item_code?: string; name?: string; unit?: string; qty?: number; price?: number }> = [];
+    try {
+      const parsed = JSON.parse(order.items_json);
+      if (Array.isArray(parsed)) items = parsed;
+    } catch {
+      items = [];
+    }
+    for (const raw of items) {
+      const itemName = String(raw?.name ?? '').trim();
+      const qty = Number(raw?.qty) || 0;
+      const price = Number(raw?.price) || 0;
+      if (!itemName || qty <= 0) continue;
+      const meta = menuLookup.get(itemName.toLowerCase());
+      const itemCode = String(raw?.item_code ?? meta?.itemCode ?? '').trim();
+      const unit = String(raw?.unit ?? meta?.unit ?? 'Portion').trim() || 'Portion';
+      upsertRestaurantRow(itemCode, itemName, unit, price, qty, qty * price);
+    }
+  }
+
+  const manualRestCharges = db
+    .prepare(
+      `SELECT description, reference_code, quantity, unit_price, amount
+       FROM folio_charges
+       WHERE category = 'restaurant_manual'
+         AND voided = 0
+         AND substr(posted_at, 1, 10) >= ?
+         AND substr(posted_at, 1, 10) <= ?`
+    )
+    .all(fromDate, toDate) as Array<{
+    description: string;
+    reference_code: string;
+    quantity: number;
+    unit_price: number;
+    amount: number;
+  }>;
+
+  for (const fc of manualRestCharges) {
+    const itemName = (fc.description || 'Manual Restaurant Charge').trim();
+    const meta = menuLookup.get(itemName.toLowerCase());
+    const qty = Number(fc.quantity) || 1;
+    const unitPrice = Number(fc.unit_price) || Number(fc.amount) / Math.max(qty, 1);
+    upsertRestaurantRow(
+      meta?.itemCode || fc.reference_code || '',
+      itemName,
+      meta?.unit || 'Order',
+      unitPrice,
+      qty,
+      Number(fc.amount) || 0
+    );
+  }
+
+  const restaurantSales = Array.from(restaurantMap.values()).sort((a, b) => b.totalAmount - a.totalAmount);
+  const restaurantTotals = {
+    unitsSold: restaurantSales.reduce((s, r) => s + r.unitsSold, 0),
+    totalAmount: roundMoney(restaurantSales.reduce((s, r) => s + r.totalAmount, 0)),
+  };
+
+  const roomCharges = db
+    .prepare(
+      `SELECT fc.quantity, fc.unit_price, fc.amount,
+              COALESCE(r.room_number, 'Unassigned') AS room_number,
+              COALESCE(r.room_type, s.requested_room_type, 'Standard') AS category,
+              COALESCE(r.nightly_rate, fc.unit_price) AS rack_rate
+       FROM folio_charges fc
+       JOIN stays s ON s.id = fc.stay_id
+       LEFT JOIN rooms r ON r.id = s.room_id
+       WHERE fc.category = 'room'
+         AND fc.voided = 0
+         AND substr(fc.posted_at, 1, 10) >= ?
+         AND substr(fc.posted_at, 1, 10) <= ?`
+    )
+    .all(fromDate, toDate) as Array<{
+    quantity: number;
+    unit_price: number;
+    amount: number;
+    room_number: string;
+    category: string;
+    rack_rate: number;
+  }>;
+
+  const roomMap = new Map<
+    string,
+    {
+      room: string;
+      category: string;
+      rackRate: number;
+      rateSold: number;
+      unitsSold: number;
+      totalSales: number;
+    }
+  >();
+
+  for (const rc of roomCharges) {
+    const room = rc.room_number || 'Unassigned';
+    const category = rc.category || 'Standard';
+    const rackRate = roundMoney(Number(rc.rack_rate) || Number(rc.unit_price) || 0);
+    const rateSold = roundMoney(Number(rc.unit_price) || 0);
+    const qty = Number(rc.quantity) || 0;
+    const total = roundMoney(Number(rc.amount) || 0);
+
+    const key = `${room}||${category}||${rackRate}||${rateSold}`;
+    const existing = roomMap.get(key);
+    if (existing) {
+      existing.unitsSold += qty;
+      existing.totalSales = roundMoney(existing.totalSales + total);
+    } else {
+      roomMap.set(key, {
+        room,
+        category,
+        rackRate,
+        rateSold,
+        unitsSold: qty,
+        totalSales: total,
+      });
+    }
+  }
+
+  const roomSales = Array.from(roomMap.values()).sort((a, b) => b.totalSales - a.totalSales);
+  const roomTotals = {
+    unitsSold: roomSales.reduce((s, r) => s + r.unitsSold, 0),
+    totalSales: roundMoney(roomSales.reduce((s, r) => s + r.totalSales, 0)),
+  };
+
+  return {
+    fromDate,
+    toDate,
+    restaurantSales,
+    restaurantTotals,
+    roomSales,
+    roomTotals,
   };
 }

@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Clock, Download, Plus, Printer, RotateCcw } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ArrowUpRight,
+  Clock,
+  Download,
+  Plus,
+  Printer,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -18,12 +29,14 @@ import type {
   ExtraIncome,
   HotelSettings,
   ReportSummary,
+  SalesReportResponse,
   StaffRole,
   Stay,
 } from '../types';
 import { ACCOUNT_TYPE_LABELS, EVENT_TYPE_LABELS, isoDateDaysAgo } from '../utils/constants';
 import { getLocalTodayIso, validateDateRange, validateTransactionDate } from '../utils/dateValidation';
 import { exportToExcelXlsx } from '../utils/excelExport';
+import { printStructuredTable } from '../utils/tablePrint';
 import {
   LedgerAndAuditTab,
   NightAuditBackupsTab,
@@ -77,13 +90,24 @@ export function FinanceView({
   const [fromDate, setFromDate] = useState(isoDateDaysAgo(29));
   const [toDate, setToDate] = useState(todayIso);
   const [report, setReport] = useState<ReportSummary | null>(null);
+  const [salesReport, setSalesReport] = useState<SalesReportResponse | null>(null);
   const [accounting, setAccounting] = useState<AccountingOverview | null>(null);
   const [accountingRefreshTick, setAccountingRefreshTick] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'ledger_audit' | 'expenses' | 'night_audit'
+    'overview' | 'sales' | 'ledger_audit' | 'expenses' | 'night_audit'
   >('overview');
+  const [salesSubTab, setSalesSubTab] = useState<'restaurant' | 'rooms'>('restaurant');
+  const [salesSearch, setSalesSearch] = useState('');
+  const [restSortBy, setRestSortBy] = useState<
+    'itemCode' | 'item' | 'unit' | 'unitPrice' | 'unitsSold' | 'totalAmount'
+  >('totalAmount');
+  const [restSortDir, setRestSortDir] = useState<'asc' | 'desc'>('desc');
+  const [roomSortBy, setRoomSortBy] = useState<
+    'room' | 'category' | 'rateSold' | 'unitsSold' | 'totalSales'
+  >('totalSales');
+  const [roomSortDir, setRoomSortDir] = useState<'asc' | 'desc'>('desc');
   const [ledgerSubView, setLedgerSubView] = useState<LedgerAuditSubView>('clearing');
   const [clearingMode, setClearingMode] = useState<'charges' | 'payments'>('charges');
 
@@ -174,16 +198,19 @@ export function FinanceView({
       setLoading(true);
       try {
         const qs = `from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(toDate)}`;
-        const [repRes, acctRes] = await Promise.all([
+        const [repRes, acctRes, salesRes] = await Promise.all([
           authFetch(`/api/reports/summary?${qs}`),
           authFetch(`/api/accounting/overview?${qs}`),
+          authFetch(`/api/reports/sales?${qs}`),
         ]);
         const repData = await repRes.json();
         if (!repRes.ok) throw new Error(repData.error ?? 'Failed to load financial report');
         const acctData = acctRes.ok ? await acctRes.json() : null;
+        const salesData = salesRes.ok ? await salesRes.json() : null;
         if (active) {
           setReport(repData as ReportSummary);
           if (acctData) setAccounting(acctData as AccountingOverview);
+          if (salesData) setSalesReport(salesData as SalesReportResponse);
           setError(null);
         }
       } catch (err) {
@@ -331,7 +358,92 @@ export function FinanceView({
   const hasUnpaidPosTabs = Boolean(report && report.kpis.unpaidPosTabsCount > 0);
   const kpiCount = 5 + (showTaxMetric ? 1 : 0) + (hasUnpaidPosTabs ? 1 : 0);
 
+  function handleSortRestaurantSales(
+    col: 'itemCode' | 'item' | 'unit' | 'unitPrice' | 'unitsSold' | 'totalAmount'
+  ) {
+    if (restSortBy === col) {
+      setRestSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setRestSortBy(col);
+      setRestSortDir(
+        col === 'unitPrice' || col === 'unitsSold' || col === 'totalAmount' ? 'desc' : 'asc'
+      );
+    }
+  }
+
+  function handleSortRoomSales(col: 'room' | 'category' | 'rateSold' | 'unitsSold' | 'totalSales') {
+    if (roomSortBy === col) {
+      setRoomSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setRoomSortBy(col);
+      setRoomSortDir(
+        col === 'rateSold' || col === 'unitsSold' || col === 'totalSales' ? 'desc' : 'asc'
+      );
+    }
+  }
+
+  const visibleRestaurantSales = useMemo(() => {
+    const list = salesReport?.restaurantSales ?? [];
+    const q = salesSearch.trim().toLowerCase();
+    const filtered = q
+      ? list.filter(
+          (r) =>
+            r.item.toLowerCase().includes(q) ||
+            r.itemCode.toLowerCase().includes(q) ||
+            r.unit.toLowerCase().includes(q)
+        )
+      : list;
+    const mult = restSortDir === 'desc' ? -1 : 1;
+    return [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (restSortBy === 'itemCode') cmp = a.itemCode.localeCompare(b.itemCode);
+      else if (restSortBy === 'item') cmp = a.item.localeCompare(b.item);
+      else if (restSortBy === 'unit') cmp = a.unit.localeCompare(b.unit);
+      else if (restSortBy === 'unitPrice') cmp = a.unitPrice - b.unitPrice;
+      else if (restSortBy === 'unitsSold') cmp = a.unitsSold - b.unitsSold;
+      else cmp = a.totalAmount - b.totalAmount;
+      if (cmp !== 0) return cmp * mult;
+      return a.item.localeCompare(b.item);
+    });
+  }, [salesReport, salesSearch, restSortBy, restSortDir]);
+
+  const visibleRestaurantTotals = useMemo(() => {
+    const unitsSold = visibleRestaurantSales.reduce((s, r) => s + r.unitsSold, 0);
+    const totalAmount = Math.round(visibleRestaurantSales.reduce((s, r) => s + r.totalAmount, 0) * 100) / 100;
+    return { unitsSold, totalAmount };
+  }, [visibleRestaurantSales]);
+
+  const visibleRoomSales = useMemo(() => {
+    const list = salesReport?.roomSales ?? [];
+    const q = salesSearch.trim().toLowerCase();
+    const filtered = q
+      ? list.filter((r) => r.room.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
+      : list;
+    const mult = roomSortDir === 'desc' ? -1 : 1;
+    return [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (roomSortBy === 'room') cmp = a.room.localeCompare(b.room, undefined, { numeric: true });
+      else if (roomSortBy === 'category') cmp = a.category.localeCompare(b.category);
+      else if (roomSortBy === 'rateSold') cmp = a.rateSold - b.rateSold;
+      else if (roomSortBy === 'unitsSold') cmp = a.unitsSold - b.unitsSold;
+      else cmp = a.totalSales - b.totalSales;
+      if (cmp !== 0) return cmp * mult;
+      return a.room.localeCompare(b.room, undefined, { numeric: true });
+    });
+  }, [salesReport, salesSearch, roomSortBy, roomSortDir]);
+
+  const visibleRoomTotals = useMemo(() => {
+    const unitsSold = visibleRoomSales.reduce((s, r) => s + r.unitsSold, 0);
+    const totalSales = Math.round(visibleRoomSales.reduce((s, r) => s + r.totalSales, 0) * 100) / 100;
+    return { unitsSold, totalSales };
+  }, [visibleRoomSales]);
+
   function getActiveExportTooltip(): string {
+    if (activeTab === 'sales') {
+      return salesSubTab === 'restaurant'
+        ? 'Export the Restaurant Sales table (exact visible rows & sort order) as an Excel (.xlsx) file.'
+        : 'Export the Room Sales table (exact visible rows & sort order) as an Excel (.xlsx) file.';
+    }
     if (activeTab === 'expenses') {
       return 'Export the Expenses ledger for the selected date range as an Excel (.xlsx) file.';
     }
@@ -360,6 +472,46 @@ export function FinanceView({
 
   function exportFinanceExcel() {
     if (!report || dateRangeError) return;
+
+    if (activeTab === 'sales') {
+      if (salesSubTab === 'restaurant') {
+        exportToExcelXlsx(
+          `hosila-restaurant-sales-${fromDate}-to-${toDate}.xlsx`,
+          'Restaurant Sales',
+          ['Item Code', 'Item', 'Units', 'Unit Price', 'Units Sold', 'Total Amount'],
+          [
+            ...visibleRestaurantSales.map((r) => [
+              r.itemCode || '—',
+              r.item,
+              r.unit,
+              Number(r.unitPrice.toFixed(2)),
+              r.unitsSold,
+              Number(r.totalAmount.toFixed(2)),
+            ]),
+            ['TOTAL', `${visibleRestaurantSales.length} items`, '', '', visibleRestaurantTotals.unitsSold, visibleRestaurantTotals.totalAmount],
+          ],
+          `${settings.hotel_name} — Restaurant Sales (${fromDate} to ${toDate})`
+        );
+      } else {
+        exportToExcelXlsx(
+          `hosila-room-sales-${fromDate}-to-${toDate}.xlsx`,
+          'Room Sales',
+          ['Room', 'Category / Rack Rate', 'Rate Sold', 'Units Sold (Nights)', 'Total Sales'],
+          [
+            ...visibleRoomSales.map((r) => [
+              r.room,
+              `${r.category} (${currency}${r.rackRate.toFixed(2)})`,
+              Number(r.rateSold.toFixed(2)),
+              r.unitsSold,
+              Number(r.totalSales.toFixed(2)),
+            ]),
+            ['TOTAL', `${visibleRoomSales.length} entries`, '', visibleRoomTotals.unitsSold, visibleRoomTotals.totalSales],
+          ],
+          `${settings.hotel_name} — Room Sales (${fromDate} to ${toDate})`
+        );
+      }
+      return;
+    }
 
     if (activeTab === 'expenses') {
       exportToExcelXlsx(
@@ -660,6 +812,7 @@ export function FinanceView({
               {(
                 [
                   ['overview', 'Overview & Departments'],
+                  ['sales', 'Sales'],
                   ['ledger_audit', 'Ledger & Audit'],
                   ['expenses', 'Expenses'],
                   ['night_audit', 'Night Audit & Backups'],
@@ -674,7 +827,7 @@ export function FinanceView({
                     aria-selected={active}
                     onClick={() => setActiveTab(id)}
                     className={`relative pb-3 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      active ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink'
+                      active ? 'text-ink font-semibold' : 'text-ink/78 hover:text-ink'
                     }`}
                   >
                     {label}
@@ -734,12 +887,12 @@ export function FinanceView({
                 />
               )}
               <div className="text-lg font-semibold text-ink">{settings.hotel_name}</div>
-              <div className="text-xs text-ink/60">
+              <div className="text-xs text-ink/80">
                 Financial &amp; Occupancy Statement · {fromDate} to {toDate}
                 {settings.tax_id ? ` · Tax ID: ${settings.tax_id}` : ''}
               </div>
             </div>
-            <div className="text-right font-mono text-xs text-ink/55">
+            <div className="text-right font-mono text-xs text-ink/78">
               Printed {getLocalTodayIso()}
             </div>
           </div>
@@ -774,7 +927,7 @@ export function FinanceView({
                 })}
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-ink/60">
+              <div className="flex items-center gap-2 text-xs text-ink/80">
                 <input
                   type="date"
                   aria-label="Report start date"
@@ -811,10 +964,72 @@ export function FinanceView({
                   Export Excel (.xlsx)
                 </button>
               </HoverTip>
-              <HoverTip text="Print the active Finance view with your hotel masthead and Powered by Hosila footer.">
+              <HoverTip
+                text={
+                  activeTab === 'sales'
+                    ? 'Print the displayed Sales table as a clean structured table.'
+                    : 'Print the active Finance view with your hotel masthead and Powered by Hosila footer.'
+                }
+              >
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    if (activeTab === 'sales') {
+                      if (salesSubTab === 'restaurant') {
+                        printStructuredTable({
+                          hotelName: settings.hotel_name,
+                          hotelLogoUrl: settings.hotel_logo_url,
+                          title: 'Restaurant Sales Report',
+                          subtitle: `Period: ${fromDate} to ${toDate}${salesSearch.trim() ? ` · Filter: "${salesSearch.trim()}"` : ''}`,
+                          headers: ['Item Code', 'Item', 'Units', 'Unit Price', 'Units Sold', 'Total Amount'],
+                          rows: visibleRestaurantSales.map((r) => [
+                            r.itemCode || '—',
+                            r.item,
+                            r.unit,
+                            `${currency}${r.unitPrice.toFixed(2)}`,
+                            r.unitsSold,
+                            `${currency}${r.totalAmount.toFixed(2)}`,
+                          ]),
+                          alignments: ['left', 'left', 'left', 'right', 'right', 'right'],
+                          footerRow: [
+                            'TOTAL',
+                            `${visibleRestaurantSales.length} items`,
+                            '',
+                            '',
+                            visibleRestaurantTotals.unitsSold,
+                            `${currency}${visibleRestaurantTotals.totalAmount.toFixed(2)}`,
+                          ],
+                        });
+                      } else {
+                        printStructuredTable({
+                          hotelName: settings.hotel_name,
+                          hotelLogoUrl: settings.hotel_logo_url,
+                          title: 'Room Sales Report',
+                          subtitle: `Period: ${fromDate} to ${toDate}${salesSearch.trim() ? ` · Filter: "${salesSearch.trim()}"` : ''}`,
+                          headers: ['Room', 'Category / Rate', 'Rate Sold', 'Units Sold', 'Total Sales'],
+                          rows: visibleRoomSales.map((r) => [
+                            r.room,
+                            `${r.category} (${currency}${r.rackRate.toFixed(2)})`,
+                            r.rateSold < r.rackRate - 0.01
+                              ? `${currency}${r.rateSold.toFixed(2)} (Disc.)`
+                              : `${currency}${r.rateSold.toFixed(2)}`,
+                            r.unitsSold,
+                            `${currency}${r.totalSales.toFixed(2)}`,
+                          ]),
+                          alignments: ['left', 'left', 'right', 'right', 'right'],
+                          footerRow: [
+                            'TOTAL',
+                            `${visibleRoomSales.length} rows`,
+                            '',
+                            visibleRoomTotals.unitsSold,
+                            `${currency}${visibleRoomTotals.totalSales.toFixed(2)}`,
+                          ],
+                        });
+                      }
+                      return;
+                    }
+                    window.print();
+                  }}
                   disabled={Boolean(dateRangeError)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.05] disabled:opacity-40 whitespace-nowrap shrink-0"
                 >
@@ -855,12 +1070,12 @@ export function FinanceView({
                   } gap-3`}
                 >
                   <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                    <div className="text-xs text-ink/55">Total Revenue</div>
+                    <div className="text-xs text-ink/78">Total Revenue</div>
                     <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                       {currency}
                       {report.kpis.grossRevenue.toFixed(2)}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-ink/45">{report.daysCount} days net</div>
+                    <div className="mt-0.5 text-[11px] text-ink/72">{report.daysCount} days net</div>
                   </div>
 
                   {showTaxMetric && (
@@ -869,14 +1084,14 @@ export function FinanceView({
                       className="block w-full"
                     >
                       <div className="h-full rounded-2xl border border-ink/10 bg-surface p-4">
-                        <div className="text-xs text-ink/55 truncate" title={taxKpiLabel}>
+                        <div className="text-xs text-ink/78 truncate" title={taxKpiLabel}>
                           {taxKpiLabel}
                         </div>
                         <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                           {currency}
                           {report.kpis.taxCollected.toFixed(2)}
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/45">
+                        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/72">
                           Rm {currency}
                           {report.kpis.accommodationTaxCollected.toFixed(0)} · Rest {currency}
                           {report.kpis.restaurantTaxCollected.toFixed(0)}
@@ -891,7 +1106,7 @@ export function FinanceView({
                       {currency}
                       {report.kpis.totalExpenses.toFixed(2)}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/45">
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/72">
                       {report.expenses.filter((e) => !e.voided).length}{' '}
                       {report.expenses.filter((e) => !e.voided).length === 1 ? 'entry' : 'entries'}
                     </div>
@@ -901,7 +1116,7 @@ export function FinanceView({
                   </div>
 
                   <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                    <div className="text-xs text-ink/55">Net Operating Income</div>
+                    <div className="text-xs text-ink/78">Net Operating Income</div>
                     <div
                       className={`mt-1 font-mono text-lg font-semibold tabular-nums ${
                         report.kpis.netOperatingIncome < 0 ? 'text-danger-ink' : 'text-ink'
@@ -918,11 +1133,11 @@ export function FinanceView({
                   </div>
 
                   <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                    <div className="text-xs text-ink/55">Avg Occupancy</div>
+                    <div className="text-xs text-ink/78">Avg Occupancy</div>
                     <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                       {report.kpis.averageOccupancyPct.toFixed(1)}%
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/45">
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/72">
                       ADR {currency}
                       {report.kpis.adr.toFixed(0)} · RevPAR {currency}
                       {report.kpis.revpar.toFixed(0)}
@@ -934,7 +1149,7 @@ export function FinanceView({
                     className="block w-full"
                   >
                     <div className="h-full rounded-2xl border border-ink/10 bg-surface p-4">
-                      <div className="text-xs text-ink/55">Open Folio Balances</div>
+                      <div className="text-xs text-ink/78">Open Folio Balances</div>
                       <div
                         className={`mt-1 font-mono text-lg font-semibold tabular-nums ${
                           report.kpis.outstandingBalance > 0 ? 'text-danger-ink' : 'text-ink'
@@ -943,7 +1158,7 @@ export function FinanceView({
                         {currency}
                         {report.kpis.outstandingBalance.toFixed(2)}
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/45">
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/72">
                         Collected {currency}
                         {report.kpis.paymentsCollected.toFixed(0)}
                       </div>
@@ -985,7 +1200,7 @@ export function FinanceView({
                           <h2 className="text-sm font-semibold text-ink">
                             Unpaid Check-Outs · Settle Later (City Ledger)
                           </h2>
-                          <p className="text-xs text-ink/55">
+                          <p className="text-xs text-ink/78">
                             Checked-out stays carrying an open balance awaiting delayed payment or complimentary waiver.
                           </p>
                         </div>
@@ -995,7 +1210,7 @@ export function FinanceView({
                           {currency}
                           {unpaidCheckoutsTotal.toFixed(2)}
                         </div>
-                        <div className="text-[11px] text-ink/50">
+                        <div className="text-[11px] text-ink/75">
                           {unpaidCheckouts.length}{' '}
                           {unpaidCheckouts.length === 1 ? 'open account' : 'open accounts'}
                         </div>
@@ -1005,7 +1220,7 @@ export function FinanceView({
                     <div className="overflow-x-auto border-t border-ink/10">
                       <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="border-b border-ink/10 text-xs font-medium text-ink/50">
+                          <tr className="border-b border-ink/10 text-xs font-medium text-ink/75">
                             <th className="py-2.5 pr-3">Guest &amp; Folio</th>
                             <th className="py-2.5 px-3">Checked Out</th>
                             <th className="py-2.5 px-3">Reason / Guarantor</th>
@@ -1020,20 +1235,20 @@ export function FinanceView({
                             <tr key={stay.id} className="hover:bg-ink/[0.02]">
                               <td className="py-3 pr-3">
                                 <div className="font-medium text-ink">{stay.guest_name}</div>
-                                <div className="font-mono text-[11px] text-ink/50">
+                                <div className="font-mono text-[11px] text-ink/75">
                                   Room {stay.room_number} · {stay.confirmation_code}
                                 </div>
                               </td>
-                              <td className="py-3 px-3 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                              <td className="py-3 px-3 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                                 {stay.check_out_date}
                               </td>
                               <td className="py-3 px-3 text-xs text-ink/75 max-w-xs">
                                 {stay.deferred_reason || '—'}
                               </td>
-                              <td className="py-3 px-3 text-xs text-ink/65 whitespace-nowrap">
+                              <td className="py-3 px-3 text-xs text-ink/85 whitespace-nowrap">
                                 {stay.deferred_authorized_by || '—'}
                               </td>
-                              <td className="py-3 px-3 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                              <td className="py-3 px-3 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                                 {stay.deferred_due_date || 'Open'}
                               </td>
                               <td className="py-3 px-3 text-right font-mono text-sm font-semibold tabular-nums text-danger-ink whitespace-nowrap">
@@ -1062,7 +1277,7 @@ export function FinanceView({
                 <section className="rounded-2xl border border-ink/10 bg-surface p-5 space-y-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="text-sm font-semibold text-ink">Revenue by Department</h2>
-                    <span className="font-mono text-xs tabular-nums text-ink/55">
+                    <span className="font-mono text-xs tabular-nums text-ink/78">
                       Total {currency}
                       {report.kpis.grossRevenue.toFixed(2)}
                     </span>
@@ -1075,8 +1290,8 @@ export function FinanceView({
                         className="rounded-xl border border-ink/10 bg-canvas p-4 space-y-2.5"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-ink/65">{dept.department}</span>
-                          <span className="font-mono text-xs tabular-nums text-ink/50">
+                          <span className="text-xs font-medium text-ink/85">{dept.department}</span>
+                          <span className="font-mono text-xs tabular-nums text-ink/75">
                             {dept.sharePct.toFixed(1)}%
                           </span>
                         </div>
@@ -1102,7 +1317,7 @@ export function FinanceView({
                   <div className="rounded-2xl border border-ink/10 bg-surface p-6">
                     <div className="flex items-baseline justify-between mb-6">
                       <h2 className="text-sm font-semibold text-ink">Daily Revenue vs. Expenses</h2>
-                      <div className="flex items-center gap-4 text-xs text-ink/65">
+                      <div className="flex items-center gap-4 text-xs text-ink/85">
                         <span className="flex items-center gap-1.5">
                           <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#6AD4B0]" />
                           Revenue
@@ -1202,7 +1417,7 @@ export function FinanceView({
                       <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-surface">
                         <table className="w-full text-left border-collapse">
                           <thead>
-                            <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                            <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                               <th className="py-3 px-4">Room Category</th>
                               <th className="py-3 px-4 text-right">Rooms</th>
                               <th className="py-3 px-4 text-right">Nights</th>
@@ -1245,7 +1460,7 @@ export function FinanceView({
                         <h2 className="text-sm font-semibold text-ink">
                           Recorded Other Income ({report.extraIncome.length})
                         </h2>
-                        <span className="font-mono text-xs tabular-nums text-ink/55">
+                        <span className="font-mono text-xs tabular-nums text-ink/78">
                           {currency}
                           {report.kpis.otherIncomeTotal.toFixed(2)}
                         </span>
@@ -1253,7 +1468,7 @@ export function FinanceView({
                       <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-surface">
                         <table className="w-full text-left border-collapse">
                           <thead>
-                            <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                            <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                               <th className="py-2.5 px-4">Date</th>
                               <th className="py-2.5 px-4">Category</th>
                               <th className="py-2.5 px-4">Description &amp; Payer</th>
@@ -1264,7 +1479,7 @@ export function FinanceView({
                           <tbody className="divide-y divide-ink/8 text-sm">
                             {report.extraIncome.length === 0 ? (
                               <tr>
-                                <td colSpan={5} className="py-8 text-center text-xs text-ink/45">
+                                <td colSpan={5} className="py-8 text-center text-xs text-ink/72">
                                   No extra income recorded in this date window.
                                 </td>
                               </tr>
@@ -1276,7 +1491,7 @@ export function FinanceView({
                                     key={inc.id}
                                     className={isVoided ? 'bg-[#E05252]/[0.05] opacity-75' : 'hover:bg-ink/[0.02]'}
                                   >
-                                    <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                                    <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                                       {inc.income_date}
                                     </td>
                                     <td className="py-2.5 px-4 text-xs font-medium text-ink whitespace-nowrap">
@@ -1286,7 +1501,7 @@ export function FinanceView({
                                       <div className={`text-xs font-medium text-ink ${isVoided ? 'line-through' : ''}`}>
                                         {inc.description}
                                       </div>
-                                      <div className="text-[11px] text-ink/50">
+                                      <div className="text-[11px] text-ink/75">
                                         {[inc.payer, inc.reference].filter(Boolean).join(' · ') || '—'}
                                         {isVoided && (
                                           <span className="ml-2 font-semibold text-danger-ink">
@@ -1319,7 +1534,7 @@ export function FinanceView({
                                               )
                                             }
                                             aria-label={`Reverse ${inc.description}`}
-                                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-[#E05252]/10 hover:text-danger-ink"
+                                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-[#E05252]/10 hover:text-danger-ink"
                                           >
                                             <RotateCcw className="h-3.5 w-3.5" />
                                           </button>
@@ -1343,35 +1558,35 @@ export function FinanceView({
                     <div className="rounded-2xl border border-ink/10 bg-surface p-5 space-y-5">
                       <dl className="space-y-2.5 text-sm">
                         <div className="flex justify-between">
-                          <dt className="text-ink/65">Front Desk (Rooms &amp; Services)</dt>
+                          <dt className="text-ink/85">Front Desk (Rooms &amp; Services)</dt>
                           <dd className="font-mono tabular-nums text-ink">
                             {currency}
                             {report.kpis.frontDeskRevenueTotal.toFixed(2)}
                           </dd>
                         </div>
                         <div className="flex justify-between text-xs pl-3">
-                          <dt className="text-ink/45">Rooms Division</dt>
-                          <dd className="font-mono tabular-nums text-ink/65">
+                          <dt className="text-ink/72">Rooms Division</dt>
+                          <dd className="font-mono tabular-nums text-ink/85">
                             {currency}
                             {report.kpis.roomRevenueTotal.toFixed(2)}
                           </dd>
                         </div>
                         <div className="flex justify-between text-xs pl-3">
-                          <dt className="text-ink/45">Ancillary Services</dt>
-                          <dd className="font-mono tabular-nums text-ink/65">
+                          <dt className="text-ink/72">Ancillary Services</dt>
+                          <dd className="font-mono tabular-nums text-ink/85">
                             {currency}
                             {report.kpis.serviceRevenueTotal.toFixed(2)}
                           </dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt className="text-ink/65">Restaurant (POS + Manual)</dt>
+                          <dt className="text-ink/85">Restaurant (POS + Manual)</dt>
                           <dd className="font-mono tabular-nums text-ink">
                             {currency}
                             {report.kpis.restaurantRevenueTotal.toFixed(2)}
                           </dd>
                         </div>
                         <div className="flex justify-between">
-                          <dt className="text-ink/65">Other Income</dt>
+                          <dt className="text-ink/85">Other Income</dt>
                           <dd className="font-mono tabular-nums text-ink">
                             {currency}
                             {report.kpis.otherIncomeTotal.toFixed(2)}
@@ -1426,14 +1641,14 @@ export function FinanceView({
                             </div>
                           )}
                           <div className="flex justify-between text-xs">
-                            <span className="text-ink/55">Accommodation Share</span>
+                            <span className="text-ink/78">Accommodation Share</span>
                             <span className="font-mono tabular-nums text-ink/75">
                               {currency}
                               {report.kpis.accommodationTaxCollected.toFixed(2)}
                             </span>
                           </div>
                           <div className="flex justify-between text-xs">
-                            <span className="text-ink/55">Restaurant Share</span>
+                            <span className="text-ink/78">Restaurant Share</span>
                             <span className="font-mono tabular-nums text-ink/75">
                               {currency}
                               {report.kpis.restaurantTaxCollected.toFixed(2)}
@@ -1450,7 +1665,7 @@ export function FinanceView({
                       )}
 
                       <div className="border-t border-ink/10 pt-4 space-y-2">
-                        <div className="text-xs font-medium text-ink/55">Collections by Payment Method</div>
+                        <div className="text-xs font-medium text-ink/78">Collections by Payment Method</div>
                         {Object.entries(report.paymentBreakdown).map(([method, amount]) => (
                           <div key={method} className="flex justify-between text-xs">
                             <span className="capitalize text-ink/70">{method.replace('_', ' ')}</span>
@@ -1467,7 +1682,263 @@ export function FinanceView({
               </div>
             )}
 
-            {/* TAB 2: UNIFIED LEDGER & AUDIT (Charge Clearing, Double-Entry Journal, Trial Balance, Tax Register) */}
+            {/* TAB 2: ITEMIZED SALES (RESTAURANT & ROOM SALES) */}
+            {activeTab === 'sales' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex rounded-xl bg-ink/[0.05] p-1">
+                    {(
+                      [
+                        ['restaurant', 'Restaurant Sales'],
+                        ['rooms', 'Room Sales'],
+                      ] as const
+                    ).map(([id, label]) => {
+                      const active = salesSubTab === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setSalesSubTab(id)}
+                          className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)] font-semibold'
+                              : 'text-ink/78 hover:text-ink'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative w-64">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/70" />
+                    <input
+                      type="text"
+                      value={salesSearch}
+                      onChange={(e) => setSalesSearch(e.target.value)}
+                      placeholder={
+                        salesSubTab === 'restaurant'
+                          ? 'Filter item, code, or unit...'
+                          : 'Filter room or category...'
+                      }
+                      className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/60"
+                    />
+                  </div>
+                </div>
+
+                {salesSubTab === 'restaurant' ? (
+                  <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-surface">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
+                          {(
+                            [
+                              { key: 'itemCode', label: 'Item Code', align: 'left' },
+                              { key: 'item', label: 'Item', align: 'left' },
+                              { key: 'unit', label: 'Units', align: 'left' },
+                              { key: 'unitPrice', label: 'Unit Price', align: 'right' },
+                              { key: 'unitsSold', label: 'Units Sold', align: 'right' },
+                              { key: 'totalAmount', label: 'Total Amount', align: 'right' },
+                            ] as const
+                          ).map((col) => {
+                            const active = restSortBy === col.key;
+                            return (
+                              <th
+                                key={col.key}
+                                aria-sort={active ? (restSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                                className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : ''}`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => handleSortRestaurantSales(col.key)}
+                                  className={`inline-flex items-center gap-1 font-medium transition-colors hover:text-ink ${
+                                    col.align === 'right' ? 'justify-end' : ''
+                                  } ${active ? 'text-ink font-semibold' : ''}`}
+                                >
+                                  <span>{col.label}</span>
+                                  {active ? (
+                                    restSortDir === 'asc' ? (
+                                      <ArrowUp className="h-3.5 w-3.5 text-accent-ink" />
+                                    ) : (
+                                      <ArrowDown className="h-3.5 w-3.5 text-accent-ink" />
+                                    )
+                                  ) : (
+                                    <ArrowUpDown className="h-3 w-3 opacity-50" />
+                                  )}
+                                </button>
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-ink/8 text-sm">
+                        {visibleRestaurantSales.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="py-12 text-center text-xs text-ink/75">
+                              No restaurant sales recorded within {fromDate} to {toDate}.
+                            </td>
+                          </tr>
+                        ) : (
+                          visibleRestaurantSales.map((row, idx) => (
+                            <tr key={`${row.itemCode}-${row.item}-${row.unit}-${row.unitPrice}-${idx}`} className="hover:bg-ink/[0.02]">
+                              <td className="py-3 px-4 font-mono text-xs text-ink/78 whitespace-nowrap">
+                                {row.itemCode || '—'}
+                              </td>
+                              <td className="py-3 px-4 font-medium text-ink">{row.item}</td>
+                              <td className="py-3 px-4 text-xs text-ink/85 whitespace-nowrap">{row.unit}</td>
+                              <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
+                                {currency}
+                                {row.unitPrice.toFixed(2)}
+                              </td>
+                              <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink whitespace-nowrap">
+                                {row.unitsSold}
+                              </td>
+                              <td className="py-3 px-4 text-right font-mono text-sm font-semibold tabular-nums text-ink whitespace-nowrap">
+                                {currency}
+                                {row.totalAmount.toFixed(2)}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                      {visibleRestaurantSales.length > 0 && (
+                        <tfoot>
+                          <tr className="border-t border-ink/15 bg-ink/[0.03] text-xs font-semibold text-ink">
+                            <td className="py-3 px-4" colSpan={4}>
+                              Total ({visibleRestaurantSales.length} item{visibleRestaurantSales.length === 1 ? '' : 's'})
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono tabular-nums">
+                              {visibleRestaurantTotals.unitsSold}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono text-sm tabular-nums">
+                              {currency}
+                              {visibleRestaurantTotals.totalAmount.toFixed(2)}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      )}
+                    </table>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-surface">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
+                          {(
+                            [
+                              { key: 'room', label: 'Room', align: 'left' },
+                              { key: 'category', label: 'Category / Rate', align: 'left' },
+                              { key: 'rateSold', label: 'Rate Sold', align: 'right' },
+                              { key: 'unitsSold', label: 'Units Sold', align: 'right' },
+                              { key: 'totalSales', label: 'Total Sales', align: 'right' },
+                            ] as const
+                          ).map((col) => {
+                            const active = roomSortBy === col.key;
+                            return (
+                              <th
+                                key={col.key}
+                                aria-sort={active ? (roomSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                                className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : ''}`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => handleSortRoomSales(col.key)}
+                                  className={`inline-flex items-center gap-1 font-medium transition-colors hover:text-ink ${
+                                    col.align === 'right' ? 'justify-end' : ''
+                                  } ${active ? 'text-ink font-semibold' : ''}`}
+                                >
+                                  <span>{col.label}</span>
+                                  {active ? (
+                                    roomSortDir === 'asc' ? (
+                                      <ArrowUp className="h-3.5 w-3.5 text-accent-ink" />
+                                    ) : (
+                                      <ArrowDown className="h-3.5 w-3.5 text-accent-ink" />
+                                    )
+                                  ) : (
+                                    <ArrowUpDown className="h-3 w-3 opacity-50" />
+                                  )}
+                                </button>
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-ink/8 text-sm">
+                        {visibleRoomSales.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="py-12 text-center text-xs text-ink/75">
+                              No room sales posted within {fromDate} to {toDate}.
+                            </td>
+                          </tr>
+                        ) : (
+                          visibleRoomSales.map((row, idx) => {
+                            const isDiscounted = row.rateSold < row.rackRate - 0.01;
+                            const isPremium = row.rateSold > row.rackRate + 0.01;
+                            return (
+                              <tr key={`${row.room}-${row.category}-${row.rateSold}-${idx}`} className="hover:bg-ink/[0.02]">
+                                <td className="py-3 px-4 font-mono font-semibold text-ink whitespace-nowrap">
+                                  {row.room}
+                                </td>
+                                <td className="py-3 px-4 text-xs text-ink/85 whitespace-nowrap">
+                                  <span className="font-medium text-ink">{row.category}</span>
+                                  <span className="ml-1.5 font-mono text-ink/75">
+                                    ({currency}
+                                    {row.rackRate.toFixed(2)}/nt)
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                                  <span className="text-ink font-medium">
+                                    {currency}
+                                    {row.rateSold.toFixed(2)}
+                                  </span>
+                                  {isDiscounted && (
+                                    <span className="ml-1.5 rounded bg-[#E05252]/10 px-1.5 py-0.5 text-[10px] font-semibold text-danger-ink">
+                                      Discount
+                                    </span>
+                                  )}
+                                  {isPremium && (
+                                    <span className="ml-1.5 rounded bg-[#6AD4B0]/20 px-1.5 py-0.5 text-[10px] font-semibold text-accent-ink">
+                                      +{currency}
+                                      {(row.rateSold - row.rackRate).toFixed(0)}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-3 px-4 text-right font-mono text-xs font-semibold tabular-nums text-ink whitespace-nowrap">
+                                  {row.unitsSold} {row.unitsSold === 1 ? 'night' : 'nights'}
+                                </td>
+                                <td className="py-3 px-4 text-right font-mono text-sm font-semibold tabular-nums text-ink whitespace-nowrap">
+                                  {currency}
+                                  {row.totalSales.toFixed(2)}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                      {visibleRoomSales.length > 0 && (
+                        <tfoot>
+                          <tr className="border-t border-ink/15 bg-ink/[0.03] text-xs font-semibold text-ink">
+                            <td className="py-3 px-4" colSpan={3}>
+                              Total ({visibleRoomSales.length} row{visibleRoomSales.length === 1 ? '' : 's'})
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono tabular-nums">
+                              {visibleRoomTotals.unitsSold} {visibleRoomTotals.unitsSold === 1 ? 'night' : 'nights'}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono text-sm tabular-nums">
+                              {currency}
+                              {visibleRoomTotals.totalSales.toFixed(2)}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      )}
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: UNIFIED LEDGER & AUDIT (Charge Clearing, Double-Entry Journal, Trial Balance, Tax Register) */}
             {activeTab === 'ledger_audit' && (
               <LedgerAndAuditTab
                 overview={accounting}
@@ -1487,7 +1958,7 @@ export function FinanceView({
                     <h2 className="text-sm font-semibold text-ink">
                       Recorded Operating Expenses ({report.expenses.length})
                     </h2>
-                    <span className="font-mono text-xs tabular-nums text-ink/55">
+                    <span className="font-mono text-xs tabular-nums text-ink/78">
                       {report.fromDate} to {report.toDate}
                     </span>
                   </div>
@@ -1495,7 +1966,7 @@ export function FinanceView({
                   <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-surface">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                        <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                           <th className="py-3 px-4">Date</th>
                           <th className="py-3 px-4">Category</th>
                           <th className="py-3 px-4">Description &amp; Vendor</th>
@@ -1507,7 +1978,7 @@ export function FinanceView({
                       <tbody className="divide-y divide-ink/8 text-sm">
                         {report.expenses.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-12 text-center text-xs text-ink/50">
+                            <td colSpan={6} className="py-12 text-center text-xs text-ink/75">
                               No expenses recorded for this date window. Click &ldquo;Record Expense&rdquo; to log one.
                             </td>
                           </tr>
@@ -1519,7 +1990,7 @@ export function FinanceView({
                                 key={exp.id}
                                 className={isVoided ? 'bg-[#E05252]/[0.05] opacity-75' : 'hover:bg-ink/[0.02]'}
                               >
-                                <td className="py-3 px-4 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                                <td className="py-3 px-4 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                                   {exp.expense_date}
                                 </td>
                                 <td className="py-3 px-4 text-xs font-medium text-ink whitespace-nowrap">
@@ -1529,7 +2000,7 @@ export function FinanceView({
                                   <div className={`text-sm text-ink ${isVoided ? 'line-through' : ''}`}>
                                     {exp.description}
                                   </div>
-                                  <div className="text-xs text-ink/50">
+                                  <div className="text-xs text-ink/75">
                                     {[exp.vendor, exp.reference, `By ${exp.recorded_by}`].filter(Boolean).join(' · ')}
                                     {isVoided && (
                                       <span className="ml-2 font-semibold text-danger-ink">
@@ -1539,7 +2010,7 @@ export function FinanceView({
                                     )}
                                   </div>
                                 </td>
-                                <td className="py-3 px-4 text-xs capitalize text-ink/65 whitespace-nowrap">
+                                <td className="py-3 px-4 text-xs capitalize text-ink/85 whitespace-nowrap">
                                   {exp.payment_method.replace('_', ' ')}
                                 </td>
                                 <td
@@ -1566,7 +2037,7 @@ export function FinanceView({
                                           )
                                         }
                                         aria-label={`Reverse ${exp.description}`}
-                                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-[#E05252]/10 hover:text-danger-ink"
+                                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-[#E05252]/10 hover:text-danger-ink"
                                       >
                                         <RotateCcw className="h-3.5 w-3.5" />
                                       </button>
@@ -1586,7 +2057,7 @@ export function FinanceView({
                   <h2 className="text-sm font-semibold text-ink">Expenses by Category</h2>
                   <div className="rounded-2xl border border-[#E05252]/25 bg-surface p-5 space-y-3">
                     {Object.keys(report.expenseByCategory).length === 0 ? (
-                      <p className="text-xs text-ink/50">No categorized expenses in this date range.</p>
+                      <p className="text-xs text-ink/75">No categorized expenses in this date range.</p>
                     ) : (
                       Object.entries(report.expenseByCategory)
                         .sort((a, b) => b[1] - a[1])
@@ -1625,7 +2096,7 @@ export function FinanceView({
             )}
 
             {/* Print-Only Footer */}
-            <div className="hidden print-only pt-6 mt-6 border-t border-ink/15 text-xs text-ink/55 flex justify-between">
+            <div className="hidden print-only pt-6 mt-6 border-t border-ink/15 text-xs text-ink/78 flex justify-between">
               <span>
                 {settings.hotel_name} · {settings.hotel_address} · {settings.hotel_phone}
               </span>
@@ -1644,7 +2115,7 @@ export function FinanceView({
         <form onSubmit={handleRecordExtraIncome} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Date *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Date *</label>
               <input
                 type="date"
                 required
@@ -1658,7 +2129,7 @@ export function FinanceView({
               {incDateError && <p className="mt-1 text-[11px] text-danger-ink">{incDateError}</p>}
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Category *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Category *</label>
               <input
                 type="text"
                 required
@@ -1666,7 +2137,7 @@ export function FinanceView({
                 value={incCategory}
                 onChange={(e) => setIncCategory(e.target.value)}
                 placeholder="Choose or type category..."
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
               />
               <datalist id="extra-income-categories-datalist">
                 {extraIncomeCategories.map((cat) => (
@@ -1677,30 +2148,30 @@ export function FinanceView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Description *</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Description *</label>
             <input
               type="text"
               required
               value={incDescription}
               onChange={(e) => setIncDescription(e.target.value)}
               placeholder="e.g. Boardroom half-day rental or Pool day pass"
-              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Payer / Client</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Payer / Client</label>
               <input
                 type="text"
                 value={incPayer}
                 onChange={(e) => setIncPayer(e.target.value)}
                 placeholder="Company or guest name"
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Amount ({currency}) *
               </label>
               <input
@@ -1717,7 +2188,7 @@ export function FinanceView({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Payment Method</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Payment Method</label>
               <select
                 value={incMethod}
                 onChange={(e) => setIncMethod(e.target.value as ExtraIncome['payment_method'])}
@@ -1730,13 +2201,13 @@ export function FinanceView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Receipt / Ref #</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Receipt / Ref #</label>
               <input
                 type="text"
                 value={incRef}
                 onChange={(e) => setIncRef(e.target.value)}
                 placeholder="INC-2026-01"
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/60"
               />
             </div>
           </div>
@@ -1745,7 +2216,7 @@ export function FinanceView({
             <button
               type="button"
               onClick={() => setIncomeModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -1769,7 +2240,7 @@ export function FinanceView({
         <form onSubmit={handleRecordExpense} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Expense Date *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Expense Date *</label>
               <input
                 type="date"
                 required
@@ -1783,7 +2254,7 @@ export function FinanceView({
               {expDateError && <p className="mt-1 text-[11px] text-danger-ink">{expDateError}</p>}
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Category *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Category *</label>
               <input
                 type="text"
                 required
@@ -1791,7 +2262,7 @@ export function FinanceView({
                 value={expCategory}
                 onChange={(e) => setExpCategory(e.target.value)}
                 placeholder="Choose or type category..."
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
               />
               <datalist id="expense-categories-datalist">
                 {expenseCategories.map((cat) => (
@@ -1802,30 +2273,30 @@ export function FinanceView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Description *</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Description *</label>
             <input
               type="text"
               required
               value={expDescription}
               onChange={(e) => setExpDescription(e.target.value)}
               placeholder="e.g. Monthly laundry supply invoice or generator diesel"
-              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Vendor / Payee</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Vendor / Payee</label>
               <input
                 type="text"
                 value={expVendor}
                 onChange={(e) => setExpVendor(e.target.value)}
                 placeholder="Supplier name"
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Amount ({currency}) *
               </label>
               <input
@@ -1842,7 +2313,7 @@ export function FinanceView({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Payment Method</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Payment Method</label>
               <select
                 value={expMethod}
                 onChange={(e) => setExpMethod(e.target.value as Expense['payment_method'])}
@@ -1855,13 +2326,13 @@ export function FinanceView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Invoice / Receipt #</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Invoice / Receipt #</label>
               <input
                 type="text"
                 value={expRef}
                 onChange={(e) => setExpRef(e.target.value)}
                 placeholder="INV-2026-01"
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/60"
               />
             </div>
           </div>
@@ -1870,7 +2341,7 @@ export function FinanceView({
             <button
               type="button"
               onClick={() => setExpenseModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>

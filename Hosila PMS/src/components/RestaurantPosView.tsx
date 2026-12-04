@@ -363,7 +363,9 @@ export function RestaurantPosView({
     setSubmittingAction(mode);
     try {
       const items: PosOrderItem[] = cart.map((c) => ({
+        item_code: c.item.item_code ?? '',
         name: c.item.name,
+        unit: c.item.unit ?? 'Portion',
         qty: c.qty,
         price: c.item.price,
       }));
@@ -469,7 +471,7 @@ export function RestaurantPosView({
     <div className="space-y-4 lg:space-y-5">
       {/* Step 1: Service Type (Dine-In vs Room Service) */}
       <div className="space-y-2">
-        <div className="text-xs font-medium text-ink/60">Service Type</div>
+        <div className="text-xs font-medium text-ink/80">Service Type</div>
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-ink/[0.05] p-1">
           <HoverTip
             text="Table or walk-in service. Guest details are optional; place unpaid tab or take payment now."
@@ -481,7 +483,7 @@ export function RestaurantPosView({
               className={`w-full rounded-lg py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 diningType === 'dine_in'
                   ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Dine-In
@@ -497,7 +499,7 @@ export function RestaurantPosView({
               className={`w-full rounded-lg py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                 diningType === 'room_service'
                   ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Room Service
@@ -509,7 +511,7 @@ export function RestaurantPosView({
       {/* Step 2: Guest / Room Details based on Service Type */}
       {diningType === 'room_service' ? (
         <div className="space-y-2">
-          <label className="block text-xs font-medium text-ink/65">
+          <label className="block text-xs font-medium text-ink/85">
             Checked-In Room <span className="text-danger-ink">*</span>
           </label>
           {checkedInStays.length === 0 ? (
@@ -540,7 +542,7 @@ export function RestaurantPosView({
                 </p>
               )}
               {selectedStay && (
-                <p className="text-xs text-ink/55">
+                <p className="text-xs text-ink/78">
                   Charge will post directly to{' '}
                   <span className="font-medium text-ink">
                     Room {selectedStay.room_number} ({selectedStay.guest_name})
@@ -554,8 +556,8 @@ export function RestaurantPosView({
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-ink/60 mb-1">
-              Table # <span className="text-ink/35 font-normal">(optional)</span>
+            <label className="block text-xs font-medium text-ink/80 mb-1">
+              Table # <span className="text-ink/65 font-normal">(optional)</span>
             </label>
             <input
               type="text"
@@ -566,8 +568,8 @@ export function RestaurantPosView({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/60 mb-1">
-              Guest Name <span className="text-ink/35 font-normal">(optional)</span>
+            <label className="block text-xs font-medium text-ink/80 mb-1">
+              Guest Name <span className="text-ink/65 font-normal">(optional)</span>
             </label>
             <input
               type="text"
@@ -583,7 +585,7 @@ export function RestaurantPosView({
       {/* Cart Items */}
       <div className="min-h-[120px] divide-y divide-ink/8 border-y border-ink/8">
         {cart.length === 0 ? (
-          <div className="py-10 text-center text-xs text-ink/45">
+          <div className="py-10 text-center text-xs text-ink/72">
             Tap dishes from the menu to add them to this ticket.
           </div>
         ) : (
@@ -591,7 +593,7 @@ export function RestaurantPosView({
             <div key={item.id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-sm font-medium text-ink truncate">{item.name}</div>
-                <div className="font-mono text-xs tabular-nums text-ink/50">
+                <div className="font-mono text-xs tabular-nums text-ink/75">
                   {currency}
                   {item.price.toFixed(2)} × {qty} = {currency}
                   {(item.price * qty).toFixed(2)}
@@ -621,7 +623,7 @@ export function RestaurantPosView({
                   type="button"
                   onClick={() => updateQty(item.id, -qty)}
                   aria-label={`Remove ${item.name}`}
-                  className="ml-1 text-ink/40 hover:text-danger-ink"
+                  className="ml-1 text-ink/70 hover:text-danger-ink"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -642,7 +644,7 @@ export function RestaurantPosView({
 
       {/* Live Multi-Tax & Total Preview */}
       <div className="space-y-1.5 border-t border-ink/8 pt-4 text-sm">
-        <div className="flex justify-between text-ink/60">
+        <div className="flex justify-between text-ink/80">
           <span>{taxEnabled ? 'Subtotal (Net)' : 'Subtotal'}</span>
           <span className="font-mono tabular-nums">
             {currency}
@@ -654,7 +656,7 @@ export function RestaurantPosView({
             taxCalc.breakdown.map((item) => (
               <div
                 key={`${item.name}-${item.rate}-${item.mode}`}
-                className="flex justify-between text-ink/60 text-xs"
+                className="flex justify-between text-ink/80 text-xs"
               >
                 <span>
                   {item.name} ({item.rate}% {item.mode === 'inclusive' ? 'incl.' : 'excl.'})
@@ -666,7 +668,7 @@ export function RestaurantPosView({
               </div>
             ))
           ) : (
-            <div className="flex justify-between text-ink/55 text-xs">
+            <div className="flex justify-between text-ink/78 text-xs">
               <span>Tax (Not applied to Restaurant)</span>
               <span className="font-mono tabular-nums">{currency}0.00</span>
             </div>
@@ -722,9 +724,9 @@ export function RestaurantPosView({
           {/* Payment Method for Take Payment */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-ink/60">Payment Method</span>
+              <span className="text-xs font-medium text-ink/80">Payment Method</span>
               <HoverTip text="Automatically open the kitchen docket print preview after submitting this order.">
-                <label className="inline-flex items-center gap-1.5 text-[11px] text-ink/60 cursor-pointer select-none">
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-ink/80 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={autoPrintDocket}
@@ -750,7 +752,7 @@ export function RestaurantPosView({
                   className={`rounded-lg py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     directMethod === id
                       ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                      : 'text-ink/60 hover:text-ink'
+                      : 'text-ink/80 hover:text-ink'
                   }`}
                 >
                   {label}
@@ -808,7 +810,7 @@ export function RestaurantPosView({
               className={`relative inline-flex items-center gap-2 pb-3 pt-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'pos'
                   ? 'text-ink font-semibold'
-                  : 'text-ink/50 hover:text-ink/80'
+                  : 'text-ink/75 hover:text-ink/80'
               }`}
             >
               <UtensilsCrossed className="h-4 w-4" />
@@ -826,7 +828,7 @@ export function RestaurantPosView({
               className={`relative inline-flex items-center gap-2 pb-3 pt-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'history'
                   ? 'text-ink font-semibold'
-                  : 'text-ink/50 hover:text-ink/80'
+                  : 'text-ink/75 hover:text-ink/80'
               }`}
             >
               <ClipboardList className="h-4 w-4" />
@@ -867,13 +869,13 @@ export function RestaurantPosView({
             {/* Left Cols: Menu Catalog */}
             <div className="md:col-span-7 xl:col-span-8 space-y-4 lg:space-y-5 pb-20 md:pb-0">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/70" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search menu items..."
-                  className="w-full rounded-xl border border-ink/12 bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/12 bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink/60"
                 />
               </div>
 
@@ -886,7 +888,7 @@ export function RestaurantPosView({
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       selectedCategory === cat
                         ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                        : 'text-ink/60 hover:text-ink'
+                        : 'text-ink/80 hover:text-ink'
                     }`}
                   >
                     {cat}
@@ -896,7 +898,7 @@ export function RestaurantPosView({
 
               {filteredMenu.length === 0 ? (
                 <div className="rounded-2xl border border-ink/10 py-14 text-center space-y-3">
-                  <div className="text-xs text-ink/50">No menu items match your filter.</div>
+                  <div className="text-xs text-ink/75">No menu items match your filter.</div>
                   {(search || selectedCategory !== 'All') && (
                     <button
                       type="button"
@@ -943,13 +945,13 @@ export function RestaurantPosView({
                             </span>
                           </div>
                           {item.description && (
-                            <p className="mt-1 text-xs leading-relaxed text-ink/55">
+                            <p className="mt-1 text-xs leading-relaxed text-ink/78">
                               {item.description}
                             </p>
                           )}
                         </div>
                         <div className="mt-3 flex items-center justify-between text-xs">
-                          <span className="text-ink/50">
+                          <span className="text-ink/75">
                             {item.category}
                             {inCart ? ` · ${inCart.qty} in ticket` : ''}
                           </span>
@@ -966,7 +968,7 @@ export function RestaurantPosView({
                                 e.stopPropagation();
                                 handleToggleAvailability(item);
                               }}
-                              className="text-ink/55 hover:text-ink underline-offset-2 hover:underline whitespace-nowrap"
+                              className="text-ink/78 hover:text-ink underline-offset-2 hover:underline whitespace-nowrap"
                             >
                               {item.available ? 'Sold' : 'Restore'}
                             </button>
@@ -1004,7 +1006,7 @@ export function RestaurantPosView({
             {/* Compact KPI Summary Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                <div className="text-xs font-medium text-ink/55">
+                <div className="text-xs font-medium text-ink/78">
                   Orders ({historyRangePreset === 'all' ? 'All Time' : historyRangePreset === '7d' ? 'Last 7 Days' : 'Last 30 Days'})
                 </div>
                 <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-ink">
@@ -1020,7 +1022,7 @@ export function RestaurantPosView({
               >
                 <div
                   className={`text-xs font-medium ${
-                    displayedUnpaidCount > 0 ? 'text-danger-ink' : 'text-ink/55'
+                    displayedUnpaidCount > 0 ? 'text-danger-ink' : 'text-ink/78'
                   }`}
                 >
                   Unpaid Dine-In Tabs
@@ -1035,7 +1037,7 @@ export function RestaurantPosView({
                   </span>
                   <span
                     className={`font-mono text-xs font-semibold tabular-nums ${
-                      displayedUnpaidCount > 0 ? 'text-danger-ink' : 'text-ink/45'
+                      displayedUnpaidCount > 0 ? 'text-danger-ink' : 'text-ink/72'
                     }`}
                   >
                     {currency}
@@ -1044,7 +1046,7 @@ export function RestaurantPosView({
                 </div>
               </div>
               <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                <div className="text-xs font-medium text-ink/55">Paid &amp; Posted Orders</div>
+                <div className="text-xs font-medium text-ink/78">Paid &amp; Posted Orders</div>
                 <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-accent-ink">
                   {displayedPaidCount}
                 </div>
@@ -1076,7 +1078,7 @@ export function RestaurantPosView({
                             : 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
                           : id === 'unpaid' && displayedUnpaidCount > 0
                             ? 'text-danger-ink/85 hover:text-danger-ink'
-                            : 'text-ink/60 hover:text-ink'
+                            : 'text-ink/80 hover:text-ink'
                       }`}
                     >
                       {label}
@@ -1099,7 +1101,7 @@ export function RestaurantPosView({
                       className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                         historyRangePreset === preset
                           ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                          : 'text-ink/60 hover:text-ink'
+                          : 'text-ink/80 hover:text-ink'
                       }`}
                     >
                       {label}
@@ -1109,13 +1111,13 @@ export function RestaurantPosView({
               </div>
 
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/70" />
                 <input
                   type="text"
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
                   placeholder="Search ticket, guest, table, item..."
-                  className="w-full rounded-xl border border-ink/12 bg-surface py-2 pl-9 pr-3 text-xs text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/12 bg-surface py-2 pl-9 pr-3 text-xs text-ink placeholder:text-ink/60"
                 />
               </div>
             </div>
@@ -1125,7 +1127,7 @@ export function RestaurantPosView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                       <th className="py-3 px-4">Ticket</th>
                       <th className="py-3 px-4">Service &amp; Guest</th>
                       <th className="py-3 px-4">Items</th>
@@ -1139,7 +1141,7 @@ export function RestaurantPosView({
                     {displayedOrders.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-12 text-center space-y-3">
-                          <div className="text-xs text-ink/50">
+                          <div className="text-xs text-ink/75">
                             No restaurant orders match this filter and date window.
                           </div>
                           <button
@@ -1173,7 +1175,7 @@ export function RestaurantPosView({
                               <div
                                 className={`font-semibold ${
                                   isVoided
-                                    ? 'line-through text-ink/55'
+                                    ? 'line-through text-ink/78'
                                     : isUnpaid
                                       ? 'text-danger-ink'
                                       : 'text-ink'
@@ -1181,7 +1183,7 @@ export function RestaurantPosView({
                               >
                                 {order.order_number}
                               </div>
-                              <div className="text-ink/45">{formatTimestamp(order.created_at)}</div>
+                              <div className="text-ink/72">{formatTimestamp(order.created_at)}</div>
                             </td>
 
                             <td className="py-3.5 px-4">
@@ -1189,7 +1191,7 @@ export function RestaurantPosView({
                                 {order.room_number ? `Room ${order.room_number} · ` : ''}
                                 {order.guest_name}
                               </div>
-                              <div className="text-xs text-ink/50 capitalize">
+                              <div className="text-xs text-ink/75 capitalize">
                                 {order.dining_type.replace('_', ' ')}
                                 {order.table_number ? ` · Table ${order.table_number}` : ''}
                               </div>
@@ -1201,7 +1203,7 @@ export function RestaurantPosView({
                                 </div>
                               )}
                               {!isVoided && order.notes && (
-                                <div className="mt-0.5 text-[11px] text-ink/45 truncate max-w-[200px]">
+                                <div className="mt-0.5 text-[11px] text-ink/72 truncate max-w-[200px]">
                                   Note: {order.notes}
                                 </div>
                               )}
@@ -1228,7 +1230,7 @@ export function RestaurantPosView({
                               ) : (
                                 <div>
                                   <div className="font-semibold text-accent-ink">Paid</div>
-                                  <div className="text-[11px] text-ink/55">
+                                  <div className="text-[11px] text-ink/78">
                                     {order.settlement === 'folio' && order.stay_id && canOpenFolio ? (
                                       <button
                                         type="button"
@@ -1251,7 +1253,7 @@ export function RestaurantPosView({
                               <div
                                 className={`font-semibold ${
                                   isVoided
-                                    ? 'line-through text-ink/45'
+                                    ? 'line-through text-ink/72'
                                     : isUnpaid
                                       ? 'text-danger-ink'
                                       : 'text-ink'
@@ -1261,7 +1263,7 @@ export function RestaurantPosView({
                                 {order.total_amount.toFixed(2)}
                               </div>
                               {taxEnabled && order.tax_amount > 0 && (
-                                <div className="text-[11px] text-ink/45">
+                                <div className="text-[11px] text-ink/72">
                                   incl. {currency}
                                   {order.tax_amount.toFixed(2)} tax
                                 </div>
@@ -1343,7 +1345,7 @@ export function RestaurantPosView({
                                         disabled
                                         aria-disabled="true"
                                         aria-label={`Void locked for ${order.order_number}`}
-                                        className="inline-flex items-center gap-1 rounded-lg border border-ink/12 bg-ink/[0.03] px-2 py-1.5 text-xs font-medium text-ink/50 opacity-45 cursor-not-allowed"
+                                        className="inline-flex items-center gap-1 rounded-lg border border-ink/12 bg-ink/[0.03] px-2 py-1.5 text-xs font-medium text-ink/75 opacity-45 cursor-not-allowed"
                                       >
                                         <Lock className="h-3.5 w-3.5" />
                                         <span>Void</span>
@@ -1448,7 +1450,7 @@ export function RestaurantPosView({
               </div>
 
               <div className="border-t border-ink/10 pt-2.5 space-y-1 text-xs">
-                <div className="flex justify-between text-ink/60">
+                <div className="flex justify-between text-ink/80">
                   <span>{taxEnabled ? 'Net Subtotal' : 'Subtotal'}</span>
                   <span className="font-mono tabular-nums">
                     {currency}
@@ -1459,7 +1461,7 @@ export function RestaurantPosView({
                   parseTaxBreakdown(settleOrder.tax_breakdown_json).map((taxItem) => (
                     <div
                       key={`${taxItem.name}-${taxItem.rate}`}
-                      className="flex justify-between text-ink/60"
+                      className="flex justify-between text-ink/80"
                     >
                       <span>
                         {taxItem.name} ({taxItem.rate}% {taxItem.mode === 'inclusive' ? 'incl.' : 'excl.'})
@@ -1482,7 +1484,7 @@ export function RestaurantPosView({
 
             {/* Payment Method */}
             <div className="space-y-2">
-              <div className="text-xs font-medium text-ink/65">Payment Method</div>
+              <div className="text-xs font-medium text-ink/85">Payment Method</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-ink/[0.05] p-1">
                 {(
                   [
@@ -1499,7 +1501,7 @@ export function RestaurantPosView({
                     className={`rounded-lg py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                       settleMethod === id
                         ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                        : 'text-ink/60 hover:text-ink'
+                        : 'text-ink/80 hover:text-ink'
                     }`}
                   >
                     {label}
@@ -1510,7 +1512,7 @@ export function RestaurantPosView({
 
             {settleMethod === 'folio' ? (
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-ink/65">
+                <label className="block text-xs font-medium text-ink/85">
                   Checked-In Room <span className="text-danger-ink">*</span>
                 </label>
                 {checkedInStays.length === 0 ? (
@@ -1534,8 +1536,8 @@ export function RestaurantPosView({
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">
-                  Payment Reference <span className="text-ink/35 font-normal">(optional)</span>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">
+                  Payment Reference <span className="text-ink/65 font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -1552,7 +1554,7 @@ export function RestaurantPosView({
                 type="button"
                 disabled={settling}
                 onClick={() => setSettleOrder(null)}
-                className="rounded-xl px-4 py-2 text-xs font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-xs font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Cancel
               </button>
@@ -1602,7 +1604,7 @@ export function RestaurantPosView({
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   printDoc.mode === 'docket'
                     ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 Docket
@@ -1613,7 +1615,7 @@ export function RestaurantPosView({
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   printDoc.mode === 'receipt'
                     ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 Receipt
@@ -1630,24 +1632,24 @@ export function RestaurantPosView({
                 /* ---------- KITCHEN DOCKET ---------- */
                 <>
                   <div className="text-center border-b border-dashed border-ink/25 pb-3.5 space-y-1">
-                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/60">
+                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/80">
                       {settings.hotel_name}
                     </div>
                     <div className="text-lg font-bold tracking-tight">KITCHEN DOCKET</div>
-                    <div className="font-mono text-xs text-ink/65">
+                    <div className="font-mono text-xs text-ink/85">
                       {printDoc.order.order_number} · {formatTimestamp(printDoc.order.created_at)}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 border-b border-dashed border-ink/25 pb-3.5 text-xs">
                     <div>
-                      <div className="text-ink/50">Service</div>
+                      <div className="text-ink/75">Service</div>
                       <div className="font-semibold uppercase">
                         {printDoc.order.dining_type === 'room_service' ? 'Room Service' : 'Dine-In'}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-ink/50">
+                      <div className="text-ink/75">
                         {printDoc.order.room_number ? 'Room' : 'Table'}
                       </div>
                       <div className="font-semibold">
@@ -1657,7 +1659,7 @@ export function RestaurantPosView({
                       </div>
                     </div>
                     <div className="col-span-2">
-                      <span className="text-ink/50">Guest: </span>
+                      <span className="text-ink/75">Guest: </span>
                       <span className="font-medium">{printDoc.order.guest_name}</span>
                     </div>
                   </div>
@@ -1678,14 +1680,14 @@ export function RestaurantPosView({
 
                   {printDoc.order.notes && (
                     <div className="rounded-xl border border-ink/15 p-3 text-xs">
-                      <div className="font-semibold uppercase tracking-wide text-ink/60 mb-1">
+                      <div className="font-semibold uppercase tracking-wide text-ink/80 mb-1">
                         Kitchen Notes
                       </div>
                       <div className="text-sm font-medium text-ink">{printDoc.order.notes}</div>
                     </div>
                   )}
 
-                  <div className="pt-1 text-center text-[11px] text-ink/45">
+                  <div className="pt-1 text-center text-[11px] text-ink/72">
                     Powered by Hosila
                   </div>
                 </>
@@ -1702,13 +1704,13 @@ export function RestaurantPosView({
                     )}
                     <div className="text-base font-bold tracking-tight">{settings.hotel_name}</div>
                     {settings.hotel_address && (
-                      <div className="text-[11px] text-ink/60">{settings.hotel_address}</div>
+                      <div className="text-[11px] text-ink/80">{settings.hotel_address}</div>
                     )}
-                    <div className="text-[11px] text-ink/60">
+                    <div className="text-[11px] text-ink/80">
                       {[settings.hotel_phone, settings.hotel_email].filter(Boolean).join(' · ')}
                     </div>
                     {taxEnabled && settings.tax_id && (
-                      <div className="text-[11px] font-mono text-ink/55">
+                      <div className="text-[11px] font-mono text-ink/78">
                         Tax ID: {settings.tax_id}
                       </div>
                     )}
@@ -1718,17 +1720,17 @@ export function RestaurantPosView({
                   </div>
 
                   <div className="grid grid-cols-2 gap-y-1 text-xs border-b border-dashed border-ink/25 pb-3.5">
-                    <span className="text-ink/55">Receipt #</span>
+                    <span className="text-ink/78">Receipt #</span>
                     <span className="text-right font-mono font-medium">
                       {printDoc.order.order_number}
                     </span>
-                    <span className="text-ink/55">Date</span>
+                    <span className="text-ink/78">Date</span>
                     <span className="text-right font-mono">
                       {formatTimestamp(printDoc.order.created_at)}
                     </span>
-                    <span className="text-ink/55">Guest</span>
+                    <span className="text-ink/78">Guest</span>
                     <span className="text-right font-medium">{printDoc.order.guest_name}</span>
-                    <span className="text-ink/55">Service</span>
+                    <span className="text-ink/78">Service</span>
                     <span className="text-right capitalize">
                       {printDoc.order.dining_type === 'room_service'
                         ? `Room Service · Room ${printDoc.order.room_number ?? ''}`
@@ -1753,7 +1755,7 @@ export function RestaurantPosView({
 
                   {/* Totals & Multi-Tax Breakdown */}
                   <div className="space-y-1.5 border-b border-dashed border-ink/25 pb-3.5 text-xs">
-                    <div className="flex justify-between text-ink/65">
+                    <div className="flex justify-between text-ink/85">
                       <span>{taxEnabled ? 'Subtotal (Net)' : 'Subtotal'}</span>
                       <span className="font-mono tabular-nums">
                         {currency}
@@ -1765,7 +1767,7 @@ export function RestaurantPosView({
                         parseTaxBreakdown(printDoc.order.tax_breakdown_json).map((taxItem) => (
                           <div
                             key={`${taxItem.name}-${taxItem.rate}`}
-                            className="flex justify-between text-ink/65"
+                            className="flex justify-between text-ink/85"
                           >
                             <span>
                               {taxItem.name} ({taxItem.rate}%{' '}
@@ -1778,7 +1780,7 @@ export function RestaurantPosView({
                           </div>
                         ))
                       ) : printDoc.order.tax_amount > 0 ? (
-                        <div className="flex justify-between text-ink/65">
+                        <div className="flex justify-between text-ink/85">
                           <span>Tax</span>
                           <span className="font-mono tabular-nums">
                             {currency}
@@ -1815,10 +1817,10 @@ export function RestaurantPosView({
                           : ''}
                       </div>
                     )}
-                    <div className="text-[11px] text-ink/50 pt-1">
+                    <div className="text-[11px] text-ink/75 pt-1">
                       Thank you for dining with us
                     </div>
-                    <div className="text-[11px] text-ink/40">Powered by Hosila</div>
+                    <div className="text-[11px] text-ink/70">Powered by Hosila</div>
                   </div>
                 </>
               )}
@@ -1829,7 +1831,7 @@ export function RestaurantPosView({
               <button
                 type="button"
                 onClick={() => setPrintDoc(null)}
-                className="rounded-xl px-4 py-2 text-xs font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-xs font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Close
               </button>

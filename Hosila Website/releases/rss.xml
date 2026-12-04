@@ -7,6 +7,13 @@
     <description>New hospitality features and updates for Hosila PMS and Hosila IMS.</description>
     <language>en-us</language>
     <item>
+      <title>Hosila PMS v1.1.0</title>
+      <link>https://hosila.com/releases#pms-1.1.0</link>
+      <guid isPermaLink="true">https://hosila.com/releases#pms-1.1.0</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Adds Restaurant &amp; Room Sales breakdowns in Finance, bulk CSV/Excel restaurant menu import, item codes &amp; serving units, staff password recovery, Wi-Fi sync pause controls, and sharper Light &amp; Dark typography.</description>
+    </item>
+    <item>
       <title>Hosila IMS v1.0.0</title>
       <link>https://hosila.com/releases#ims-1.0.0</link>
       <guid isPermaLink="true">https://hosila.com/releases#ims-1.0.0</guid>

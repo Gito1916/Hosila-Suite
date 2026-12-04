@@ -4,10 +4,13 @@ import {
   Copy,
   Download,
   Eye,
+  EyeOff,
+  FileSpreadsheet,
   KeyRound,
   Lock,
   Pencil,
   Plus,
+  Power,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -32,6 +35,7 @@ import type {
 import { STAFF_ROLE_LABELS } from '../utils/constants';
 import { calculateTax } from '../utils/tax';
 import { HoverTip } from './HoverTip';
+import { MenuImportModal } from './MenuImportModal';
 import { Modal } from './Modal';
 
 interface SettingsViewProps {
@@ -226,9 +230,12 @@ export function SettingsView({
   // 4. Restaurant Menu Setup state
   const [menuCategoryFilter, setMenuCategoryFilter] = useState<string>('All');
   const [menuModalOpen, setMenuModalOpen] = useState(false);
+  const [menuImportModalOpen, setMenuImportModalOpen] = useState(false);
   const [editingMenuItem, setEditingMenuItem] = useState<MenuItem | null>(null);
+  const [mnItemCode, setMnItemCode] = useState('');
   const [mnName, setMnName] = useState('');
   const [mnCategory, setMnCategory] = useState<string>('');
+  const [mnUnit, setMnUnit] = useState<string>('Portion');
   const [mnPrice, setMnPrice] = useState('');
   const [mnDescription, setMnDescription] = useState('');
 
@@ -250,15 +257,34 @@ export function SettingsView({
   const [tplShowContactFooter, setTplShowContactFooter] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  // 6. Staff account creation modal
+  // 6. Staff account creation & password reset modals
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [newStaffName, setNewStaffName] = useState('');
   const [newStaffUsername, setNewStaffUsername] = useState('');
   const [newStaffRole, setNewStaffRole] = useState<StaffRole>('front_desk');
   const [newStaffPassword, setNewStaffPassword] = useState('');
+  const [showNewStaffPassword, setShowNewStaffPassword] = useState(false);
+
+  const [resetPasswordTarget, setResetPasswordTarget] = useState<StaffUser | null>(null);
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetPasswordError, setResetPasswordError] = useState<string | null>(null);
+  const [resettingPassword, setResettingPassword] = useState(false);
+
+  // Host PC Recovery Key (Management only)
+  const [recoveryKeyInfo, setRecoveryKeyInfo] = useState<{ recoveryKey: string; filePath: string } | null>(null);
+  const [recoveryKeyVisible, setRecoveryKeyVisible] = useState(false);
+  const [loadingRecoveryKey, setLoadingRecoveryKey] = useState(false);
+  const [copiedRecoveryKey, setCopiedRecoveryKey] = useState(false);
 
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+
+  // Server Shutdown control (Management only)
+  const [shutdownModalOpen, setShutdownModalOpen] = useState(false);
+  const [shuttingDownServer, setShuttingDownServer] = useState(false);
+  const [serverStopped, setServerStopped] = useState(false);
 
   useEffect(() => {
     setHotelName(settings.hotel_name);
@@ -570,8 +596,10 @@ export function SettingsView({
 
   function openAddMenuModal() {
     setEditingMenuItem(null);
+    setMnItemCode('');
     setMnName('');
     setMnCategory(menuCategories[0] ?? '');
+    setMnUnit('Portion');
     setMnPrice('');
     setMnDescription('');
     setMenuModalOpen(true);
@@ -579,8 +607,10 @@ export function SettingsView({
 
   function openEditMenuModal(item: MenuItem) {
     setEditingMenuItem(item);
+    setMnItemCode(item.item_code ?? '');
     setMnName(item.name);
     setMnCategory(item.category);
+    setMnUnit(item.unit || 'Portion');
     setMnPrice(String(item.price));
     setMnDescription(item.description);
     setMenuModalOpen(true);
@@ -589,8 +619,10 @@ export function SettingsView({
   async function handleSaveMenuItem(e: React.FormEvent) {
     e.preventDefault();
     const payload = {
+      item_code: mnItemCode.trim(),
       name: mnName.trim(),
       category: mnCategory,
+      unit: mnUnit.trim() || 'Portion',
       price: Number(mnPrice) || 0,
       description: mnDescription.trim(),
     };
@@ -632,6 +664,7 @@ export function SettingsView({
   async function handleToggleSetting(
     key:
       | 'pos_enabled'
+      | 'lan_sync_enabled'
       | 'email_enabled'
       | 'email_on_reservation'
       | 'email_on_checkin'
@@ -642,6 +675,9 @@ export function SettingsView({
       pos_enabled: nextVal
         ? 'Restaurant POS enabled on all workstations'
         : 'Restaurant POS disabled — manual folio entry active at Front Desk',
+      lan_sync_enabled: nextVal
+        ? 'LAN / WLAN workstation sync resumed'
+        : 'LAN / WLAN workstation sync paused — Host PC only',
       email_enabled: nextVal
         ? 'Outgoing email service turned ON'
         : 'Outgoing email service turned OFF across all workflows',
@@ -650,6 +686,20 @@ export function SettingsView({
       email_on_checkout: `Check-out receipt emails ${nextVal ? 'enabled' : 'disabled'}`,
     };
     await mutate('/api/settings', 'PATCH', { [key]: nextVal ? 1 : 0 }, messages[key]);
+  }
+
+  async function handleConfirmShutdownServer() {
+    if (userRole !== 'management') return;
+    setShuttingDownServer(true);
+    try {
+      const ok = await mutate('/api/system/shutdown', 'POST', {}, 'Hosila PMS server is shutting down');
+      if (ok) {
+        setShutdownModalOpen(false);
+        setServerStopped(true);
+      }
+    } finally {
+      setShuttingDownServer(false);
+    }
   }
 
   async function handleRetryEmails() {
@@ -698,6 +748,94 @@ export function SettingsView({
       { active: user.active !== 1 },
       `${user.full_name} ${user.active === 1 ? 'deactivated' : 'reactivated'}`
     );
+  }
+
+  function openResetPasswordModal(user: StaffUser) {
+    setResetPasswordTarget(user);
+    setResetNewPassword('');
+    setResetConfirmPassword('');
+    setShowResetPassword(false);
+    setResetPasswordError(null);
+  }
+
+  async function handleSubmitResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetPasswordTarget) return;
+    setResetPasswordError(null);
+
+    const minLen = resetPasswordTarget.role === 'management' ? 8 : 6;
+    if (resetNewPassword.length < minLen) {
+      setResetPasswordError(
+        `Password must be at least ${minLen} characters for ${resetPasswordTarget.role === 'management' ? 'Management' : 'Staff'} accounts.`
+      );
+      return;
+    }
+    if (resetNewPassword !== resetConfirmPassword) {
+      setResetPasswordError('Passwords do not match.');
+      return;
+    }
+
+    setResettingPassword(true);
+    try {
+      const ok = await mutate(
+        `/api/users/${resetPasswordTarget.id}/reset-password`,
+        'POST',
+        { new_password: resetNewPassword },
+        `Password updated for ${resetPasswordTarget.full_name}`
+      );
+      if (ok) {
+        setResetPasswordTarget(null);
+        setResetNewPassword('');
+        setResetConfirmPassword('');
+      }
+    } finally {
+      setResettingPassword(false);
+    }
+  }
+
+  async function handleLoadRecoveryKey() {
+    if (!authFetch || userRole !== 'management') return;
+    setLoadingRecoveryKey(true);
+    try {
+      const res = await authFetch('/api/system/recovery-key');
+      if (res.ok) {
+        const data = (await res.json()) as { recoveryKey: string; filePath: string };
+        setRecoveryKeyInfo(data);
+        setRecoveryKeyVisible(true);
+      }
+    } finally {
+      setLoadingRecoveryKey(false);
+    }
+  }
+
+  async function handleRegenerateRecoveryKey() {
+    if (userRole !== 'management') return;
+    setLoadingRecoveryKey(true);
+    try {
+      const res = await mutate<{ recoveryKey: string; filePath: string }>(
+        '/api/system/recovery-key/regenerate',
+        'POST',
+        {},
+        'New Host PC recovery key generated and saved'
+      );
+      if (res) {
+        setRecoveryKeyInfo(res);
+        setRecoveryKeyVisible(true);
+      }
+    } finally {
+      setLoadingRecoveryKey(false);
+    }
+  }
+
+  async function handleCopyRecoveryKey() {
+    if (!recoveryKeyInfo?.recoveryKey) return;
+    try {
+      await navigator.clipboard.writeText(recoveryKeyInfo.recoveryKey);
+      setCopiedRecoveryKey(true);
+      window.setTimeout(() => setCopiedRecoveryKey(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
   }
 
   function copyAddress(url: string) {
@@ -757,7 +895,7 @@ export function SettingsView({
                 aria-selected={active}
                 onClick={() => setSettingsTab(id)}
                 className={`relative pb-3 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  active ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink'
+                  active ? 'text-ink font-semibold' : 'text-ink/78 hover:text-ink'
                 }`}
               >
                 {label}
@@ -800,7 +938,7 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => setHotelLogoUrl('')}
-                      className="rounded-xl px-3 py-2 text-xs font-medium text-ink/60 hover:bg-ink/[0.05]"
+                      className="rounded-xl px-3 py-2 text-xs font-medium text-ink/80 hover:bg-ink/[0.05]"
                     >
                       Remove
                     </button>
@@ -812,7 +950,7 @@ export function SettingsView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-ink/60 mb-1.5">Logo Image URL</label>
+                  <label className="block text-xs font-medium text-ink/80 mb-1.5">Logo Image URL</label>
                   <input
                     type="text"
                     value={hotelLogoUrl.startsWith('data:image/') ? '[Uploaded local logo image]' : hotelLogoUrl}
@@ -820,7 +958,7 @@ export function SettingsView({
                     placeholder="https://yourdomain.com/logo.png"
                     className="w-full rounded-xl border border-ink/15 px-3.5 py-2 text-xs font-mono text-ink"
                   />
-                  <p className="mt-1 text-[11px] text-ink/45">
+                  <p className="mt-1 text-[11px] text-ink/72">
                     Public HTTPS links render directly in guest emails; uploaded logos are embedded automatically as inline email attachments for Gmail, Apple Mail, and Outlook on phones.
                   </p>
                 </div>
@@ -833,7 +971,7 @@ export function SettingsView({
                       className="max-h-11 max-w-full object-contain"
                     />
                   ) : (
-                    <span className="text-xs text-ink/40">No logo set</span>
+                    <span className="text-xs text-ink/70">No logo set</span>
                   )}
                 </div>
               </div>
@@ -841,7 +979,7 @@ export function SettingsView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Hotel Name *</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Hotel Name *</label>
                 <input
                   type="text"
                   required
@@ -851,7 +989,7 @@ export function SettingsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Tagline / Subtitle</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Tagline / Subtitle</label>
                 <input
                   type="text"
                   value={hotelTagline}
@@ -860,7 +998,7 @@ export function SettingsView({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Street Address</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Street Address</label>
                 <input
                   type="text"
                   value={hotelAddress}
@@ -869,7 +1007,7 @@ export function SettingsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Front Desk Phone</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Front Desk Phone</label>
                 <input
                   type="text"
                   value={hotelPhone}
@@ -878,7 +1016,7 @@ export function SettingsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Hotel Contact Email</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Hotel Contact Email</label>
                 <input
                   type="email"
                   value={hotelEmail}
@@ -887,7 +1025,7 @@ export function SettingsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Hotel Website</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Hotel Website</label>
                 <input
                   type="text"
                   value={hotelWebsite}
@@ -896,7 +1034,7 @@ export function SettingsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Tax ID / Registration</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Tax ID / Registration</label>
                 <input
                   type="text"
                   value={taxId}
@@ -907,7 +1045,7 @@ export function SettingsView({
               </div>
               <div className="grid grid-cols-3 gap-3 sm:col-span-2">
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Check-In Time</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Check-In Time</label>
                   <input
                     type="time"
                     value={checkInTime}
@@ -916,7 +1054,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Check-Out Time</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Check-Out Time</label>
                   <input
                     type="time"
                     value={checkOutTime}
@@ -925,7 +1063,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Currency Symbol</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Currency Symbol</label>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="text"
@@ -944,7 +1082,7 @@ export function SettingsView({
                         className={`rounded-lg border px-2 py-2 font-mono text-xs transition-colors shrink-0 ${
                           currencySymbol === sym
                             ? 'border-[#6AD4B0] bg-[#6AD4B0]/20 font-semibold text-ink'
-                            : 'border-ink/12 text-ink/65 hover:border-ink/30'
+                            : 'border-ink/12 text-ink/85 hover:border-ink/30'
                         }`}
                       >
                         {sym}
@@ -961,7 +1099,7 @@ export function SettingsView({
                 <div className="text-sm font-semibold text-ink">
                   Night Audit &amp; Automatic Backup
                 </div>
-                <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-ink/60">
+                <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-ink/80">
                   <span>
                     Business Date: <strong className="text-ink">{settings.business_date || '—'}</strong>
                   </span>
@@ -981,7 +1119,7 @@ export function SettingsView({
                   <div className="flex items-center justify-between rounded-xl border border-ink/10 px-4 py-3">
                     <div>
                       <div className="text-xs font-semibold text-ink">Automated Night Audit</div>
-                      <div className="text-[11px] text-ink/55">
+                      <div className="text-[11px] text-ink/78">
                         {nightAuditEnabled ? `Scheduled daily at ${nightAuditTime}` : 'Manual execution only'}
                       </div>
                     </div>
@@ -1010,7 +1148,7 @@ export function SettingsView({
                   <div className="flex items-center justify-between rounded-xl border border-ink/10 px-4 py-3">
                     <div>
                       <div className="text-xs font-semibold text-ink">Auto Backup After Audit</div>
-                      <div className="text-[11px] text-ink/55">
+                      <div className="text-[11px] text-ink/78">
                         {autoBackupAfterAudit ? 'Saves local .db snapshot after audit' : 'Disabled'}
                       </div>
                     </div>
@@ -1037,7 +1175,7 @@ export function SettingsView({
                     text="Local server time to run the Night Audit. Times from 00:00–05:59 close the previous evening's business date; times 06:00–23:59 close the same day."
                     className="block w-full"
                   >
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Night Audit Time (24h)
                     </label>
                     <input
@@ -1055,7 +1193,7 @@ export function SettingsView({
                     text="Number of recent backup snapshots kept automatically on disk before older backups are pruned (3 to 365)."
                     className="block w-full"
                   >
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Backup Retention (Copies)
                     </label>
                     <input
@@ -1093,7 +1231,7 @@ export function SettingsView({
 
               <HoverTip text="Master switch for all tax rules across Check-In, Reservations, Guest Folio, and Restaurant POS.">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-medium text-ink/65">
+                  <span className="text-xs font-medium text-ink/85">
                     {settings.tax_enabled === 1 ? 'Taxes Active' : 'All Taxes Off'}
                   </span>
                   <button
@@ -1134,7 +1272,7 @@ export function SettingsView({
             <div className={`overflow-x-auto rounded-xl border border-ink/10 ${settings.tax_enabled === 0 ? 'opacity-55' : ''}`}>
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 px-4">Tax Name</th>
                     <th className="py-3 px-4 text-right">Rate</th>
                     <th className="py-3 px-4">Calculation</th>
@@ -1146,7 +1284,7 @@ export function SettingsView({
                 <tbody className="divide-y divide-ink/8">
                   {taxRules.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-10 text-center text-xs text-ink/45">
+                      <td colSpan={6} className="py-10 text-center text-xs text-ink/72">
                         No tax rules configured yet. Click &ldquo;Add Tax Rule&rdquo; to create VAT, State Tax, or Service Charge.
                       </td>
                     </tr>
@@ -1172,7 +1310,7 @@ export function SettingsView({
                             type="button"
                             onClick={() => handleToggleTaxRule(rule)}
                             className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                              rule.enabled === 1 ? 'text-ink' : 'text-ink/40'
+                              rule.enabled === 1 ? 'text-ink' : 'text-ink/70'
                             }`}
                           >
                             <span
@@ -1189,7 +1327,7 @@ export function SettingsView({
                               type="button"
                               onClick={() => openEditTaxModal(rule)}
                               aria-label={`Edit ${rule.name}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/55 hover:bg-ink/[0.06] hover:text-ink"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/78 hover:bg-ink/[0.06] hover:text-ink"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -1197,7 +1335,7 @@ export function SettingsView({
                               type="button"
                               onClick={() => handleDeleteTaxRule(rule)}
                               aria-label={`Delete ${rule.name}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-ink/[0.06] hover:text-ink"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-ink/[0.06] hover:text-ink"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1218,7 +1356,7 @@ export function SettingsView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="rounded-xl border border-ink/10 bg-surface p-3.5 space-y-1.5">
                   <div className="font-medium text-ink">Accommodation (Check-In / Reservation / Folio)</div>
-                  <div className="flex justify-between text-ink/60">
+                  <div className="flex justify-between text-ink/80">
                     <span>Net Revenue</span>
                     <span className="font-mono tabular-nums">
                       {currency}
@@ -1227,7 +1365,7 @@ export function SettingsView({
                   </div>
                   {sampleRoomTax.applicable && sampleRoomTax.breakdown.length > 0 ? (
                     sampleRoomTax.breakdown.map((b) => (
-                      <div key={`${b.name}-${b.rate}-${b.mode}`} className="flex justify-between text-ink/65">
+                      <div key={`${b.name}-${b.rate}-${b.mode}`} className="flex justify-between text-ink/85">
                         <span>
                           {b.name} ({b.rate}% {b.mode === 'inclusive' ? 'incl.' : 'excl.'})
                         </span>
@@ -1238,7 +1376,7 @@ export function SettingsView({
                       </div>
                     ))
                   ) : (
-                    <div className="flex justify-between text-ink/45">
+                    <div className="flex justify-between text-ink/72">
                       <span>{settings.tax_enabled === 0 ? 'All Taxes Off' : 'No Accommodation Taxes'}</span>
                       <span className="font-mono tabular-nums">{currency}0.00</span>
                     </div>
@@ -1254,7 +1392,7 @@ export function SettingsView({
 
                 <div className="rounded-xl border border-ink/10 bg-surface p-3.5 space-y-1.5">
                   <div className="font-medium text-ink">Restaurant (POS / Manual Dining)</div>
-                  <div className="flex justify-between text-ink/60">
+                  <div className="flex justify-between text-ink/80">
                     <span>Net Revenue</span>
                     <span className="font-mono tabular-nums">
                       {currency}
@@ -1263,7 +1401,7 @@ export function SettingsView({
                   </div>
                   {sampleRestTax.applicable && sampleRestTax.breakdown.length > 0 ? (
                     sampleRestTax.breakdown.map((b) => (
-                      <div key={`${b.name}-${b.rate}-${b.mode}`} className="flex justify-between text-ink/65">
+                      <div key={`${b.name}-${b.rate}-${b.mode}`} className="flex justify-between text-ink/85">
                         <span>
                           {b.name} ({b.rate}% {b.mode === 'inclusive' ? 'incl.' : 'excl.'})
                         </span>
@@ -1274,7 +1412,7 @@ export function SettingsView({
                       </div>
                     ))
                   ) : (
-                    <div className="flex justify-between text-ink/45">
+                    <div className="flex justify-between text-ink/72">
                       <span>{settings.tax_enabled === 0 ? 'All Taxes Off' : 'No Restaurant Taxes'}</span>
                       <span className="font-mono tabular-nums">{currency}0.00</span>
                     </div>
@@ -1318,7 +1456,7 @@ export function SettingsView({
                 className="flex flex-wrap items-end gap-3 rounded-xl border border-ink/10 bg-ink/[0.02] p-4"
               >
                 <div className="flex-1 min-w-[180px]">
-                  <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                  <label className="block text-[11px] font-medium text-ink/80 mb-1">
                     Bulk Update Rate by Room Category
                   </label>
                   <select
@@ -1334,7 +1472,7 @@ export function SettingsView({
                   </select>
                 </div>
                 <div className="w-40">
-                  <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                  <label className="block text-[11px] font-medium text-ink/80 mb-1">
                     New Rate ({currency}/night)
                   </label>
                   <input
@@ -1363,7 +1501,7 @@ export function SettingsView({
             <div className="overflow-x-auto rounded-xl border border-ink/10">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 px-4">Room #</th>
                     <th className="py-3 px-4">Category / Type</th>
                     <th className="py-3 px-4 text-right">Floor</th>
@@ -1380,17 +1518,17 @@ export function SettingsView({
                         {room.room_number}
                       </td>
                       <td className="py-2.5 px-4 text-xs font-medium text-ink">{room.room_type}</td>
-                      <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/65">
+                      <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/85">
                         {room.floor}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/65">
+                      <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/85">
                         {room.capacity}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-sm tabular-nums text-ink">
                         {currency}
                         {room.nightly_rate.toFixed(2)}
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-ink/55 truncate max-w-[180px]">
+                      <td className="py-2.5 px-4 text-xs text-ink/78 truncate max-w-[180px]">
                         {room.notes || '—'}
                       </td>
                       <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -1399,7 +1537,7 @@ export function SettingsView({
                             type="button"
                             onClick={() => openEditRoomModal(room)}
                             aria-label={`Edit Room ${room.room_number}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/55 hover:bg-ink/[0.06] hover:text-ink"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/78 hover:bg-ink/[0.06] hover:text-ink"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -1407,7 +1545,7 @@ export function SettingsView({
                             type="button"
                             onClick={() => setPendingDeleteRoom(room)}
                             aria-label={`Delete Room ${room.room_number}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-[#E05252]/10 hover:text-danger-ink"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-[#E05252]/10 hover:text-danger-ink"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1431,7 +1569,7 @@ export function SettingsView({
               <h2 className="text-base font-semibold text-ink">Restaurant Operations (POS) Module</h2>
               <HoverTip text="Enable when the restaurant runs a POS workstation on the LAN. Disable to hide Restaurant POS and enter paper dining tickets manually inside Guest Folio.">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-medium text-ink/65">
+                  <span className="text-xs font-medium text-ink/85">
                     {settings.pos_enabled === 1 ? 'POS Enabled' : 'Manual Folio Mode'}
                   </span>
                   <button
@@ -1459,14 +1597,24 @@ export function SettingsView({
               <h2 className="text-base font-semibold text-ink">
                 Restaurant Menu Catalog ({menuItems.length})
               </h2>
-              <button
-                type="button"
-                onClick={openAddMenuModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#6AD4B0] px-4 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#6AD4B0]/85 whitespace-nowrap"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Menu Item
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMenuImportModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.04] whitespace-nowrap"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-accent-ink" />
+                  Import Menu (CSV)
+                </button>
+                <button
+                  type="button"
+                  onClick={openAddMenuModal}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#6AD4B0] px-4 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#6AD4B0]/85 whitespace-nowrap"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Menu Item
+                </button>
+              </div>
             </div>
 
           <div className="flex flex-wrap items-center gap-1 rounded-xl bg-ink/[0.05] p-1 w-fit">
@@ -1478,7 +1626,7 @@ export function SettingsView({
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   menuCategoryFilter === cat
                     ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 {cat}
@@ -1489,9 +1637,11 @@ export function SettingsView({
           <div className="overflow-x-auto rounded-xl border border-ink/10">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
+                  <th className="py-3 px-4">Code</th>
                   <th className="py-3 px-4">Item Name</th>
                   <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Unit</th>
                   <th className="py-3 px-4 text-right">Price</th>
                   <th className="py-3 px-4">Availability</th>
                   <th className="py-3 px-4 text-right">Actions</th>
@@ -1500,21 +1650,27 @@ export function SettingsView({
               <tbody className="divide-y divide-ink/8">
                 {filteredMenuItems.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-xs text-ink/45">
+                    <td colSpan={7} className="py-10 text-center text-xs text-ink/72">
                       No menu items in this category.
                     </td>
                   </tr>
                 ) : (
                   filteredMenuItems.map((item) => (
                     <tr key={item.id} className="hover:bg-ink/[0.02]">
+                      <td className="py-2.5 px-4 font-mono text-xs text-ink/78 whitespace-nowrap">
+                        {item.item_code || '—'}
+                      </td>
                       <td className="py-2.5 px-4">
                         <div className="font-medium text-ink">{item.name}</div>
                         {item.description && (
-                          <div className="text-xs text-ink/50 truncate max-w-sm">{item.description}</div>
+                          <div className="text-xs text-ink/75 truncate max-w-sm">{item.description}</div>
                         )}
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-ink/65 whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-xs text-ink/85 whitespace-nowrap">
                         {item.category}
+                      </td>
+                      <td className="py-2.5 px-4 text-xs text-ink/85 whitespace-nowrap">
+                        {item.unit || 'Portion'}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono text-sm tabular-nums text-ink whitespace-nowrap">
                         {currency}
@@ -1525,7 +1681,7 @@ export function SettingsView({
                           type="button"
                           onClick={() => handleToggleMenuAvailability(item)}
                           className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                            item.available === 1 ? 'text-ink' : 'text-ink/40'
+                            item.available === 1 ? 'text-ink' : 'text-ink/70'
                           }`}
                         >
                           <span
@@ -1542,7 +1698,7 @@ export function SettingsView({
                             type="button"
                             onClick={() => openEditMenuModal(item)}
                             aria-label={`Edit ${item.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/55 hover:bg-ink/[0.06] hover:text-ink"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/78 hover:bg-ink/[0.06] hover:text-ink"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -1550,7 +1706,7 @@ export function SettingsView({
                             type="button"
                             onClick={() => setPendingDeleteMenuItem(item)}
                             aria-label={`Delete ${item.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-[#E05252]/10 hover:text-danger-ink"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-[#E05252]/10 hover:text-danger-ink"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1625,7 +1781,7 @@ export function SettingsView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">
                     Resend API Key
                   </label>
                   <input
@@ -1642,7 +1798,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">
                     Resend From Email
                   </label>
                   <input
@@ -1661,7 +1817,7 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={handleClearResendKey}
-                      className="text-xs font-medium text-ink/55 hover:text-ink underline underline-offset-4"
+                      className="text-xs font-medium text-ink/78 hover:text-ink underline underline-offset-4"
                     >
                       Clear Saved API Key
                     </button>
@@ -1724,7 +1880,7 @@ export function SettingsView({
                     className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       selectedTemplateKey === key
                         ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                        : 'text-ink/60 hover:text-ink'
+                        : 'text-ink/80 hover:text-ink'
                     }`}
                   >
                     {TEMPLATE_LABELS[key]}
@@ -1746,7 +1902,7 @@ export function SettingsView({
 
             <form onSubmit={handleSaveTemplate} className="space-y-4">
 
-              <div className="text-xs text-ink/50">
+              <div className="text-xs text-ink/75">
                 Available variables:{' '}
                 <span className="font-mono text-ink/75">
                   {'{{guest_name}} · {{hotel_name}} · {{room_number}} · {{confirmation_code}} · {{check_in_date}} · {{check_out_date}} · {{nights}} · {{check_in_time}} · {{check_out_time}} · {{total_amount}} · {{deposit_paid}} · {{balance_remaining}} · {{tax_id}}'}
@@ -1755,7 +1911,7 @@ export function SettingsView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Email Subject *</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Email Subject *</label>
                   <input
                     type="text"
                     required
@@ -1765,7 +1921,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Email Headline *</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Email Headline *</label>
                   <input
                     type="text"
                     required
@@ -1777,7 +1933,7 @@ export function SettingsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Opening / Greeting</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Opening / Greeting</label>
                 <textarea
                   rows={2}
                   value={tplIntro}
@@ -1787,7 +1943,7 @@ export function SettingsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">
                   Hotel Policies, Amenities &amp; Custom Details
                 </label>
                 <textarea
@@ -1799,7 +1955,7 @@ export function SettingsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Closing Sign-Off</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Closing Sign-Off</label>
                 <textarea
                   rows={2}
                   value={tplClosing}
@@ -1809,7 +1965,7 @@ export function SettingsView({
               </div>
 
               <div className="rounded-xl border border-ink/10 p-4 space-y-2.5">
-                <div className="text-xs font-medium text-ink/65">
+                <div className="text-xs font-medium text-ink/85">
                   Sections Included in This HTML Email
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-ink">
@@ -1891,12 +2047,12 @@ export function SettingsView({
             </div>
 
             {emailLogs.length === 0 ? (
-              <p className="text-xs text-ink/45">No emails dispatched yet.</p>
+              <p className="text-xs text-ink/72">No emails dispatched yet.</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-ink/10">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-ink/55">
+                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-ink/78">
                       <th className="py-2.5 px-3">Time</th>
                       <th className="py-2.5 px-3">Recipient</th>
                       <th className="py-2.5 px-3">Subject</th>
@@ -1906,14 +2062,14 @@ export function SettingsView({
                   <tbody className="divide-y divide-ink/8">
                     {emailLogs.slice(0, 12).map((log) => (
                       <tr key={log.id}>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-ink/55 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono tabular-nums text-ink/78 whitespace-nowrap">
                           {log.created_at.slice(0, 16).replace('T', ' ')}
                         </td>
                         <td className="py-2.5 px-3 text-ink">{log.recipient_email}</td>
                         <td className="py-2.5 px-3 text-ink/75">
                           <div>{log.subject}</div>
                           {log.error_message && (
-                            <div className="text-ink/45 mt-0.5">{log.error_message}</div>
+                            <div className="text-ink/72 mt-0.5">{log.error_message}</div>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-right capitalize whitespace-nowrap font-medium">
@@ -1953,7 +2109,7 @@ export function SettingsView({
             <div className="overflow-x-auto rounded-xl border border-ink/10">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 px-4">Staff Name</th>
                     <th className="py-3 px-4">Username</th>
                     <th className="py-3 px-4">Role</th>
@@ -1968,7 +2124,7 @@ export function SettingsView({
                     return (
                       <tr key={u.id}>
                         <td className="py-3 px-4 font-medium text-ink">{u.full_name}</td>
-                        <td className="py-3 px-4 font-mono text-xs text-ink/65">@{u.username}</td>
+                        <td className="py-3 px-4 font-mono text-xs text-ink/85">@{u.username}</td>
                         <td className="py-3 px-4 text-xs text-ink">{STAFF_ROLE_LABELS[u.role]}</td>
                         <td className="py-3 px-4 text-xs">
                           <span className="inline-flex items-center gap-1.5 text-ink">
@@ -1984,18 +2140,30 @@ export function SettingsView({
                                 : 'Restricted (No Voids)'}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right">
-                          {u.id === currentUserId ? (
-                            <span className="text-xs text-ink/45">Current user</span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStaffActive(u)}
-                              className="text-xs font-semibold text-ink underline decoration-[#6AD4B0] decoration-2 underline-offset-4"
-                            >
-                              {u.active === 1 ? 'Deactivate' : 'Reactivate'}
-                            </button>
-                          )}
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-3">
+                            {(u.role !== 'management' || userRole === 'management') && (
+                              <button
+                                type="button"
+                                onClick={() => openResetPasswordModal(u)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-ink/15 px-2.5 py-1 text-xs font-medium text-ink hover:bg-ink/[0.04]"
+                              >
+                                <KeyRound className="h-3 w-3 text-accent-ink" />
+                                {u.id === currentUserId ? 'Change Password' : 'Reset Password'}
+                              </button>
+                            )}
+                            {u.id === currentUserId ? (
+                              <span className="text-xs text-ink/72">Current user</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStaffActive(u)}
+                                className="text-xs font-semibold text-ink underline decoration-[#6AD4B0] decoration-2 underline-offset-4"
+                              >
+                                {u.active === 1 ? 'Deactivate' : 'Reactivate'}
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -2010,7 +2178,7 @@ export function SettingsView({
             <div className="overflow-x-auto rounded-xl border border-ink/10">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-ink/78">
                     <th className="py-2.5 px-4">Staff Member</th>
                     <th className="py-2.5 px-4">Opened</th>
                     <th className="py-2.5 px-4">Closed</th>
@@ -2029,12 +2197,12 @@ export function SettingsView({
                     return (
                       <tr key={sh.id}>
                         <td className="py-2.5 px-4 font-medium text-ink">
-                          {sh.user_name} · <span className="text-ink/55">{STAFF_ROLE_LABELS[sh.user_role]}</span>
+                          {sh.user_name} · <span className="text-ink/78">{STAFF_ROLE_LABELS[sh.user_role]}</span>
                         </td>
-                        <td className="py-2.5 px-4 font-mono tabular-nums text-ink/65 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums text-ink/85 whitespace-nowrap">
                           {sh.opened_at.slice(0, 16).replace('T', ' ')}
                         </td>
-                        <td className="py-2.5 px-4 font-mono tabular-nums text-ink/65 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums text-ink/85 whitespace-nowrap">
                           {sh.closed_at ? sh.closed_at.slice(0, 16).replace('T', ' ') : 'Active'}
                         </td>
                         <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
@@ -2050,7 +2218,7 @@ export function SettingsView({
                         <td
                           className={`py-2.5 px-4 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
                             variance === null
-                              ? 'text-ink/40'
+                              ? 'text-ink/70'
                               : isShort
                                 ? 'text-danger-ink'
                                 : 'text-accent-ink'
@@ -2060,7 +2228,7 @@ export function SettingsView({
                             ? '—'
                             : `${variance >= 0 ? '+' : '−'}${currency}${Math.abs(variance).toFixed(2)}`}
                         </td>
-                        <td className="py-2.5 px-4 text-ink/60">{sh.notes || '—'}</td>
+                        <td className="py-2.5 px-4 text-ink/80">{sh.notes || '—'}</td>
                       </tr>
                     );
                   })}
@@ -2068,6 +2236,68 @@ export function SettingsView({
               </table>
             </div>
           </section>
+
+          {userRole === 'management' && (
+            <section className="rounded-2xl border border-ink/12 p-6 sm:p-8 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h2 className="text-base font-semibold text-ink">Admin Password Recovery Key (Host PC)</h2>
+                  <p className="text-xs text-ink/78">
+                    Use this key on the Host PC sign-in screen (&ldquo;Forgot password?&rdquo;) if a Management or staff account gets locked out. Also saved in <span className="font-mono text-ink">host-recovery-key.txt</span> inside the Data Folder.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={loadingRecoveryKey}
+                    onClick={() => {
+                      if (recoveryKeyVisible) {
+                        setRecoveryKeyVisible(false);
+                      } else if (recoveryKeyInfo) {
+                        setRecoveryKeyVisible(true);
+                      } else {
+                        handleLoadRecoveryKey();
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.04]"
+                  >
+                    {recoveryKeyVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {recoveryKeyVisible ? 'Hide Key' : 'Reveal Recovery Key'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loadingRecoveryKey}
+                    onClick={handleRegenerateRecoveryKey}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.04]"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${loadingRecoveryKey ? 'animate-spin' : ''}`} />
+                    Regenerate Key
+                  </button>
+                </div>
+              </div>
+
+              {recoveryKeyVisible && recoveryKeyInfo && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/12 bg-ink/[0.03] px-4 py-3">
+                  <div>
+                    <div className="font-mono text-sm font-semibold tracking-wider text-ink select-all">
+                      {recoveryKeyInfo.recoveryKey}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-ink/75 font-mono truncate max-w-xl">
+                      {recoveryKeyInfo.filePath}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyRecoveryKey}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/[0.04]"
+                  >
+                    {copiedRecoveryKey ? <Check className="h-3.5 w-3.5 text-accent-ink" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedRecoveryKey ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
 
@@ -2076,24 +2306,56 @@ export function SettingsView({
         <div className="space-y-8">
           <section className="rounded-2xl border border-ink/12 p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="text-base font-semibold text-ink">
-                Local Network (LAN / WLAN) Multi-Workstation Sync
-              </h2>
-              <HoverTip text="Downloads a Windows .bat shortcut to launch Hosila PMS in native desktop app window mode over your LAN.">
-                <button
-                  type="button"
-                  onClick={downloadWindowsLauncher}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.04] whitespace-nowrap shrink-0"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Windows Desktop Launcher (.bat)
-                </button>
-              </HoverTip>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-ink">
+                  Local Network (LAN / WLAN) Multi-Workstation Sync
+                </h2>
+                <p className="text-xs text-ink/78">
+                  Pause LAN sync to temporarily restrict access to the Host PC without stopping the server.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        settings.lan_sync_enabled !== 0 ? 'bg-[#6AD4B0]' : 'bg-[#E05252]'
+                      }`}
+                    />
+                    {settings.lan_sync_enabled !== 0 ? 'LAN Sync Active' : 'LAN Sync Paused (Host Only)'}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.lan_sync_enabled !== 0}
+                    onClick={() => handleToggleSetting('lan_sync_enabled', settings.lan_sync_enabled === 0)}
+                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                      settings.lan_sync_enabled !== 0 ? 'bg-[#6AD4B0]' : 'bg-ink/20'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                        settings.lan_sync_enabled !== 0 ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+                <HoverTip text="Downloads a Windows .bat shortcut to launch Hosila PMS in native desktop app window mode over your LAN.">
+                  <button
+                    type="button"
+                    onClick={downloadWindowsLauncher}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.04] whitespace-nowrap shrink-0"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Windows Desktop Launcher (.bat)
+                  </button>
+                </HoverTip>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl border border-ink/10 p-4 space-y-2">
-                <div className="text-xs font-medium text-ink/55">LAN Addresses for Other Workstations</div>
+                <div className="text-xs font-medium text-ink/78">LAN Addresses for Other Workstations</div>
                 {network && network.lanUrls.length > 0 ? (
                   <div className="space-y-2">
                     {network.lanUrls.map((url) => (
@@ -2104,7 +2366,7 @@ export function SettingsView({
                         <button
                           type="button"
                           onClick={() => copyAddress(url)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-ink/60 hover:text-ink shrink-0"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-ink/80 hover:text-ink shrink-0"
                         >
                           {copiedUrl === url ? (
                             <Check className="h-3.5 w-3.5 text-[#6AD4B0]" />
@@ -2122,7 +2384,7 @@ export function SettingsView({
               </div>
 
               <div className="rounded-xl border border-ink/10 p-4 space-y-2">
-                <div className="text-xs font-medium text-ink/55">Local Host &amp; Storage</div>
+                <div className="text-xs font-medium text-ink/78">Local Host &amp; Storage</div>
                 <div className="text-xs text-ink/75 space-y-1">
                   <div>
                     Host Machine: <span className="font-mono text-ink">{network?.hostname ?? 'Local PC'}</span>
@@ -2148,7 +2410,7 @@ export function SettingsView({
 
             {network && network.connectedStations.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-medium text-ink/55">
+                <div className="text-xs font-medium text-ink/78">
                   Active LAN Workstations ({network.connectedStations.length})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2159,12 +2421,53 @@ export function SettingsView({
                     >
                       <div>
                         <div className="font-medium text-ink">{st.stationName}</div>
-                        <div className="text-ink/50">{st.role}</div>
+                        <div className="text-ink/75">{st.role}</div>
                       </div>
-                      <span className="font-mono text-[11px] text-ink/45">{st.ip}</span>
+                      <span className="font-mono text-[11px] text-ink/72">{st.ip}</span>
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+          </section>
+
+          {/* Host Server Control (Management Only) */}
+          <section className="rounded-2xl border border-ink/12 p-6 sm:p-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-ink">Local Server Control</h2>
+                <p className="text-xs text-ink/78">
+                  Cleanly flush the SQLite database and shut down the local Hosila PMS server on this Host PC. You can also stop or restart it anytime from the Windows System Tray icon.
+                </p>
+              </div>
+              {userRole === 'management' ? (
+                <button
+                  type="button"
+                  disabled={serverStopped}
+                  onClick={() => setShutdownModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E05252]/40 bg-[#E05252]/[0.08] px-4 py-2 text-xs font-semibold text-danger-ink hover:bg-[#E05252]/15 disabled:opacity-45 transition-colors whitespace-nowrap"
+                >
+                  <Power className="h-3.5 w-3.5" />
+                  {serverStopped ? 'Server Stopped' : 'Stop Local Server'}
+                </button>
+              ) : (
+                <HoverTip text="Only Management accounts can shut down the local Hosila PMS server.">
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/78 opacity-50 cursor-not-allowed"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    Stop Local Server
+                  </button>
+                </HoverTip>
+              )}
+            </div>
+
+            {serverStopped && (
+              <div className="rounded-xl border border-[#E05252]/35 bg-[#E05252]/[0.07] px-4 py-3 text-xs text-danger-ink">
+                <span className="font-semibold">Local Server Stopped.</span> All LAN connections have closed cleanly. To start Hosila PMS again, right-click the Hosila PMS icon in the Windows System Tray and select <strong>Start Local Server</strong>, or open Hosila PMS from your Desktop shortcut.
               </div>
             )}
           </section>
@@ -2175,7 +2478,7 @@ export function SettingsView({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <h2 className="text-base font-semibold text-ink">License &amp; Offline Activation</h2>
-                  <p className="text-xs text-ink/55">
+                  <p className="text-xs text-ink/78">
                     Machine-locked Ed25519 license for this Host PC. LAN workstations share this license automatically.
                   </p>
                 </div>
@@ -2200,11 +2503,11 @@ export function SettingsView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-ink/10 p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-ink/55">Host PC Machine ID</span>
+                    <span className="text-xs font-medium text-ink/78">Host PC Machine ID</span>
                     <button
                       type="button"
                       onClick={() => handleCopyMachineId(license.machineId)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-ink/60 hover:text-ink"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-ink/80 hover:text-ink"
                     >
                       {copiedMachineId ? (
                         <Check className="h-3.5 w-3.5 text-[#6AD4B0]" />
@@ -2217,29 +2520,29 @@ export function SettingsView({
                   <div className="font-mono text-sm font-semibold tabular-nums text-ink select-all">
                     {license.machineId}
                   </div>
-                  <div className="text-[11px] text-ink/50">
+                  <div className="text-[11px] text-ink/75">
                     Share this Machine ID with Hosila Support to issue or renew your activation key.
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-ink/10 p-4 space-y-1.5 text-xs text-ink/70">
-                  <div className="font-medium text-ink/55 mb-1">Active License Details</div>
+                  <div className="font-medium text-ink/78 mb-1">Active License Details</div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-ink/50">Licensed Property</span>
+                    <span className="text-ink/75">Licensed Property</span>
                     <span className="font-medium text-ink truncate">{license.hotelName || '—'}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-ink/50">License ID</span>
+                    <span className="text-ink/75">License ID</span>
                     <span className="font-mono tabular-nums text-ink">{license.licenseId || '—'}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-ink/50">Access Level</span>
+                    <span className="text-ink/75">Access Level</span>
                     <span className="font-medium text-ink">
                       {license.readOnly ? 'Read-Only (Expired)' : 'Full Access'}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-ink/50">Expires</span>
+                    <span className="text-ink/75">Expires</span>
                     <span className="font-mono tabular-nums text-ink">
                       {license.expiresAt
                         ? `${license.expiresAt.slice(0, 10)}${license.daysRemaining !== null ? ` (${license.daysRemaining}d)` : ''}`
@@ -2264,9 +2567,9 @@ export function SettingsView({
               )}
 
               <form onSubmit={handleSubmitLicenseKey} className="space-y-3">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-ink/65">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-ink/85">
                   <span>Activate or Renew License Key</span>
-                  {userRole !== 'management' && <Lock className="h-3 w-3 text-ink/45" />}
+                  {userRole !== 'management' && <Lock className="h-3 w-3 text-ink/72" />}
                 </label>
                 <textarea
                   rows={2}
@@ -2276,8 +2579,8 @@ export function SettingsView({
                   placeholder="Paste signed HSL1... activation key"
                   className={`w-full rounded-xl border border-ink/15 px-3.5 py-2.5 font-mono text-xs resize-none ${
                     userRole !== 'management'
-                      ? 'bg-ink/[0.04] text-ink/60 opacity-60 cursor-not-allowed'
-                      : 'bg-canvas text-ink placeholder:text-ink/40'
+                      ? 'bg-ink/[0.04] text-ink/80 opacity-60 cursor-not-allowed'
+                      : 'bg-canvas text-ink placeholder:text-ink/60'
                   }`}
                 />
                 <div className="flex justify-end">
@@ -2296,7 +2599,7 @@ export function SettingsView({
                         type="button"
                         disabled
                         aria-disabled="true"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-4 py-2 text-xs font-medium text-ink/55 opacity-50 cursor-not-allowed"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-4 py-2 text-xs font-medium text-ink/78 opacity-50 cursor-not-allowed"
                       >
                         <Lock className="h-3.5 w-3.5" />
                         Apply Activation Key
@@ -2312,7 +2615,7 @@ export function SettingsView({
           <section className="rounded-2xl border border-ink/12 p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
               <h2 className="text-base font-semibold text-ink">Support Diagnostic Bundle</h2>
-              <p className="text-xs text-ink/55">
+              <p className="text-xs text-ink/78">
                 Export redacted host health metrics, database size, schema migrations, and recent backup status (no guest PII or API keys).
               </p>
             </div>
@@ -2332,7 +2635,7 @@ export function SettingsView({
                   type="button"
                   disabled
                   aria-disabled="true"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/55 opacity-50 cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/78 opacity-50 cursor-not-allowed"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   Download Diagnostics (.json)
@@ -2354,7 +2657,7 @@ export function SettingsView({
         <form onSubmit={handleSaveRoom} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Room Number *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Room Number *</label>
               <input
                 type="text"
                 required
@@ -2365,7 +2668,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Room Type / Category *
               </label>
               <input
@@ -2387,7 +2690,7 @@ export function SettingsView({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Floor *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Floor *</label>
               <input
                 type="number"
                 min="0"
@@ -2399,7 +2702,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Max Guests</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Max Guests</label>
               <input
                 type="number"
                 min="1"
@@ -2411,7 +2714,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Rate ({currency}/nt) *
               </label>
               <input
@@ -2427,7 +2730,7 @@ export function SettingsView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Room Notes</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Room Notes</label>
             <input
               type="text"
               value={rmNotes}
@@ -2441,7 +2744,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => setRoomModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -2462,27 +2765,39 @@ export function SettingsView({
         title={editingMenuItem ? `Edit ${editingMenuItem.name}` : 'Add Restaurant Menu Item'}
       >
         <form onSubmit={handleSaveMenuItem} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Dish / Item Name *</label>
-            <input
-              type="text"
-              required
-              value={mnName}
-              onChange={(e) => setMnName(e.target.value)}
-              className="w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm text-ink"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Category *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Item Code</label>
+              <input
+                type="text"
+                value={mnItemCode}
+                onChange={(e) => setMnItemCode(e.target.value)}
+                placeholder="e.g. FD-001"
+                className="w-full rounded-xl border border-ink/15 px-3.5 py-2.5 font-mono text-sm text-ink"
+              />
+            </div>
+            <div className="col-span-2">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Dish / Item Name *</label>
+              <input
+                type="text"
+                required
+                value={mnName}
+                onChange={(e) => setMnName(e.target.value)}
+                className="w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm text-ink"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3.5">
+            <div>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Category *</label>
               <input
                 type="text"
                 required
                 list="menu-categories-datalist"
                 value={mnCategory}
                 onChange={(e) => setMnCategory(e.target.value)}
-                placeholder="Choose or type category..."
-                className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+                placeholder="Choose or type..."
+                className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
               />
               <datalist id="menu-categories-datalist">
                 {menuCategories.map((c) => (
@@ -2491,7 +2806,38 @@ export function SettingsView({
               </datalist>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Unit / Measure *</label>
+              <input
+                type="text"
+                required
+                list="menu-units-datalist"
+                value={mnUnit}
+                onChange={(e) => setMnUnit(e.target.value)}
+                placeholder="Portion, Bottle..."
+                className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
+              />
+              <datalist id="menu-units-datalist">
+                {[
+                  'Portion',
+                  'Bottle',
+                  'Can',
+                  'Shot',
+                  'Glass',
+                  'Plate',
+                  'Bowl',
+                  'Cup',
+                  'Pack',
+                  'Slice',
+                  'Whole',
+                  'Jug',
+                  'Carafe',
+                ].map((u) => (
+                  <option key={u} value={u} />
+                ))}
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Price ({currency}) *
               </label>
               <input
@@ -2506,7 +2852,7 @@ export function SettingsView({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Description</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Description</label>
             <input
               type="text"
               value={mnDescription}
@@ -2519,7 +2865,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => setMenuModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -2541,7 +2887,7 @@ export function SettingsView({
       >
         <form onSubmit={handleCreateStaffUser} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Full Name *</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Full Name *</label>
             <input
               type="text"
               required
@@ -2552,7 +2898,7 @@ export function SettingsView({
           </div>
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Username *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Username *</label>
               <input
                 type="text"
                 required
@@ -2562,7 +2908,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Role *</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Role *</label>
               <select
                 value={newStaffRole}
                 onChange={(e) => setNewStaffRole(e.target.value as StaffRole)}
@@ -2577,33 +2923,167 @@ export function SettingsView({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Initial Password *</label>
-            <input
-              type="password"
-              required
-              minLength={4}
-              value={newStaffPassword}
-              onChange={(e) => setNewStaffPassword(e.target.value)}
-              placeholder="Min 4 characters"
-              className="w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm text-ink"
-            />
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Initial Password *</label>
+            <div className="relative">
+              <input
+                type={showNewStaffPassword ? 'text' : 'password'}
+                required
+                minLength={4}
+                value={newStaffPassword}
+                onChange={(e) => setNewStaffPassword(e.target.value)}
+                placeholder="Min 4 characters"
+                className="w-full rounded-xl border border-ink/15 px-3.5 py-2.5 pr-10 text-sm text-ink"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewStaffPassword((v) => !v)}
+                aria-label={showNewStaffPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/72 hover:text-ink"
+              >
+                {showNewStaffPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
-          <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setStaffModalOpen(false)}
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-[#6AD4B0] px-5 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#6AD4B0]/85"
+              >
+                Create Account
+              </button>
+            </div>
+          </form>
+        </Modal>
+
+      {/* Reset / Change Staff Password Modal */}
+      <Modal
+        open={Boolean(resetPasswordTarget)}
+        onClose={() => setResetPasswordTarget(null)}
+        title={
+          resetPasswordTarget
+            ? resetPasswordTarget.id === currentUserId
+              ? `Change Password · ${resetPasswordTarget.full_name}`
+              : `Reset Password · ${resetPasswordTarget.full_name}`
+            : 'Reset Password'
+        }
+        subtitle={
+          resetPasswordTarget
+            ? `@${resetPasswordTarget.username} · ${STAFF_ROLE_LABELS[resetPasswordTarget.role]}`
+            : undefined
+        }
+      >
+        {resetPasswordTarget && (
+          <form onSubmit={handleSubmitResetPassword} className="space-y-4">
+            {resetPasswordError && (
+              <div className="rounded-xl border border-[#E05252]/35 bg-[#E05252]/8 px-4 py-3 text-xs font-medium text-danger-ink">
+                {resetPasswordError}
+              </div>
+            )}
+            {resetPasswordTarget.id !== currentUserId && (
+              <div className="rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2.5 text-xs text-ink/80">
+                Resetting this password will immediately sign out any active sessions for{' '}
+                <strong className="text-ink">@{resetPasswordTarget.username}</strong>.
+              </div>
+            )}
+            <div>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
+                New Password * (min {resetPasswordTarget.role === 'management' ? 8 : 6} characters)
+              </label>
+              <div className="relative">
+                <input
+                  type={showResetPassword ? 'text' : 'password'}
+                  required
+                  minLength={resetPasswordTarget.role === 'management' ? 8 : 6}
+                  value={resetNewPassword}
+                  onChange={(e) => setResetNewPassword(e.target.value)}
+                  placeholder={resetPasswordTarget.role === 'management' ? 'Min 8 characters' : 'Min 6 characters'}
+                  className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 pr-9 text-sm text-ink"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowResetPassword((v) => !v)}
+                  aria-label={showResetPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/72 hover:text-ink"
+                >
+                  {showResetPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
+                Confirm New Password *
+              </label>
+              <input
+                type={showResetPassword ? 'text' : 'password'}
+                required
+                minLength={resetPasswordTarget.role === 'management' ? 8 : 6}
+                value={resetConfirmPassword}
+                onChange={(e) => setResetConfirmPassword(e.target.value)}
+                placeholder="Repeat new password"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setResetPasswordTarget(null)}
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={resettingPassword}
+                className="rounded-xl bg-[#6AD4B0] px-5 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#6AD4B0]/85 disabled:opacity-50"
+              >
+                {resettingPassword ? 'Saving...' : 'Save New Password'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Confirm Server Shutdown Modal */}
+      <Modal
+        open={shutdownModalOpen}
+        onClose={() => setShutdownModalOpen(false)}
+        title="Stop Local Hosila PMS Server?"
+        subtitle="Graceful SQLite flush and LAN shutdown"
+      >
+        <div className="space-y-5">
+          <div className="rounded-xl border border-[#E05252]/35 bg-[#E05252]/[0.07] p-4 text-xs text-ink/85 space-y-1.5 leading-relaxed">
+            <div className="font-semibold text-danger-ink">
+              All connected LAN workstations will disconnect immediately.
+            </div>
+            <div>
+              The database will checkpoint and close safely. You can start the server again anytime from the Hosila PMS Windows System Tray icon or Desktop shortcut.
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setStaffModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              onClick={() => setShutdownModalOpen(false)}
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
             <button
-              type="submit"
-              className="rounded-xl bg-[#6AD4B0] px-5 py-2 text-sm font-semibold text-[#1D1D1F] hover:bg-[#6AD4B0]/85"
+              type="button"
+              disabled={shuttingDownServer}
+              onClick={handleConfirmShutdownServer}
+              className="rounded-xl bg-[#E05252] px-5 py-2 text-sm font-semibold text-white hover:bg-[#C83E3E] disabled:opacity-50"
             >
-              Create Account
+              {shuttingDownServer ? 'Stopping...' : 'Yes, Stop Server'}
             </button>
           </div>
-        </form>
+        </div>
       </Modal>
 
       {/* Add / Edit Tax Rule Modal */}
@@ -2615,7 +3095,7 @@ export function SettingsView({
         <form onSubmit={handleSaveTaxRule} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Tax Name *
               </label>
               <input
@@ -2628,7 +3108,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Percentage (%) *
               </label>
               <input
@@ -2647,7 +3127,7 @@ export function SettingsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Calculation Mode
               </label>
               <select
@@ -2660,7 +3140,7 @@ export function SettingsView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Transactions Included
               </label>
               <select
@@ -2689,7 +3169,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => setTaxModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -2976,7 +3456,7 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={() => setPendingDeleteRoom(null)}
-                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Cancel
               </button>
@@ -3012,7 +3492,7 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={() => setPendingDeleteMenuItem(null)}
-                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Cancel
               </button>
@@ -3028,6 +3508,13 @@ export function SettingsView({
           </div>
         )}
       </Modal>
+
+      <MenuImportModal
+        open={menuImportModalOpen}
+        onClose={() => setMenuImportModalOpen(false)}
+        currency={currency}
+        mutate={mutate}
+      />
     </div>
   );
 }

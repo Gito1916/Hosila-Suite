@@ -25,7 +25,7 @@ export function PaginationBar({
   const end = Math.min(totalItems, safePage * pageSize);
 
   return (
-    <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-ink/8 bg-ink/[0.015] px-4 py-2.5 text-xs text-ink/60">
+    <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-ink/8 bg-ink/[0.015] px-4 py-2.5 text-xs text-ink/80">
       <div className="font-mono tabular-nums">
         {totalItems === 0
           ? `0 ${itemLabel}`
@@ -34,7 +34,7 @@ export function PaginationBar({
 
       <div className="flex items-center gap-3">
         {onPageSizeChange && (
-          <label className="flex items-center gap-1.5 text-ink/55">
+          <label className="flex items-center gap-1.5 text-ink/78">
             <span>Rows:</span>
             <select
               value={pageSize}

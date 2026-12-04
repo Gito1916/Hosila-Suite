@@ -688,8 +688,8 @@ export function FrontDeskView({
               </label>
             ) : (
               <HoverTip text="Early check-out unused-nights credit notes are locked to Management, Accountant, and Auditor accounts.">
-                <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3 text-xs text-ink/60 opacity-60 cursor-not-allowed select-none">
-                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/55" />
+                <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3 text-xs text-ink/80 opacity-60 cursor-not-allowed select-none">
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/78" />
                   <span>
                     <strong className="font-semibold text-ink/75">
                       Credit {checkoutUnusedNights} unused {checkoutUnusedNights === 1 ? 'night' : 'nights'} (Locked)
@@ -702,7 +702,7 @@ export function FrontDeskView({
           )}
 
           <div className="rounded-xl border border-ink/12 bg-ink/[0.02] p-4 space-y-1.5 text-xs">
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>{settings.tax_enabled === 1 ? 'Total Billed (incl. tax)' : 'Total Billed'}</span>
               <span className="font-mono tabular-nums text-ink">
                 {currency}
@@ -718,7 +718,7 @@ export function FrontDeskView({
                 </span>
               </div>
             )}
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>Total Paid</span>
               <span className="font-mono tabular-nums text-ink">
                 {currency}
@@ -748,7 +748,7 @@ export function FrontDeskView({
               {checkoutLegs.map((leg, idx) => (
                 <div key={idx} className="rounded-xl border border-ink/12 bg-ink/[0.02] p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/55">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/78">
                       {checkoutLegs.length > 1 ? `Final Payment #${idx + 1}` : 'Final Payment'}
                     </span>
                     {checkoutLegs.length > 1 && (
@@ -765,7 +765,7 @@ export function FrontDeskView({
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                      <label className="block text-[11px] font-medium text-ink/80 mb-1">
                         Amount ({currency})
                       </label>
                       <input
@@ -782,7 +782,7 @@ export function FrontDeskView({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-ink/60 mb-1">Method</label>
+                      <label className="block text-[11px] font-medium text-ink/80 mb-1">Method</label>
                       <select
                         value={leg.method}
                         onChange={(e) =>
@@ -834,7 +834,7 @@ export function FrontDeskView({
                       setCheckoutStay(null);
                       onOpenFolio(stayId);
                     }}
-                    className="text-xs font-medium text-ink/65 hover:text-ink underline underline-offset-4"
+                    className="text-xs font-medium text-ink/85 hover:text-ink underline underline-offset-4"
                   >
                     Waive Room / Food Bill in Folio →
                   </button>
@@ -879,7 +879,7 @@ export function FrontDeskView({
                         <strong className="font-semibold">
                           Allow Unpaid Check-Out (Settle Later / City Ledger)
                         </strong>
-                        <span className="block text-[11px] text-ink/60 mt-0.5">
+                        <span className="block text-[11px] text-ink/80 mt-0.5">
                           Release the room now and keep the remaining balance open in Finance so an Accountant can record payment or waive it later.
                         </span>
                       </span>
@@ -888,7 +888,7 @@ export function FrontDeskView({
                     {checkoutAllowDeferred && (
                       <div className="space-y-2.5 pt-1">
                         <div>
-                          <label className="block text-[11px] font-medium text-ink/65 mb-1">
+                          <label className="block text-[11px] font-medium text-ink/85 mb-1">
                             Authorization Reason / Guarantor Note *
                           </label>
                           <input
@@ -902,7 +902,7 @@ export function FrontDeskView({
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
                           <div>
-                            <label className="block text-[11px] font-medium text-ink/65 mb-1">
+                            <label className="block text-[11px] font-medium text-ink/85 mb-1">
                               Expected Settlement Date (Optional)
                             </label>
                             <input
@@ -914,7 +914,7 @@ export function FrontDeskView({
                             />
                           </div>
                           <div className="rounded-lg border border-[#E05252]/25 bg-surface px-3 py-2 text-xs">
-                            <span className="text-ink/55">Balance Carried Open: </span>
+                            <span className="text-ink/78">Balance Carried Open: </span>
                             <strong className="font-mono tabular-nums text-danger-ink">
                               {currency}
                               {Math.max(0, checkoutRemainingAfterPayment).toFixed(2)}
@@ -926,13 +926,13 @@ export function FrontDeskView({
                   </div>
                 ) : (
                   <HoverTip text="Allowing a guest to check out with an unpaid balance (Settle Later) is locked to Management and Accountant accounts.">
-                    <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3 text-xs text-ink/60 opacity-60 cursor-not-allowed select-none">
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/55" />
+                    <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3 text-xs text-ink/80 opacity-60 cursor-not-allowed select-none">
+                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/78" />
                       <span>
                         <strong className="font-semibold text-ink/75">
                           Settle Later (Unpaid Check-Out) · Locked
                         </strong>
-                        <span className="block text-[11px] text-ink/55 mt-0.5">
+                        <span className="block text-[11px] text-ink/78 mt-0.5">
                           Only Management or Accountant can authorize checking out with an unpaid balance or waiving the bill.
                         </span>
                       </span>
@@ -948,7 +948,7 @@ export function FrontDeskView({
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                  <label className="block text-[11px] font-medium text-ink/80 mb-1">
                     Refund ({currency})
                   </label>
                   <input
@@ -961,7 +961,7 @@ export function FrontDeskView({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-ink/60 mb-1">Method</label>
+                  <label className="block text-[11px] font-medium text-ink/80 mb-1">Method</label>
                   <select
                     value={checkoutRefundMethod}
                     onChange={(e) =>
@@ -986,8 +986,8 @@ export function FrontDeskView({
             </div>
           ) : (
             <HoverTip text="Issuing guest cash/card refunds is locked to Management, Accountant, and Auditor accounts.">
-              <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3.5 text-xs text-ink/60 opacity-60 cursor-not-allowed select-none">
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/55" />
+              <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3.5 text-xs text-ink/80 opacity-60 cursor-not-allowed select-none">
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/78" />
                 <span>
                   This folio carries an overpayment credit of{' '}
                   <strong className="font-mono text-ink/80">
@@ -1018,7 +1018,7 @@ export function FrontDeskView({
             <button
               type="button"
               onClick={() => setCheckoutStay(null)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -1113,7 +1113,7 @@ export function FrontDeskView({
                 aria-selected={active}
                 onClick={() => onSelectTab(tabId)}
                 className={`relative pb-3 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  active ? 'text-ink font-semibold' : 'text-ink/55 hover:text-ink'
+                  active ? 'text-ink font-semibold' : 'text-ink/78 hover:text-ink'
                 }`}
               >
                 {label}
@@ -1136,37 +1136,37 @@ export function FrontDeskView({
             className="grid grid-cols-2 lg:grid-cols-4 border-y border-ink/10 divide-y lg:divide-y-0 lg:divide-x divide-ink/10"
           >
             <div className="py-4 pr-6">
-              <div className="text-xs font-medium text-ink/55">Occupied Rooms</div>
+              <div className="text-xs font-medium text-ink/78">Occupied Rooms</div>
               <div className="mt-1.5 flex items-baseline gap-2">
                 <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
                   {metrics.occupied}
                 </span>
-                <span className="font-mono text-xs tabular-nums text-ink/45">
+                <span className="font-mono text-xs tabular-nums text-ink/72">
                   / {rooms.length} total
                 </span>
               </div>
               <div className="mt-1.5 h-1 w-10 rounded-full bg-[#6AD4B0]" />
             </div>
             <div className="py-4 lg:px-6">
-              <div className="text-xs font-medium text-ink/55">Available &amp; Clean</div>
+              <div className="text-xs font-medium text-ink/78">Available &amp; Clean</div>
               <div className="mt-1.5 flex items-baseline gap-2">
                 <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
                   {metrics.readyAvailable}
                 </span>
-                <span className="text-xs text-ink/45">ready for check-in</span>
+                <span className="text-xs text-ink/72">ready for check-in</span>
               </div>
             </div>
             <div className="py-4 pr-6 lg:px-6">
-              <div className="text-xs font-medium text-ink/55">Upcoming Arrivals</div>
+              <div className="text-xs font-medium text-ink/78">Upcoming Arrivals</div>
               <div className="mt-1.5 flex items-baseline gap-2">
                 <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
                   {metrics.arrivals}
                 </span>
-                <span className="text-xs text-ink/45">confirmed bookings</span>
+                <span className="text-xs text-ink/72">confirmed bookings</span>
               </div>
             </div>
             <div className="py-4 lg:pl-6">
-              <div className="text-xs font-medium text-ink/55">Housekeeping Attention</div>
+              <div className="text-xs font-medium text-ink/78">Housekeeping Attention</div>
               <div className="mt-1.5 flex items-baseline gap-2">
                 <span
                   className={`font-mono text-2xl font-semibold tabular-nums ${
@@ -1175,7 +1175,7 @@ export function FrontDeskView({
                 >
                   {metrics.hkAttention}
                 </span>
-                <span className="text-xs text-ink/45">dirty, inspecting, or maintenance</span>
+                <span className="text-xs text-ink/72">dirty, inspecting, or maintenance</span>
               </div>
               {metrics.hkAttention > 0 && (
                 <div className="mt-1.5 h-1 w-10 rounded-full bg-[#E05252]" />
@@ -1191,7 +1191,7 @@ export function FrontDeskView({
             <div className="overflow-x-auto rounded-2xl border border-ink/10">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 px-4">Confirmation</th>
                     <th className="py-3 px-4">Guest</th>
                     <th className="py-3 px-4">Room</th>
@@ -1205,7 +1205,7 @@ export function FrontDeskView({
                   {activeQueueStays.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-12 text-center">
-                        <p className="text-sm text-ink/50">No active stays or arrivals today.</p>
+                        <p className="text-sm text-ink/75">No active stays or arrivals today.</p>
                         <button
                           type="button"
                           onClick={() => openBookingModal({ immediate: false })}
@@ -1224,7 +1224,7 @@ export function FrontDeskView({
                         </td>
                         <td className="py-3 px-4">
                           <div className="font-medium text-ink">{stay.guest_name}</div>
-                          <div className="text-xs text-ink/50">
+                          <div className="text-xs text-ink/75">
                             {stay.guest_email || stay.guest_phone || 'No contact'}
                           </div>
                         </td>
@@ -1232,7 +1232,7 @@ export function FrontDeskView({
                           <span className="font-mono font-medium tabular-nums text-ink">
                             {stay.room_id ? stay.room_number : 'Unassigned'}
                           </span>
-                          <span className="text-xs text-ink/50"> · {stay.room_type}</span>
+                          <span className="text-xs text-ink/75"> · {stay.room_type}</span>
                         </td>
                         <td className="py-3 px-4 font-mono text-xs tabular-nums text-ink/70 whitespace-nowrap">
                           {stay.check_in_date} → {stay.check_out_date}
@@ -1267,7 +1267,7 @@ export function FrontDeskView({
                                 <button
                                   type="button"
                                   onClick={() => handleCancelReservation(stay)}
-                                  className="text-ink/50 hover:text-ink"
+                                  className="text-ink/75 hover:text-ink"
                                 >
                                   Cancel
                                 </button>
@@ -1327,7 +1327,7 @@ export function FrontDeskView({
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     filter === id
                       ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                      : 'text-ink/60 hover:text-ink'
+                      : 'text-ink/80 hover:text-ink'
                   }`}
                 >
                   {label}
@@ -1336,13 +1336,13 @@ export function FrontDeskView({
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/70" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search room, type, or guest..."
-                className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-9 pr-3 text-sm text-ink placeholder:text-ink/60"
               />
             </div>
           </section>
@@ -1350,7 +1350,7 @@ export function FrontDeskView({
           <section aria-label="Room inventory board" className="space-y-6">
             {roomsByFloor.length === 0 ? (
               <div className="rounded-2xl border border-ink/10 py-14 text-center">
-                <p className="text-sm text-ink/60">No rooms match the selected filter.</p>
+                <p className="text-sm text-ink/80">No rooms match the selected filter.</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -1366,10 +1366,10 @@ export function FrontDeskView({
               roomsByFloor.map(([floor, floorRooms]) => (
                 <div key={floor} className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-ink/60">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-ink/80">
                       Floor {floor}
                     </h2>
-                    <span className="font-mono text-xs tabular-nums text-ink/45">
+                    <span className="font-mono text-xs tabular-nums text-ink/72">
                       {floorRooms.length} {floorRooms.length === 1 ? 'room' : 'rooms'}
                     </span>
                   </div>
@@ -1432,13 +1432,13 @@ export function FrontDeskView({
                                   />
                                 )}
                               </span>
-                              <span className="font-mono text-[11px] tabular-nums text-ink/55">
+                              <span className="font-mono text-[11px] tabular-nums text-ink/78">
                                 {currency}
                                 {room.nightly_rate}/nt
                               </span>
                             </div>
 
-                            <div className="mt-0.5 text-[11px] text-ink/55 truncate">
+                            <div className="mt-0.5 text-[11px] text-ink/78 truncate">
                               {room.room_type} ·{' '}
                               <span className={isUnclean ? 'font-semibold text-danger-ink' : ''}>
                                 {HK_LABELS[room.housekeeping_status]}
@@ -1451,7 +1451,7 @@ export function FrontDeskView({
                                   <div className="text-xs font-semibold text-ink truncate">
                                     {activeStay.guest_name}
                                   </div>
-                                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/60">
+                                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/80">
                                     Out {activeStay.check_out_date.slice(5)} ·{' '}
                                     <span className={activeStay.balance_due > 0 ? 'font-semibold text-danger-ink' : ''}>
                                       {currency}
@@ -1464,7 +1464,7 @@ export function FrontDeskView({
                                   <div className="text-xs font-semibold text-ink truncate">
                                     Arriving · {nextRes.guest_name}
                                   </div>
-                                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/55">
+                                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/78">
                                     {nextRes.check_in_date.slice(5)} → {nextRes.check_out_date.slice(5)}
                                   </div>
                                 </div>
@@ -1473,14 +1473,14 @@ export function FrontDeskView({
                                   <div className="text-xs font-medium text-ink">
                                     Open until {nextRes.check_in_date.slice(5)}
                                   </div>
-                                  <div className="mt-0.5 text-[11px] text-ink/50 truncate">
+                                  <div className="mt-0.5 text-[11px] text-ink/75 truncate">
                                     Next: {nextRes.guest_name}
                                   </div>
                                 </div>
                               ) : (
                                 <div
                                   className={`text-xs ${
-                                    isUnclean ? 'font-medium text-danger-ink' : 'text-ink/45'
+                                    isUnclean ? 'font-medium text-danger-ink' : 'text-ink/72'
                                   }`}
                                 >
                                   {room.housekeeping_status === 'maintenance'
@@ -1515,7 +1515,7 @@ export function FrontDeskView({
                                       e.stopPropagation();
                                       openCheckoutSheet(activeStay);
                                     }}
-                                    className="text-[11px] font-medium text-ink/65 hover:text-ink whitespace-nowrap"
+                                    className="text-[11px] font-medium text-ink/85 hover:text-ink whitespace-nowrap"
                                   >
                                     Check Out
                                   </button>
@@ -1656,7 +1656,7 @@ export function FrontDeskView({
         {selectedRoom && (
           <div className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-ink/55 mb-2.5">Housekeeping Status</div>
+              <div className="text-xs font-medium text-ink/78 mb-2.5">Housekeeping Status</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(['clean', 'dirty', 'inspecting', 'maintenance'] as Array<Room['housekeeping_status']>).map(
                   (status) => {
@@ -1687,8 +1687,8 @@ export function FrontDeskView({
 
             <form onSubmit={handleSaveRoomDetails} className="space-y-4 border-t border-ink/8 pt-5">
               <div>
-                <label className="flex items-center gap-1 text-xs font-medium text-ink/65 mb-1.5">
-                  {!canEditCatalogRates && <Lock className="h-3 w-3 text-ink/50" />}
+                <label className="flex items-center gap-1 text-xs font-medium text-ink/85 mb-1.5">
+                  {!canEditCatalogRates && <Lock className="h-3 w-3 text-ink/75" />}
                   Standard Nightly Rate ({currency})
                 </label>
                 <input
@@ -1700,17 +1700,17 @@ export function FrontDeskView({
                   value={roomEditRate}
                   onChange={(e) => canEditCatalogRates && setRoomEditRate(e.target.value)}
                   className={`w-full rounded-xl border border-ink/15 px-3.5 py-2.5 font-mono text-sm tabular-nums text-ink ${
-                    !canEditCatalogRates ? 'bg-ink/[0.04] text-ink/60 opacity-60 cursor-not-allowed' : ''
+                    !canEditCatalogRates ? 'bg-ink/[0.04] text-ink/80 opacity-60 cursor-not-allowed' : ''
                   }`}
                 />
                 {!canEditCatalogRates && (
-                  <p className="mt-1 text-[11px] text-ink/45">
+                  <p className="mt-1 text-[11px] text-ink/72">
                     Locked · Room catalog rates can only be edited by Management or Accountant.
                   </p>
                 )}
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Room Notes</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Room Notes</label>
                 <input
                   type="text"
                   value={roomEditNotes}
@@ -1765,7 +1765,7 @@ export function FrontDeskView({
                   <button
                     type="button"
                     onClick={() => setSelectedRoom(null)}
-                    className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+                    className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
                   >
                     Cancel
                   </button>
@@ -1818,7 +1818,7 @@ export function FrontDeskView({
                 className={`w-full rounded-lg py-1.5 text-xs font-medium transition-colors ${
                   bookingImmediate
                     ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 Immediate Check-In
@@ -1831,7 +1831,7 @@ export function FrontDeskView({
                 className={`w-full rounded-lg py-1.5 text-xs font-medium transition-colors ${
                   !bookingImmediate
                     ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 Future Reservation
@@ -1842,7 +1842,7 @@ export function FrontDeskView({
           {/* Guest Source: Directory vs New Guest */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-ink/65">Guest Source</span>
+              <span className="text-xs font-medium text-ink/85">Guest Source</span>
               <div className="inline-flex rounded-lg bg-ink/[0.05] p-0.5 text-xs">
                 <button
                   type="button"
@@ -1851,7 +1851,7 @@ export function FrontDeskView({
                     setConfirmInHouseOverride(false);
                   }}
                   className={`rounded-md px-3 py-1 font-medium ${
-                    bookingGuestMode === 'directory' ? 'bg-surface text-ink' : 'text-ink/60'
+                    bookingGuestMode === 'directory' ? 'bg-surface text-ink' : 'text-ink/80'
                   }`}
                 >
                   Directory
@@ -1863,7 +1863,7 @@ export function FrontDeskView({
                     setConfirmInHouseOverride(false);
                   }}
                   className={`rounded-md px-3 py-1 font-medium ${
-                    bookingGuestMode === 'new' ? 'bg-surface text-ink' : 'text-ink/60'
+                    bookingGuestMode === 'new' ? 'bg-surface text-ink' : 'text-ink/80'
                   }`}
                 >
                   New Guest
@@ -1873,7 +1873,7 @@ export function FrontDeskView({
 
             {bookingGuestMode === 'directory' ? (
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink/70" />
                 <input
                   type="text"
                   value={directoryQuery}
@@ -1885,11 +1885,11 @@ export function FrontDeskView({
                     setDirectoryDropdownOpen(true);
                   }}
                   placeholder="Type guest name, email, phone, or ID to filter directory..."
-                  className="w-full rounded-xl border border-ink/15 bg-surface py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/15 bg-surface py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink/60"
                 />
 
                 {selectedDirectoryGuest && !directoryDropdownOpen && (
-                  <div className="mt-1.5 flex items-center justify-between text-xs text-ink/60 px-1">
+                  <div className="mt-1.5 flex items-center justify-between text-xs text-ink/80 px-1">
                     <span>
                       Selected:{' '}
                       <span className="font-semibold text-ink">{selectedDirectoryGuest.full_name}</span>
@@ -1903,7 +1903,7 @@ export function FrontDeskView({
                         setConfirmInHouseOverride(false);
                         setDirectoryDropdownOpen(true);
                       }}
-                      className="text-ink/65 hover:text-ink underline decoration-[#6AD4B0]"
+                      className="text-ink/85 hover:text-ink underline decoration-[#6AD4B0]"
                     >
                       Change
                     </button>
@@ -1913,7 +1913,7 @@ export function FrontDeskView({
                 {directoryDropdownOpen && (
                   <div className="mt-1.5 max-h-44 overflow-y-auto rounded-xl border border-ink/12 bg-surface divide-y divide-ink/6 shadow-[0_12px_30px_rgba(29,29,31,0.1)]">
                     {filteredDirectoryGuests.length === 0 ? (
-                      <div className="px-4 py-3 text-xs text-ink/50 flex items-center justify-between">
+                      <div className="px-4 py-3 text-xs text-ink/75 flex items-center justify-between">
                         <span>No matching guest in Directory.</span>
                         <button
                           type="button"
@@ -1951,11 +1951,11 @@ export function FrontDeskView({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-ink/50 truncate">
+                              <div className="text-xs text-ink/75 truncate">
                                 {[g.email, g.phone, g.id_number].filter(Boolean).join(' · ') || 'No contact info'}
                               </div>
                             </div>
-                            <span className="font-mono text-xs tabular-nums text-ink/45 shrink-0 ml-2">
+                            <span className="font-mono text-xs tabular-nums text-ink/72 shrink-0 ml-2">
                               {g.stay_count} {g.stay_count === 1 ? 'stay' : 'stays'}
                             </span>
                           </button>
@@ -2027,7 +2027,7 @@ export function FrontDeskView({
           {/* Room or Room-Type Selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1">
+              <label className="block text-xs font-medium text-ink/85 mb-1">
                 {bookingImmediate ? 'Room *' : 'Room Assignment'}
               </label>
               <select
@@ -2079,7 +2079,7 @@ export function FrontDeskView({
 
             {!bookingImmediate && bookingRoomId === 'unassigned' ? (
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1">
+                <label className="block text-xs font-medium text-ink/85 mb-1">
                   Room Category / Type *
                 </label>
                 <select
@@ -2103,8 +2103,8 @@ export function FrontDeskView({
               </div>
             ) : (
               <div>
-                <label className="flex items-center gap-1 text-xs font-medium text-ink/65 mb-1">
-                  {!canFinancialControl && <Lock className="h-3 w-3 text-ink/50" />}
+                <label className="flex items-center gap-1 text-xs font-medium text-ink/85 mb-1">
+                  {!canFinancialControl && <Lock className="h-3 w-3 text-ink/75" />}
                   Nightly Rate ({currency})
                 </label>
                 <input
@@ -2116,11 +2116,11 @@ export function FrontDeskView({
                   value={bookingRate}
                   onChange={(e) => canFinancialControl && setBookingRate(e.target.value)}
                   className={`w-full rounded-xl border border-ink/15 px-3 py-2 font-mono text-sm tabular-nums text-ink ${
-                    !canFinancialControl ? 'bg-ink/[0.04] text-ink/60 opacity-60 cursor-not-allowed' : ''
+                    !canFinancialControl ? 'bg-ink/[0.04] text-ink/80 opacity-60 cursor-not-allowed' : ''
                   }`}
                 />
                 {!canFinancialControl && (
-                  <p className="mt-1 text-[10px] text-ink/45">
+                  <p className="mt-1 text-[10px] text-ink/72">
                     Catalog rate locked · Management/Accountant/Auditor to override
                   </p>
                 )}
@@ -2131,8 +2131,8 @@ export function FrontDeskView({
           {!bookingImmediate && bookingRoomId === 'unassigned' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="flex items-center gap-1 text-xs font-medium text-ink/65 mb-1">
-                  {!canFinancialControl && <Lock className="h-3 w-3 text-ink/50" />}
+                <label className="flex items-center gap-1 text-xs font-medium text-ink/85 mb-1">
+                  {!canFinancialControl && <Lock className="h-3 w-3 text-ink/75" />}
                   Nightly Rate ({currency})
                 </label>
                 <input
@@ -2144,17 +2144,17 @@ export function FrontDeskView({
                   value={bookingRate}
                   onChange={(e) => canFinancialControl && setBookingRate(e.target.value)}
                   className={`w-full rounded-xl border border-ink/15 px-3 py-2 font-mono text-sm tabular-nums text-ink ${
-                    !canFinancialControl ? 'bg-ink/[0.04] text-ink/60 opacity-60 cursor-not-allowed' : ''
+                    !canFinancialControl ? 'bg-ink/[0.04] text-ink/80 opacity-60 cursor-not-allowed' : ''
                   }`}
                 />
                 {!canFinancialControl && (
-                  <p className="mt-1 text-[10px] text-ink/45">
+                  <p className="mt-1 text-[10px] text-ink/72">
                     Catalog rate locked · Management/Accountant/Auditor to override
                   </p>
                 )}
               </div>
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1">Adults</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1">Adults</label>
                 <input
                   type="number"
                   min="1"
@@ -2170,7 +2170,7 @@ export function FrontDeskView({
           {/* Stay Dates & Adults */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1">Check-In</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1">Check-In</label>
               <input
                 type="date"
                 required
@@ -2189,7 +2189,7 @@ export function FrontDeskView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1">Check-Out</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1">Check-Out</label>
               <input
                 type="date"
                 required
@@ -2203,7 +2203,7 @@ export function FrontDeskView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1">Adults</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1">Adults</label>
               <input
                 type="number"
                 min="1"
@@ -2233,7 +2233,7 @@ export function FrontDeskView({
 
           {/* LIVE TAX & TOTAL PRICE CALCULATION PREVIEW BEFORE PROCESSING */}
           <div className="rounded-xl border border-ink/12 bg-ink/[0.02] p-3.5 space-y-1.5 text-xs">
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>
                 Accommodation ({bookingNights} {bookingNights === 1 ? 'night' : 'nights'} × {currency}
                 {bookingNightlyRateNum.toFixed(2)})
@@ -2248,7 +2248,7 @@ export function FrontDeskView({
                 bookingTaxPreview.breakdown.map((item) => (
                   <div
                     key={`${item.name}-${item.rate}-${item.mode}`}
-                    className="flex justify-between text-ink/65"
+                    className="flex justify-between text-ink/85"
                   >
                     <span>
                       {item.name} ({item.rate}% {item.mode === 'inclusive' ? 'incl.' : 'excl.'})
@@ -2260,7 +2260,7 @@ export function FrontDeskView({
                   </div>
                 ))
               ) : (
-                <div className="flex justify-between text-ink/65">
+                <div className="flex justify-between text-ink/85">
                   <span>Tax (Not applied to Accommodation)</span>
                   <span className="font-mono tabular-nums text-ink">{currency}0.00</span>
                 </div>
@@ -2277,7 +2277,7 @@ export function FrontDeskView({
           {/* Deposit / Initial Payment Option */}
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[11px] font-medium text-ink/60 mb-1">
+              <label className="block text-[11px] font-medium text-ink/80 mb-1">
                 {bookingImmediate ? 'Payment Now' : 'Deposit'} ({currency})
               </label>
               <input
@@ -2290,7 +2290,7 @@ export function FrontDeskView({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-ink/60 mb-1">Method</label>
+              <label className="block text-[11px] font-medium text-ink/80 mb-1">Method</label>
               <select
                 value={bookingDepositMethod}
                 onChange={(e) => setBookingDepositMethod(e.target.value as FolioPayment['method'])}
@@ -2303,7 +2303,7 @@ export function FrontDeskView({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-ink/60 mb-1">Reference</label>
+              <label className="block text-[11px] font-medium text-ink/80 mb-1">Reference</label>
               <input
                 type="text"
                 value={bookingDepositRef}
@@ -2315,7 +2315,7 @@ export function FrontDeskView({
           </div>
 
           {bookingDepositNum > 0 && (
-            <div className="flex justify-between px-1 text-xs text-ink/65">
+            <div className="flex justify-between px-1 text-xs text-ink/85">
               <span>Balance Remaining After Payment</span>
               <span className="font-mono font-semibold tabular-nums text-ink">
                 {currency}
@@ -2325,7 +2325,7 @@ export function FrontDeskView({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1">Notes</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1">Notes</label>
             <input
               type="text"
               value={bookingNotes}
@@ -2339,7 +2339,7 @@ export function FrontDeskView({
             <button
               type="button"
               onClick={() => setBookingModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>

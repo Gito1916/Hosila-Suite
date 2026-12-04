@@ -26,7 +26,7 @@
     { "source": "/sitemap-index.xml", "destination": "/sitemap.xml", "permanent": true },
     {
       "source": "/api/download/hosila-pms",
-      "destination": "https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com/hosila-pms/1.0.0/Hosila-PMS-Setup.exe?download=1",
+      "destination": "https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com/hosila-pms/1.1.0/Hosila-PMS-Setup.exe?download=1",
       "permanent": false
     },
     {

@@ -101,11 +101,24 @@ function sendJson(req, res, data, status = 200) {
 }
 
 function getDownloadVersion(product) {
-  const mdPath = path.join(ROOT, 'releases-md', product === 'hosila-pms' ? 'pms-1.0.0.md' : 'ims-1.0.0.md');
+  const relDir = path.join(ROOT, 'releases-md');
   try {
-    const raw = fs.readFileSync(mdPath, 'utf8');
-    const m = raw.match(/^version:\s*"?([^"\r\n]+)"?/m);
-    if (m) return m[1].trim();
+    const entries = [];
+    for (const file of fs.readdirSync(relDir)) {
+      if (!file.endsWith('.md')) continue;
+      const raw = fs.readFileSync(path.join(relDir, file), 'utf8');
+      const prodMatch = raw.match(/^product:\s*"?([^"\r\n]+)"?/m);
+      const verMatch = raw.match(/^version:\s*"?([^"\r\n]+)"?/m);
+      const dateMatch = raw.match(/^publishedAt:\s*"?([^"\r\n]+)"?/m);
+      if (prodMatch && prodMatch[1].trim() === product && verMatch) {
+        entries.push({
+          version: verMatch[1].trim(),
+          publishedAt: dateMatch ? dateMatch[1].trim() : '',
+        });
+      }
+    }
+    entries.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    if (entries[0]?.version) return entries[0].version;
   } catch {}
   return '1.0.0';
 }

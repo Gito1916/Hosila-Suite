@@ -47,13 +47,13 @@ export function Modal({
             <h2 id="modal-heading" className="text-base sm:text-lg font-semibold tracking-tight text-ink">
               {title}
             </h2>
-            {subtitle && <p className="mt-1 text-xs sm:text-sm text-ink/55">{subtitle}</p>}
+            {subtitle && <p className="mt-1 text-xs sm:text-sm text-ink/78">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg text-ink/55 hover:bg-ink/[0.06] hover:text-ink transition-colors"
+            className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg text-ink/78 hover:bg-ink/[0.06] hover:text-ink transition-colors"
           >
             <X className="h-4 w-4" />
           </button>

@@ -335,7 +335,7 @@ export function LedgerAndAuditTab({
                 </span>
               </HoverTip>
             </div>
-            <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/55">
+            <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/78">
               All-time Dr {currency}
               {integrity.totalDebits.toFixed(2)} = Cr {currency}
               {integrity.totalCredits.toFixed(2)} · {integrity.sequenceGaps} gaps · {integrity.chainBreaks} chain breaks
@@ -351,7 +351,7 @@ export function LedgerAndAuditTab({
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 effectiveSubView === 'clearing'
                   ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Charge Clearing
@@ -362,7 +362,7 @@ export function LedgerAndAuditTab({
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 effectiveSubView === 'journal'
                   ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Double-Entry Journal
@@ -373,7 +373,7 @@ export function LedgerAndAuditTab({
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 effectiveSubView === 'trial_balance'
                   ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Trial Balance
@@ -385,7 +385,7 @@ export function LedgerAndAuditTab({
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   effectiveSubView === 'tax_register'
                     ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 Tax Register
@@ -399,7 +399,7 @@ export function LedgerAndAuditTab({
                   ? 'bg-canvas text-danger-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
                   : voidAuditReport && voidAuditReport.summary.totalCount > 0
                     ? 'text-danger-ink/80 hover:text-danger-ink'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
               }`}
             >
               Void Audit Report
@@ -428,7 +428,7 @@ export function LedgerAndAuditTab({
                   className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     clearingMode === 'charges'
                       ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                      : 'text-ink/60 hover:text-ink'
+                      : 'text-ink/80 hover:text-ink'
                   }`}
                 >
                   By Charge ({clearing.charges.length})
@@ -443,7 +443,7 @@ export function LedgerAndAuditTab({
                   className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     clearingMode === 'payments'
                       ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
-                      : 'text-ink/60 hover:text-ink'
+                      : 'text-ink/80 hover:text-ink'
                   }`}
                 >
                   By Payment ({clearing.payments.length})
@@ -451,13 +451,13 @@ export function LedgerAndAuditTab({
               </div>
 
               <div className="relative w-56 sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/70" />
                 <input
                   type="text"
                   value={clearingSearch}
                   onChange={(e) => setClearingSearch(e.target.value)}
                   placeholder="Search guest, ref, room..."
-                  className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/60"
                 />
               </div>
 
@@ -489,7 +489,7 @@ export function LedgerAndAuditTab({
             </div>
 
             <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums">
-              <span className="text-ink/65">
+              <span className="text-ink/85">
                 Cleared:{' '}
                 <strong className="text-accent-ink">
                   {currency}
@@ -507,7 +507,7 @@ export function LedgerAndAuditTab({
               )}
               {clearing.summary.unallocatedDeposits > 0 && (
                 <HoverTip text="Advance reservation deposits or folio credits not yet applied to posted room charges.">
-                  <span className="text-ink/65">
+                  <span className="text-ink/85">
                     Deposits Held:{' '}
                     <strong className="text-ink">
                       {currency}
@@ -525,7 +525,7 @@ export function LedgerAndAuditTab({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                       <th className="py-3 pl-4 pr-2 w-8"></th>
                       <th className="py-3 px-3">Date</th>
                       <th className="py-3 px-3">Department &amp; Charge</th>
@@ -539,7 +539,7 @@ export function LedgerAndAuditTab({
                   <tbody className="divide-y divide-ink/8 text-sm">
                     {paginatedCharges.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-12 text-center text-xs text-ink/50">
+                        <td colSpan={8} className="py-12 text-center text-xs text-ink/75">
                           No charges match your filter in this date window.
                         </td>
                       </tr>
@@ -563,15 +563,15 @@ export function LedgerAndAuditTab({
                                   : 'hover:bg-ink/[0.02]'
                             }`}
                           >
-                            <td className="py-2.5 pl-4 pr-2 text-ink/45">
+                            <td className="py-2.5 pl-4 pr-2 text-ink/72">
                               <ChevronRight className="h-3.5 w-3.5" />
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                               {chg.date}
                             </td>
                             <td className="py-2.5 px-3">
                               <div className="text-xs font-medium text-ink">{chg.description}</div>
-                              <div className="text-[11px] text-ink/50">
+                              <div className="text-[11px] text-ink/75">
                                 {chg.department} · {chg.reference}
                               </div>
                             </td>
@@ -609,7 +609,7 @@ export function LedgerAndAuditTab({
                             </td>
                             <td
                               className={`py-2.5 px-4 text-right font-mono text-sm font-medium tabular-nums whitespace-nowrap ${
-                                chg.remainingAmount > 0 ? 'text-danger-ink' : 'text-ink/40'
+                                chg.remainingAmount > 0 ? 'text-danger-ink' : 'text-ink/70'
                               }`}
                             >
                               {chg.remainingAmount > 0
@@ -640,7 +640,7 @@ export function LedgerAndAuditTab({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                    <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                       <th className="py-3 pl-4 pr-2 w-8"></th>
                       <th className="py-3 px-3">Date</th>
                       <th className="py-3 px-3">Payment &amp; Method</th>
@@ -654,7 +654,7 @@ export function LedgerAndAuditTab({
                   <tbody className="divide-y divide-ink/8 text-sm">
                     {paginatedPayments.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-12 text-center text-xs text-ink/50">
+                        <td colSpan={8} className="py-12 text-center text-xs text-ink/75">
                           No payments match your filter in this date window.
                         </td>
                       </tr>
@@ -672,17 +672,17 @@ export function LedgerAndAuditTab({
                               isSelected ? 'bg-[#6AD4B0]/12' : 'hover:bg-ink/[0.02]'
                             }`}
                           >
-                            <td className="py-2.5 pl-4 pr-2 text-ink/45">
+                            <td className="py-2.5 pl-4 pr-2 text-ink/72">
                               <ChevronRight className="h-3.5 w-3.5" />
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                               {pay.date}
                             </td>
                             <td className="py-2.5 px-3">
                               <div className="text-xs font-medium text-ink capitalize">
                                 {pay.method} · <span className="font-mono">{pay.reference}</span>
                               </div>
-                              <div className="text-[11px] text-ink/50">
+                              <div className="text-[11px] text-ink/75">
                                 {pay.id} · {pay.department}
                               </div>
                             </td>
@@ -698,7 +698,7 @@ export function LedgerAndAuditTab({
                                     : 'charges cleared'}
                                 </span>
                               ) : (
-                                <span className="text-ink/55">Advance Deposit</span>
+                                <span className="text-ink/78">Advance Deposit</span>
                               )}
                             </td>
                             <td className="py-2.5 px-3 text-right font-mono text-sm font-medium tabular-nums text-ink whitespace-nowrap">
@@ -710,7 +710,7 @@ export function LedgerAndAuditTab({
                                 ? `${currency}${pay.allocatedAmount.toFixed(2)}`
                                 : '—'}
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono text-sm tabular-nums text-ink/60 whitespace-nowrap">
+                            <td className="py-2.5 px-4 text-right font-mono text-sm tabular-nums text-ink/80 whitespace-nowrap">
                               {pay.unallocatedAmount > 0
                                 ? `${currency}${pay.unallocatedAmount.toFixed(2)}`
                                 : '—'}
@@ -741,13 +741,13 @@ export function LedgerAndAuditTab({
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-64 sm:w-72">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/70" />
                 <input
                   type="text"
                   value={journalSearch}
                   onChange={(e) => setJournalSearch(e.target.value)}
                   placeholder="Search voucher #, account, ref, staff..."
-                  className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/12 bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/60"
                 />
               </div>
 
@@ -768,7 +768,7 @@ export function LedgerAndAuditTab({
               </select>
             </div>
 
-            <span className="font-mono text-xs tabular-nums text-ink/50">
+            <span className="font-mono text-xs tabular-nums text-ink/75">
               Showing {filteredJournals.length} of {overview.journals.length} vouchers
             </span>
           </div>
@@ -777,7 +777,7 @@ export function LedgerAndAuditTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 pl-4 pr-2 w-8"></th>
                     <th className="py-3 px-3">Voucher</th>
                     <th className="py-3 px-3">Date</th>
@@ -789,7 +789,7 @@ export function LedgerAndAuditTab({
                 <tbody className="divide-y divide-ink/8 text-sm">
                   {paginatedJournals.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-xs text-ink/50">
+                      <td colSpan={6} className="py-12 text-center text-xs text-ink/75">
                         No journal vouchers found for this date window and filter.
                       </td>
                     </tr>
@@ -810,13 +810,13 @@ export function LedgerAndAuditTab({
                                 : 'hover:bg-ink/[0.02]'
                           }`}
                         >
-                          <td className="py-2.5 pl-4 pr-2 text-ink/45">
+                          <td className="py-2.5 pl-4 pr-2 text-ink/72">
                             <ChevronRight className="h-3.5 w-3.5" />
                           </td>
                           <td className="py-2.5 px-3 font-mono text-xs font-semibold tabular-nums text-ink whitespace-nowrap">
                             {entry.voucher_no}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                             {entry.business_date}
                           </td>
                           <td className="py-2.5 px-3 text-xs whitespace-nowrap">
@@ -835,7 +835,7 @@ export function LedgerAndAuditTab({
                           </td>
                           <td className="py-2.5 px-3">
                             <div className="text-xs font-medium text-ink">{entry.description}</div>
-                            <div className="text-[11px] text-ink/50">
+                            <div className="text-[11px] text-ink/75">
                               {[entry.reference_code, entry.posted_by, entry.station_name]
                                 .filter(Boolean)
                                 .join(' · ')}
@@ -872,10 +872,10 @@ export function LedgerAndAuditTab({
       {effectiveSubView === 'trial_balance' && (
         <section className="space-y-3">
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-ink/60">
+            <div className="flex items-center gap-2 text-xs text-ink/80">
               <span>Cumulative balances as of</span>
               <span className="font-mono font-semibold text-ink">{overview.toDate}</span>
-              <span className="text-ink/35">·</span>
+              <span className="text-ink/65">·</span>
               <span
                 className={`font-semibold ${
                   trialBalanceTotals.balanced ? 'text-accent-ink' : 'text-danger-ink'
@@ -885,7 +885,7 @@ export function LedgerAndAuditTab({
               </span>
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink/65">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink/85">
               <input
                 type="checkbox"
                 checked={showZeroAccounts}
@@ -899,7 +899,7 @@ export function LedgerAndAuditTab({
           <div className="overflow-x-auto rounded-2xl border border-ink/10">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                   <th className="py-3 px-4">Code</th>
                   <th className="py-3 px-4">Account &amp; Plain Meaning</th>
                   <th className="py-3 px-4">Group</th>
@@ -916,12 +916,12 @@ export function LedgerAndAuditTab({
                     </td>
                     <td className="py-2.5 px-4">
                       <div className="text-xs font-semibold text-ink">{row.name}</div>
-                      <div className="text-[11px] text-ink/50">{row.plainMeaning}</div>
+                      <div className="text-[11px] text-ink/75">{row.plainMeaning}</div>
                     </td>
-                    <td className="py-2.5 px-4 text-xs text-ink/65 whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-xs text-ink/85 whitespace-nowrap">
                       {ACCOUNT_TYPE_LABELS[row.type] ?? row.type}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/60 whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/80 whitespace-nowrap">
                       {row.periodDebit > 0 || row.periodCredit > 0
                         ? `Dr ${currency}${row.periodDebit.toFixed(0)} / Cr ${currency}${row.periodCredit.toFixed(0)}`
                         : '—'}
@@ -968,48 +968,48 @@ export function LedgerAndAuditTab({
           {/* Per-rule & Department Summary Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-              <div className="text-xs text-ink/55">Taxable Base (Net)</div>
+              <div className="text-xs text-ink/78">Taxable Base (Net)</div>
               <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                 {currency}
                 {taxRegister.summary.totalTaxableBase.toFixed(2)}
               </div>
-              <div className="mt-0.5 text-[11px] text-ink/45">
+              <div className="mt-0.5 text-[11px] text-ink/72">
                 {taxRegister.summary.transactionCount}{' '}
                 {taxRegister.summary.transactionCount === 1 ? 'taxable record' : 'taxable records'}
               </div>
             </div>
             <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-              <div className="text-xs text-ink/55">Total Tax Payable (2200)</div>
+              <div className="text-xs text-ink/78">Total Tax Payable (2200)</div>
               <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-accent-ink">
                 {currency}
                 {taxRegister.summary.totalTaxCollected.toFixed(2)}
               </div>
-              <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/45">
+              <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/72">
                 Gross {currency}
                 {taxRegister.summary.totalGross.toFixed(2)}
               </div>
             </div>
             <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-              <div className="text-xs text-ink/55">Accommodation Tax</div>
+              <div className="text-xs text-ink/78">Accommodation Tax</div>
               <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                 {currency}
                 {taxRegister.summary.accommodationTax.toFixed(2)}
               </div>
-              <div className="mt-0.5 text-[11px] text-ink/45">Room nights &amp; holdovers</div>
+              <div className="mt-0.5 text-[11px] text-ink/72">Room nights &amp; holdovers</div>
             </div>
             <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-              <div className="text-xs text-ink/55">Restaurant &amp; Other Tax</div>
+              <div className="text-xs text-ink/78">Restaurant &amp; Other Tax</div>
               <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                 {currency}
                 {(taxRegister.summary.restaurantTax + taxRegister.summary.frontDeskTax).toFixed(2)}
               </div>
-              <div className="mt-0.5 text-[11px] text-ink/45">POS orders &amp; folio services</div>
+              <div className="mt-0.5 text-[11px] text-ink/72">POS orders &amp; folio services</div>
             </div>
           </div>
 
           {taxRegister.summary.byRule.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-ink/10 bg-ink/[0.02] px-4 py-2.5 text-xs">
-              <span className="font-medium text-ink/55">By Tax Rule:</span>
+              <span className="font-medium text-ink/78">By Tax Rule:</span>
               {taxRegister.summary.byRule.map((r) => (
                 <span key={`${r.name}-${r.rate}-${r.mode}`} className="font-mono tabular-nums text-ink">
                   <span className="font-sans font-medium text-ink/75">
@@ -1020,7 +1020,7 @@ export function LedgerAndAuditTab({
                     {currency}
                     {r.taxAmount.toFixed(2)}
                   </strong>
-                  <span className="text-ink/45"> · {r.count}</span>
+                  <span className="text-ink/72"> · {r.count}</span>
                 </span>
               ))}
             </div>
@@ -1030,13 +1030,13 @@ export function LedgerAndAuditTab({
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-56 sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/70" />
                 <input
                   type="text"
                   value={taxSearch}
                   onChange={(e) => setTaxSearch(e.target.value)}
                   placeholder="Search invoice, guest, rule..."
-                  className="w-full rounded-xl border border-ink/12 bg-canvas py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/12 bg-canvas py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/60"
                 />
               </div>
 
@@ -1069,7 +1069,7 @@ export function LedgerAndAuditTab({
               )}
             </div>
 
-            <span className="font-mono text-xs tabular-nums text-ink/50">
+            <span className="font-mono text-xs tabular-nums text-ink/75">
               Showing {filteredTaxEntries.length} of {taxRegister.entries.length} taxed records
             </span>
           </div>
@@ -1079,7 +1079,7 @@ export function LedgerAndAuditTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 px-4">Date</th>
                     <th className="py-3 px-3">Ref &amp; Department</th>
                     <th className="py-3 px-3">Description &amp; Guest</th>
@@ -1092,25 +1092,25 @@ export function LedgerAndAuditTab({
                 <tbody className="divide-y divide-ink/8 text-sm">
                   {paginatedTaxEntries.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-xs text-ink/50">
+                      <td colSpan={7} className="py-12 text-center text-xs text-ink/75">
                         No taxable transactions match your filter in this date window.
                       </td>
                     </tr>
                   ) : (
                     paginatedTaxEntries.map((entry: TaxRegisterEntry) => (
                       <tr key={entry.id} className="hover:bg-ink/[0.02]">
-                        <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                           {entry.date}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <div className="font-mono text-xs font-semibold text-ink">
                             {entry.reference}
                           </div>
-                          <div className="text-[11px] text-ink/50">{entry.department}</div>
+                          <div className="text-[11px] text-ink/75">{entry.department}</div>
                         </td>
                         <td className="py-2.5 px-3">
                           <div className="text-xs font-medium text-ink">{entry.description}</div>
-                          <div className="text-[11px] text-ink/50">
+                          <div className="text-[11px] text-ink/75">
                             {entry.party} · {entry.source}
                           </div>
                         </td>
@@ -1195,7 +1195,7 @@ export function LedgerAndAuditTab({
                   : 'border-ink/10 bg-surface'
               }`}
             >
-              <div className="text-xs text-ink/55">Voided Transactions</div>
+              <div className="text-xs text-ink/78">Voided Transactions</div>
               <div
                 className={`mt-1 font-mono text-lg font-semibold tabular-nums ${
                   voidAuditReport.summary.totalCount > 0 ? 'text-danger-ink' : 'text-ink'
@@ -1203,43 +1203,43 @@ export function LedgerAndAuditTab({
               >
                 {voidAuditReport.summary.totalCount}
               </div>
-              <div className="mt-0.5 text-[11px] text-ink/45">
+              <div className="mt-0.5 text-[11px] text-ink/72">
                 {overview.fromDate} to {overview.toDate}
               </div>
             </div>
 
             <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-              <div className="text-xs text-ink/55">Total Value Reversed</div>
+              <div className="text-xs text-ink/78">Total Value Reversed</div>
               <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-danger-ink">
                 {currency}
                 {voidAuditReport.summary.totalAmount.toFixed(2)}
               </div>
-              <div className="mt-0.5 text-[11px] text-ink/45">
+              <div className="mt-0.5 text-[11px] text-ink/72">
                 Every reversal paired with a contra voucher
               </div>
             </div>
 
             {taxEnabled ? (
               <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                <div className="text-xs text-ink/55">Tax Reversed (2200)</div>
+                <div className="text-xs text-ink/78">Tax Reversed (2200)</div>
                 <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                   {currency}
                   {voidAuditReport.summary.totalTaxReversed.toFixed(2)}
                 </div>
-                <div className="mt-0.5 text-[11px] text-ink/45">
+                <div className="mt-0.5 text-[11px] text-ink/72">
                   Automatically backed out of Tax Register
                 </div>
               </div>
             ) : (
               <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-                <div className="text-xs text-ink/55">Top Voided Category</div>
+                <div className="text-xs text-ink/78">Top Voided Category</div>
                 <div className="mt-1 text-base font-semibold text-ink truncate">
                   {voidAuditReport.summary.byType.length > 0
                     ? (VOID_ENTITY_LABELS[voidAuditReport.summary.byType[0].entityType as VoidEntityType] ??
                       voidAuditReport.summary.byType[0].entityType)
                     : 'None'}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/45">
+                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-ink/72">
                   {voidAuditReport.summary.byType.length > 0
                     ? `${voidAuditReport.summary.byType[0].count} reversals`
                     : 'Zero voids in window'}
@@ -1248,11 +1248,11 @@ export function LedgerAndAuditTab({
             )}
 
             <div className="rounded-2xl border border-ink/10 bg-surface p-4">
-              <div className="text-xs text-ink/55">Authorized Staff Activity</div>
+              <div className="text-xs text-ink/78">Authorized Staff Activity</div>
               <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                 {voidAuditReport.summary.byStaff.length}
               </div>
-              <div className="mt-0.5 text-[11px] text-ink/45 truncate">
+              <div className="mt-0.5 text-[11px] text-ink/72 truncate">
                 {voidAuditReport.summary.byStaff.length > 0
                   ? voidAuditReport.summary.byStaff
                       .slice(0, 2)
@@ -1266,7 +1266,7 @@ export function LedgerAndAuditTab({
           {/* Breakdown Strip by Transaction Type */}
           {voidAuditReport.summary.byType.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-ink/10 bg-ink/[0.02] px-4 py-2.5 text-xs">
-              <span className="font-medium text-ink/55">By Transaction Type:</span>
+              <span className="font-medium text-ink/78">By Transaction Type:</span>
               {voidAuditReport.summary.byType.map((item) => (
                 <span key={item.entityType} className="font-mono tabular-nums text-ink">
                   <span className="font-sans font-medium text-ink/75">
@@ -1276,7 +1276,7 @@ export function LedgerAndAuditTab({
                     {currency}
                     {item.totalAmount.toFixed(2)}
                   </strong>
-                  <span className="text-ink/45"> · {item.count}</span>
+                  <span className="text-ink/72"> · {item.count}</span>
                 </span>
               ))}
             </div>
@@ -1286,13 +1286,13 @@ export function LedgerAndAuditTab({
           <div className="no-print flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-56 sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink/70" />
                 <input
                   type="text"
                   value={voidSearch}
                   onChange={(e) => setVoidSearch(e.target.value)}
                   placeholder="Search reason, ref, staff, voucher..."
-                  className="w-full rounded-xl border border-ink/12 bg-canvas py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/40"
+                  className="w-full rounded-xl border border-ink/12 bg-canvas py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink/60"
                 />
               </div>
 
@@ -1327,7 +1327,7 @@ export function LedgerAndAuditTab({
               )}
             </div>
 
-            <span className="font-mono text-xs tabular-nums text-ink/50">
+            <span className="font-mono text-xs tabular-nums text-ink/75">
               Showing {filteredVoidEntries.length} of {voidAuditReport.entries.length} void records
             </span>
           </div>
@@ -1337,7 +1337,7 @@ export function LedgerAndAuditTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+                  <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                     <th className="py-3 px-4">Voided At</th>
                     <th className="py-3 px-3">Type &amp; Ref</th>
                     <th className="py-3 px-3">Description &amp; Party</th>
@@ -1351,7 +1351,7 @@ export function LedgerAndAuditTab({
                 <tbody className="divide-y divide-ink/8 text-sm">
                   {paginatedVoidEntries.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-xs text-ink/50">
+                      <td colSpan={8} className="py-12 text-center text-xs text-ink/75">
                         No voided or reversed transactions recorded in this date window.
                       </td>
                     </tr>
@@ -1362,9 +1362,9 @@ export function LedgerAndAuditTab({
                         onClick={() => setInspectedVoid(entry)}
                         className="cursor-pointer hover:bg-ink/[0.02] transition-colors"
                       >
-                        <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                           <div>{entry.created_at.slice(0, 10)}</div>
-                          <div className="text-[10px] text-ink/45">
+                          <div className="text-[10px] text-ink/72">
                             {entry.created_at.slice(11, 16)} UTC
                           </div>
                         </td>
@@ -1372,7 +1372,7 @@ export function LedgerAndAuditTab({
                           <div className="text-xs font-semibold text-danger-ink">
                             {VOID_ENTITY_LABELS[entry.entity_type]}
                           </div>
-                          <div className="font-mono text-[11px] text-ink/55">
+                          <div className="font-mono text-[11px] text-ink/78">
                             {entry.reference_code || `#${entry.entity_id}`}
                           </div>
                         </td>
@@ -1380,7 +1380,7 @@ export function LedgerAndAuditTab({
                           <div className="text-xs font-medium text-ink truncate">
                             {entry.description}
                           </div>
-                          <div className="text-[11px] text-ink/50 truncate">
+                          <div className="text-[11px] text-ink/75 truncate">
                             {[entry.party_name, entry.department].filter(Boolean).join(' · ')}
                           </div>
                         </td>
@@ -1389,7 +1389,7 @@ export function LedgerAndAuditTab({
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <div className="text-xs font-medium text-ink">{entry.voided_by}</div>
-                          <div className="text-[11px] text-ink/50">
+                          <div className="text-[11px] text-ink/75">
                             {VOID_ROLE_LABELS[entry.voided_by_role] ?? entry.voided_by_role}
                           </div>
                         </td>
@@ -1402,13 +1402,13 @@ export function LedgerAndAuditTab({
                             {entry.total_amount.toFixed(2)}
                           </div>
                           {taxEnabled && entry.tax_amount > 0 && (
-                            <div className="text-[10px] font-normal text-ink/45">
+                            <div className="text-[10px] font-normal text-ink/72">
                               tax {currency}
                               {entry.tax_amount.toFixed(2)}
                             </div>
                           )}
                         </td>
-                        <td className="no-print py-2.5 pr-3 text-right text-ink/35">
+                        <td className="no-print py-2.5 pr-3 text-right text-ink/65">
                           <ChevronRight className="h-4 w-4 inline-block" />
                         </td>
                       </tr>
@@ -1463,11 +1463,11 @@ export function LedgerAndAuditTab({
           <div className="space-y-5">
             <div className="rounded-xl border border-ink/10 bg-canvas p-4 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-ink/55">Guest / Payer</span>
+                <span className="text-ink/78">Guest / Payer</span>
                 <span className="font-medium text-ink">{inspectedCharge.party}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ink/55">Status</span>
+                <span className="text-ink/78">Status</span>
                 <span
                   className={`font-semibold capitalize ${
                     inspectedCharge.status === 'unpaid'
@@ -1481,24 +1481,24 @@ export function LedgerAndAuditTab({
                 </span>
               </div>
               <div className="flex justify-between border-t border-ink/8 pt-2">
-                <span className="text-ink/55">Total Charged</span>
+                <span className="text-ink/78">Total Charged</span>
                 <span className="font-mono font-semibold tabular-nums text-ink">
                   {currency}
                   {inspectedCharge.totalAmount.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ink/55">Amount Cleared</span>
+                <span className="text-ink/78">Amount Cleared</span>
                 <span className="font-mono font-semibold tabular-nums text-accent-ink">
                   {currency}
                   {inspectedCharge.paidAmount.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ink/55">Remaining Balance</span>
+                <span className="text-ink/78">Remaining Balance</span>
                 <span
                   className={`font-mono font-semibold tabular-nums ${
-                    inspectedCharge.remainingAmount > 0 ? 'text-danger-ink' : 'text-ink/45'
+                    inspectedCharge.remainingAmount > 0 ? 'text-danger-ink' : 'text-ink/72'
                   }`}
                 >
                   {currency}
@@ -1524,10 +1524,10 @@ export function LedgerAndAuditTab({
                     >
                       <div className="min-w-0">
                         <div className="font-mono font-semibold text-ink">{alloc.paymentId}</div>
-                        <div className="text-[11px] text-ink/55 capitalize">
+                        <div className="text-[11px] text-ink/78 capitalize">
                           {alloc.method} · {alloc.reference}
                         </div>
-                        <div className="font-mono text-[11px] text-ink/45">
+                        <div className="font-mono text-[11px] text-ink/72">
                           {alloc.recordedAt.slice(0, 16).replace('T', ' ')}
                         </div>
                       </div>
@@ -1560,31 +1560,31 @@ export function LedgerAndAuditTab({
           <div className="space-y-5">
             <div className="rounded-xl border border-ink/10 bg-canvas p-4 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-ink/55">Method &amp; Ref</span>
+                <span className="text-ink/78">Method &amp; Ref</span>
                 <span className="font-medium capitalize text-ink">
                   {inspectedPayment.method} · <span className="font-mono">{inspectedPayment.reference}</span>
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ink/55">Department</span>
+                <span className="text-ink/78">Department</span>
                 <span className="text-ink">{inspectedPayment.department}</span>
               </div>
               <div className="flex justify-between border-t border-ink/8 pt-2">
-                <span className="text-ink/55">Total Received</span>
+                <span className="text-ink/78">Total Received</span>
                 <span className="font-mono font-semibold tabular-nums text-ink">
                   {currency}
                   {inspectedPayment.totalAmount.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ink/55">Applied to Charges</span>
+                <span className="text-ink/78">Applied to Charges</span>
                 <span className="font-mono font-semibold tabular-nums text-accent-ink">
                   {currency}
                   {inspectedPayment.allocatedAmount.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-ink/55">Unallocated / Advance</span>
+                <span className="text-ink/78">Unallocated / Advance</span>
                 <span className="font-mono tabular-nums text-ink/70">
                   {currency}
                   {inspectedPayment.unallocatedAmount.toFixed(2)}
@@ -1597,7 +1597,7 @@ export function LedgerAndAuditTab({
                 Charges Cleared by This Payment ({inspectedPayment.coveredCharges.length})
               </div>
               {inspectedPayment.coveredCharges.length === 0 ? (
-                <div className="rounded-xl border border-ink/10 bg-canvas p-4 text-xs text-ink/60">
+                <div className="rounded-xl border border-ink/10 bg-canvas p-4 text-xs text-ink/80">
                   Held as an Advance Guest Deposit (Account 2100) until room or service charges are posted.
                 </div>
               ) : (
@@ -1609,7 +1609,7 @@ export function LedgerAndAuditTab({
                     >
                       <div className="min-w-0">
                         <div className="font-medium text-ink">{cov.description}</div>
-                        <div className="text-[11px] text-ink/50">
+                        <div className="text-[11px] text-ink/75">
                           <span className="font-mono">{cov.chargeId}</span> · {cov.department}
                         </div>
                       </div>
@@ -1644,19 +1644,19 @@ export function LedgerAndAuditTab({
               <div className="font-medium text-sm text-ink">{inspectedJournal.description}</div>
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-ink/8">
                 <div>
-                  <span className="text-ink/50">Reference:</span>{' '}
+                  <span className="text-ink/75">Reference:</span>{' '}
                   <span className="font-mono text-ink">{inspectedJournal.reference_code || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-ink/50">Posted By:</span>{' '}
+                  <span className="text-ink/75">Posted By:</span>{' '}
                   <span className="text-ink">{inspectedJournal.posted_by}</span>
                 </div>
                 <div>
-                  <span className="text-ink/50">Workstation:</span>{' '}
+                  <span className="text-ink/75">Workstation:</span>{' '}
                   <span className="text-ink">{inspectedJournal.station_name || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-ink/50">Source:</span>{' '}
+                  <span className="text-ink/75">Source:</span>{' '}
                   <span className="font-mono text-ink">
                     {inspectedJournal.source_table}
                     {inspectedJournal.source_id ? `#${inspectedJournal.source_id}` : ''}
@@ -1668,7 +1668,7 @@ export function LedgerAndAuditTab({
             <div className="overflow-hidden rounded-xl border border-ink/10 bg-canvas">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-ink/8 bg-ink/[0.02] text-[11px] font-medium text-ink/55">
+                  <tr className="border-b border-ink/8 bg-ink/[0.02] text-[11px] font-medium text-ink/78">
                     <th className="py-2.5 px-3">Account</th>
                     <th className="py-2.5 px-3">Memo</th>
                     <th className="py-2.5 px-3 text-right">Debit</th>
@@ -1680,12 +1680,12 @@ export function LedgerAndAuditTab({
                     <tr key={line.id}>
                       <td className="py-2.5 px-3">
                         <div className="font-medium text-ink">
-                          <span className="font-mono text-ink/55 mr-1.5">{line.account_code}</span>
+                          <span className="font-mono text-ink/78 mr-1.5">{line.account_code}</span>
                           {line.account_name}
                         </div>
-                        <div className="text-[10px] capitalize text-ink/45">{line.account_type}</div>
+                        <div className="text-[10px] capitalize text-ink/72">{line.account_type}</div>
                       </td>
-                      <td className="py-2.5 px-3 text-ink/65">{line.memo || '—'}</td>
+                      <td className="py-2.5 px-3 text-ink/85">{line.memo || '—'}</td>
                       <td className="py-2.5 px-3 text-right font-mono tabular-nums text-ink whitespace-nowrap">
                         {line.debit > 0 ? `${currency}${line.debit.toFixed(2)}` : '—'}
                       </td>
@@ -1713,7 +1713,7 @@ export function LedgerAndAuditTab({
               </table>
             </div>
 
-            <div className="rounded-xl border border-ink/10 bg-ink/[0.02] px-4 py-3 font-mono text-[11px] text-ink/55 space-y-1 break-all">
+            <div className="rounded-xl border border-ink/10 bg-ink/[0.02] px-4 py-3 font-mono text-[11px] text-ink/78 space-y-1 break-all">
               <div>Timestamp: {inspectedJournal.created_at.slice(0, 19).replace('T', ' ')} UTC</div>
               <div>SHA-256 Chain Hash: {inspectedJournal.entry_hash}</div>
             </div>
@@ -1745,12 +1745,12 @@ export function LedgerAndAuditTab({
               </div>
               <div className="text-sm font-semibold text-ink">{inspectedVoid.description}</div>
               {inspectedVoid.party_name && (
-                <div className="text-xs text-ink/65">
+                <div className="text-xs text-ink/85">
                   {inspectedVoid.party_name} · {inspectedVoid.department}
                 </div>
               )}
               <div className="pt-2 border-t border-[#E05252]/20 space-y-1 text-xs">
-                <div className="flex justify-between text-ink/65">
+                <div className="flex justify-between text-ink/85">
                   <span>Net Reversed</span>
                   <span className="font-mono tabular-nums text-ink">
                     {currency}
@@ -1758,7 +1758,7 @@ export function LedgerAndAuditTab({
                   </span>
                 </div>
                 {taxEnabled && inspectedVoid.tax_amount > 0 && (
-                  <div className="flex justify-between text-ink/65">
+                  <div className="flex justify-between text-ink/85">
                     <span>Tax Reversed</span>
                     <span className="font-mono tabular-nums text-ink">
                       {currency}
@@ -1778,7 +1778,7 @@ export function LedgerAndAuditTab({
 
             <div className="rounded-xl border border-ink/10 bg-canvas p-4 space-y-2.5 text-xs">
               <div>
-                <div className="text-[11px] font-medium uppercase tracking-wider text-ink/45">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-ink/72">
                   Documented Void Reason
                 </div>
                 <div className="mt-1 text-sm text-ink leading-relaxed">
@@ -1788,27 +1788,27 @@ export function LedgerAndAuditTab({
 
               <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-ink/8">
                 <div>
-                  <div className="text-ink/50">Authorized By</div>
+                  <div className="text-ink/75">Authorized By</div>
                   <div className="font-medium text-ink">{inspectedVoid.voided_by}</div>
                 </div>
                 <div>
-                  <div className="text-ink/50">Staff Role</div>
+                  <div className="text-ink/75">Staff Role</div>
                   <div className="font-medium text-ink">
                     {VOID_ROLE_LABELS[inspectedVoid.voided_by_role] ?? inspectedVoid.voided_by_role}
                   </div>
                 </div>
                 <div>
-                  <div className="text-ink/50">Workstation</div>
+                  <div className="text-ink/75">Workstation</div>
                   <div className="text-ink">{inspectedVoid.station_name || '—'}</div>
                 </div>
                 <div>
-                  <div className="text-ink/50">Contra Voucher</div>
+                  <div className="text-ink/75">Contra Voucher</div>
                   <div className="font-mono font-semibold text-ink">
                     {inspectedVoid.void_voucher_no || '—'}
                   </div>
                 </div>
                 <div className="col-span-2">
-                  <div className="text-ink/50">Timestamp (UTC)</div>
+                  <div className="text-ink/75">Timestamp (UTC)</div>
                   <div className="font-mono text-ink">
                     {inspectedVoid.created_at.slice(0, 19).replace('T', ' ')} UTC
                   </div>
@@ -1981,7 +1981,7 @@ export function NightAuditBackupsTab({
                 <div className="text-sm font-semibold text-ink">
                   Business Date · <span className="font-mono">{readiness.businessDate}</span>
                 </div>
-                <div className="text-xs text-ink/55">
+                <div className="text-xs text-ink/78">
                   {settings.night_audit_enabled === 1
                     ? `Auto Night Audit at ${settings.night_audit_time || '02:00'} daily`
                     : 'Auto Night Audit disabled (Settings → Hotel Profile)'}
@@ -2008,7 +2008,7 @@ export function NightAuditBackupsTab({
                 </button>
               </HoverTip>
             ) : (
-              <span className="rounded-lg border border-ink/12 bg-ink/[0.03] px-2.5 py-1 text-[11px] font-medium text-ink/55">
+              <span className="rounded-lg border border-ink/12 bg-ink/[0.03] px-2.5 py-1 text-[11px] font-medium text-ink/78">
                 Audit Read-Only
               </span>
             )}
@@ -2016,7 +2016,7 @@ export function NightAuditBackupsTab({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl border border-ink/10 p-3">
-              <div className="text-[11px] text-ink/55">In-House Rooms</div>
+              <div className="text-[11px] text-ink/78">In-House Rooms</div>
               <div className="mt-1 font-mono text-base font-semibold tabular-nums text-ink">
                 {readiness.inHouseCount}
               </div>
@@ -2033,7 +2033,7 @@ export function NightAuditBackupsTab({
                     : 'border-ink/10'
                 }`}
               >
-                <div className={`text-[11px] ${readiness.holdoverCount > 0 ? 'text-danger-ink' : 'text-ink/55'}`}>
+                <div className={`text-[11px] ${readiness.holdoverCount > 0 ? 'text-danger-ink' : 'text-ink/78'}`}>
                   Holdovers to Roll
                 </div>
                 <div
@@ -2057,7 +2057,7 @@ export function NightAuditBackupsTab({
                     : 'border-ink/10'
                 }`}
               >
-                <div className={`text-[11px] ${readiness.unpaidPosCount > 0 ? 'text-danger-ink' : 'text-ink/55'}`}>
+                <div className={`text-[11px] ${readiness.unpaidPosCount > 0 ? 'text-danger-ink' : 'text-ink/78'}`}>
                   Unpaid POS Tabs
                 </div>
                 <div
@@ -2075,7 +2075,7 @@ export function NightAuditBackupsTab({
             </HoverTip>
 
             <div className="rounded-xl border border-ink/10 p-3">
-              <div className="text-[11px] text-ink/55">Arrivals / Shifts</div>
+              <div className="text-[11px] text-ink/78">Arrivals / Shifts</div>
               <div className="mt-1 font-mono text-base font-semibold tabular-nums text-ink">
                 {readiness.overdueArrivalsCount} / {readiness.openShiftsCount}
               </div>
@@ -2091,7 +2091,7 @@ export function NightAuditBackupsTab({
               </div>
               <div>
                 <div className="text-sm font-semibold text-ink">Database Backups</div>
-                <div className="text-xs text-ink/55">
+                <div className="text-xs text-ink/78">
                   {settings.auto_backup_after_audit !== 0
                     ? `Auto backup after Night Audit · Keep ${settings.backup_retention_count || 30} copies`
                     : 'Manual backups only (Settings → Hotel Profile)'}
@@ -2119,7 +2119,7 @@ export function NightAuditBackupsTab({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-mono font-medium text-ink truncate">{latestBackup.filename}</div>
-                  <div className="mt-0.5 text-[11px] text-ink/55">
+                  <div className="mt-0.5 text-[11px] text-ink/78">
                     {latestBackup.created_at.slice(0, 16).replace('T', ' ')} UTC · {formatBytes(latestBackup.size_bytes)}
                   </div>
                 </div>
@@ -2134,7 +2134,7 @@ export function NightAuditBackupsTab({
                 </button>
               </div>
             ) : (
-              <span className="text-ink/50">
+              <span className="text-ink/75">
                 No backups created yet. Run Night Audit or click Backup Now.
               </span>
             )}
@@ -2148,13 +2148,13 @@ export function NightAuditBackupsTab({
           <h2 className="text-sm font-semibold text-ink">
             Night Audit History ({nightAudits.length})
           </h2>
-          <span className="text-xs text-ink/50">Immutable end-of-day snapshots</span>
+          <span className="text-xs text-ink/75">Immutable end-of-day snapshots</span>
         </div>
 
         <div className="overflow-x-auto rounded-2xl border border-ink/10">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                 <th className="py-3 px-4">Audit #</th>
                 <th className="py-3 px-4">Business Date</th>
                 <th className="py-3 px-4">Run By</th>
@@ -2169,7 +2169,7 @@ export function NightAuditBackupsTab({
             <tbody className="divide-y divide-ink/8 text-sm">
               {nightAudits.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-10 text-center text-xs text-ink/50">
+                  <td colSpan={9} className="py-10 text-center text-xs text-ink/75">
                     No Night Audits recorded yet. Run your first Night Audit above or wait for the scheduled time.
                   </td>
                 </tr>
@@ -2216,7 +2216,7 @@ export function NightAuditBackupsTab({
                             {na.balanced === 1 ? 'Balanced' : 'Review'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-4 font-mono text-[11px] text-ink/60 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono text-[11px] text-ink/80 whitespace-nowrap">
                           {na.backup_filename ? 'Saved' : '—'}
                         </td>
                       </tr>
@@ -2258,13 +2258,13 @@ export function NightAuditBackupsTab({
           <h2 className="text-sm font-semibold text-ink">
             Saved Database Backups ({backups.length})
           </h2>
-          <span className="text-xs text-ink/50">Stored locally on server · SHA-256 verified</span>
+          <span className="text-xs text-ink/75">Stored locally on server · SHA-256 verified</span>
         </div>
 
         <div className="overflow-x-auto rounded-2xl border border-ink/10">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                 <th className="py-3 px-4">Backup File</th>
                 <th className="py-3 px-4">Business Date</th>
                 <th className="py-3 px-4">Trigger</th>
@@ -2277,7 +2277,7 @@ export function NightAuditBackupsTab({
             <tbody className="divide-y divide-ink/8 text-sm">
               {backups.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-xs text-ink/50">
+                  <td colSpan={7} className="py-10 text-center text-xs text-ink/75">
                     No backup files saved yet.
                   </td>
                 </tr>
@@ -2301,10 +2301,10 @@ export function NightAuditBackupsTab({
                     <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-ink/70 whitespace-nowrap">
                       {formatBytes(bk.size_bytes)}
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-[11px] text-ink/50 whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono text-[11px] text-ink/75 whitespace-nowrap">
                       {bk.sha256.slice(0, 14)}…
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                       {bk.created_at.slice(0, 16).replace('T', ' ')}
                     </td>
                     <td className="no-print py-2.5 px-4 text-right whitespace-nowrap">
@@ -2353,11 +2353,11 @@ export function NightAuditBackupsTab({
         <form onSubmit={handleRunNightAudit} className="space-y-4">
           <div className="rounded-xl border border-ink/10 bg-ink/[0.02] p-4 space-y-2 text-xs">
             <div className="flex justify-between">
-              <span className="text-ink/65">In-House Rooms</span>
+              <span className="text-ink/85">In-House Rooms</span>
               <span className="font-mono font-semibold text-ink">{readiness.inHouseCount}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-ink/65">Holdover Stays to Extend (+1 night)</span>
+              <span className="text-ink/85">Holdover Stays to Extend (+1 night)</span>
               <span
                 className={`font-mono font-semibold ${
                   readiness.holdoverCount > 0 ? 'text-danger-ink' : 'text-ink'
@@ -2367,7 +2367,7 @@ export function NightAuditBackupsTab({
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-ink/65">Open Unpaid POS Tabs</span>
+              <span className="text-ink/85">Open Unpaid POS Tabs</span>
               <span
                 className={`font-mono font-semibold ${
                   readiness.unpaidPosCount > 0 ? 'text-danger-ink' : 'text-ink'
@@ -2378,7 +2378,7 @@ export function NightAuditBackupsTab({
               </span>
             </div>
             <div className="flex justify-between border-t border-ink/10 pt-2">
-              <span className="text-ink/65">Post-Audit Database Backup</span>
+              <span className="text-ink/85">Post-Audit Database Backup</span>
               <span className="font-semibold text-accent-ink">
                 {settings.auto_backup_after_audit !== 0 ? 'Automatic (.db)' : 'Manual Only'}
               </span>
@@ -2386,7 +2386,7 @@ export function NightAuditBackupsTab({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">
               Audit Notes (Optional)
             </label>
             <textarea
@@ -2402,7 +2402,7 @@ export function NightAuditBackupsTab({
             <button
               type="button"
               onClick={() => setAuditModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -2428,11 +2428,11 @@ export function NightAuditBackupsTab({
           <form onSubmit={handleConfirmRestore} className="space-y-4">
             <div className="rounded-xl border border-[#E05252]/35 bg-[#E05252]/[0.06] p-4 space-y-1.5 text-xs">
               <div className="font-mono font-semibold text-ink">{restoreTarget.filename}</div>
-              <div className="text-ink/65">
+              <div className="text-ink/85">
                 Business Date: <span className="font-mono">{restoreTarget.business_date}</span> · Size:{' '}
                 <span className="font-mono">{formatBytes(restoreTarget.size_bytes)}</span>
               </div>
-              <div className="font-mono text-[11px] text-ink/50">
+              <div className="font-mono text-[11px] text-ink/75">
                 SHA-256: {restoreTarget.sha256.slice(0, 24)}…
               </div>
               <p className="pt-1.5 text-danger-ink font-medium">
@@ -2441,7 +2441,7 @@ export function NightAuditBackupsTab({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Type <span className="font-mono font-semibold text-ink">RESTORE</span> to confirm *
               </label>
               <input
@@ -2450,7 +2450,7 @@ export function NightAuditBackupsTab({
                 value={restoreConfirmText}
                 onChange={(e) => setRestoreConfirmText(e.target.value)}
                 placeholder="RESTORE"
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/35"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink placeholder:text-ink/60"
               />
             </div>
 
@@ -2459,7 +2459,7 @@ export function NightAuditBackupsTab({
                 type="button"
                 disabled={restoring}
                 onClick={() => setRestoreTarget(null)}
-                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Cancel
               </button>

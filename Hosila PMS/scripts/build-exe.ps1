@@ -28,15 +28,33 @@ if (-not (Test-Path $csc)) {
   throw "Windows .NET Framework C# compiler (csc.exe) not found."
 }
 
-$nodeCmd = Get-Command node -ErrorAction Stop
-$nodeExeSrc = $nodeCmd.Source
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+if ($nodeCmd) {
+  $nodeExeSrc = $nodeCmd.Source
+} elseif (Test-Path "C:\Program Files\Hosila PMS\runtime\node.exe") {
+  $nodeExeSrc = "C:\Program Files\Hosila PMS\runtime\node.exe"
+} else {
+  throw "Node.js runtime not found on PATH or at C:\Program Files\Hosila PMS\runtime\node.exe."
+}
 Write-Host "[1/6] Using Node.js runtime: $nodeExeSrc" -ForegroundColor Green
 
 # 2. Build production frontend + backend
 Write-Host "[2/6] Compiling frontend (Vite) & backend (esbuild)..." -ForegroundColor Green
-& npm run build
-if ($LASTEXITCODE -ne 0) {
-  throw "npm run build failed with exit code $LASTEXITCODE"
+$npmCmd = Get-Command npm -ErrorAction SilentlyContinue
+if ($npmCmd) {
+  & npm run build
+  if ($LASTEXITCODE -ne 0) {
+    throw "npm run build failed with exit code $LASTEXITCODE"
+  }
+} else {
+  & $nodeExeSrc "node_modules\vite\bin\vite.js" build
+  if ($LASTEXITCODE -ne 0) {
+    throw "vite build failed with exit code $LASTEXITCODE"
+  }
+  & $nodeExeSrc "node_modules\esbuild\bin\esbuild" server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.mjs
+  if ($LASTEXITCODE -ne 0) {
+    throw "esbuild failed with exit code $LASTEXITCODE"
+  }
 }
 
 # 3. Prepare clean release staging folder

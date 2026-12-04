@@ -747,12 +747,12 @@ export function GuestFolioView({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink/65 hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink/85 hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Front Desk
         </button>
-        <div className="rounded-2xl border border-ink/10 bg-surface py-16 text-center text-sm text-ink/55">
+        <div className="rounded-2xl border border-ink/10 bg-surface py-16 text-center text-sm text-ink/78">
           Folio not found.
         </div>
       </div>
@@ -833,7 +833,7 @@ export function GuestFolioView({
                 className="mb-3 max-h-10 max-w-[160px] object-contain"
               />
             )}
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-ink/60">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-ink/80">
               <span className="h-2 w-2 rounded-full bg-[#6AD4B0]" />
               {settings.hotel_name} ·{' '}
               {billView === 'company'
@@ -845,7 +845,7 @@ export function GuestFolioView({
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
               {stay.guest_name}
             </h2>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink/60">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ink/80">
               <span className="font-mono tabular-nums">
                 {stay.room_id ? `Room ${stay.room_number}` : 'Unassigned'}
               </span>
@@ -859,14 +859,14 @@ export function GuestFolioView({
               </span>
             </div>
             {settings.tax_id && showTaxRow && (
-              <div className="mt-1 font-mono text-[11px] text-ink/45">
+              <div className="mt-1 font-mono text-[11px] text-ink/72">
                 Tax ID: {settings.tax_id}
               </div>
             )}
           </div>
 
           <div className="text-left sm:text-right">
-            <div className="text-xs text-ink/55">
+            <div className="text-xs text-ink/78">
               {billView === 'company'
                 ? 'Company Balance'
                 : billView === 'personal'
@@ -888,7 +888,7 @@ export function GuestFolioView({
               {currency}
               {Math.abs(activeTotals.balanceDue).toFixed(2)}
             </div>
-            <div className="mt-0.5 text-xs text-ink/50 capitalize">
+            <div className="mt-0.5 text-xs text-ink/75 capitalize">
               Status: {stay.status.replace('_', ' ')}
             </div>
           </div>
@@ -980,7 +980,7 @@ export function GuestFolioView({
                   type="button"
                   disabled
                   aria-disabled="true"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/55 opacity-50 cursor-not-allowed whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/78 opacity-50 cursor-not-allowed whitespace-nowrap shrink-0"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   Waive Bill
@@ -1005,7 +1005,7 @@ export function GuestFolioView({
                   type="button"
                   disabled
                   aria-disabled="true"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/55 opacity-50 cursor-not-allowed whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.03] px-3.5 py-2 text-xs font-medium text-ink/78 opacity-50 cursor-not-allowed whitespace-nowrap shrink-0"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   Refund / Credit
@@ -1062,7 +1062,7 @@ export function GuestFolioView({
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     billView === id
                       ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                      : 'text-ink/60 hover:text-ink'
+                      : 'text-ink/80 hover:text-ink'
                   }`}
                 >
                   {label}
@@ -1088,7 +1088,7 @@ export function GuestFolioView({
           <h3 className="text-sm font-semibold text-ink">
             Itemized Charges
             {billView !== 'combined' && (
-              <span className="ml-2 text-xs font-normal text-ink/50 capitalize">
+              <span className="ml-2 text-xs font-normal text-ink/75 capitalize">
                 ({billView} bill)
               </span>
             )}
@@ -1096,7 +1096,7 @@ export function GuestFolioView({
           <div className="overflow-x-auto border-t border-ink/10">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-ink/10 text-xs font-medium text-ink/50">
+                <tr className="border-b border-ink/10 text-xs font-medium text-ink/75">
                   <th className="py-2.5 pr-3">Date</th>
                   <th className="py-2.5 px-3">Category</th>
                   <th className="py-2.5 px-3">Description</th>
@@ -1110,7 +1110,7 @@ export function GuestFolioView({
               <tbody className="divide-y divide-ink/8 text-sm">
                 {visibleCharges.length === 0 ? (
                   <tr>
-                    <td colSpan={showTaxRow ? 8 : 7} className="py-8 text-center text-xs text-ink/45">
+                    <td colSpan={showTaxRow ? 8 : 7} className="py-8 text-center text-xs text-ink/72">
                       No charges on this bill view yet.
                     </td>
                   </tr>
@@ -1122,17 +1122,17 @@ export function GuestFolioView({
                     const splitTag = charge.billing_split ?? 'personal';
                     return (
                       <tr key={charge.id} className={isVoided ? 'opacity-60 bg-[#E05252]/[0.04]' : ''}>
-                        <td className="py-3 pr-3 font-mono text-xs tabular-nums text-ink/55 whitespace-nowrap">
+                        <td className="py-3 pr-3 font-mono text-xs tabular-nums text-ink/78 whitespace-nowrap">
                           {charge.posted_at.slice(0, 10)}
                         </td>
-                        <td className="py-3 px-3 text-xs text-ink/65 whitespace-nowrap">
+                        <td className="py-3 px-3 text-xs text-ink/85 whitespace-nowrap">
                           {isCredit ? 'Credit Note' : CATEGORY_LABELS[charge.category]}
                         </td>
                         <td className="py-3 px-3 text-sm text-ink">
-                          <div className={isVoided ? 'line-through text-ink/65' : ''}>
+                          <div className={isVoided ? 'line-through text-ink/85' : ''}>
                             {charge.description}
                           </div>
-                          <div className="font-mono text-[11px] text-ink/45">
+                          <div className="font-mono text-[11px] text-ink/72">
                             {charge.posted_by_station}
                             {charge.reference_code ? ` · Ref: ${charge.reference_code}` : ''}
                           </div>
@@ -1153,20 +1153,20 @@ export function GuestFolioView({
                                 className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
                                   splitTag === 'company'
                                     ? 'border-[#6AD4B0] bg-[#6AD4B0]/18 text-ink'
-                                    : 'border-ink/12 text-ink/55 hover:border-ink/30 hover:text-ink'
+                                    : 'border-ink/12 text-ink/78 hover:border-ink/30 hover:text-ink'
                                 }`}
                               >
                                 {splitTag === 'company' ? 'Company' : 'Personal'}
                               </button>
                             </HoverTip>
                           ) : (
-                            <span className="text-[11px] text-ink/40 capitalize">{splitTag}</span>
+                            <span className="text-[11px] text-ink/70 capitalize">{splitTag}</span>
                           )}
                         </td>
                         <td
                           className={`py-3 px-3 text-right font-mono text-xs tabular-nums whitespace-nowrap ${
                             isVoided
-                              ? 'line-through text-ink/45'
+                              ? 'line-through text-ink/72'
                               : isCredit
                                 ? 'text-accent-ink'
                                 : 'text-ink/70'
@@ -1179,7 +1179,7 @@ export function GuestFolioView({
                         {showTaxRow && (
                           <td
                             className={`py-3 px-3 text-right font-mono text-xs tabular-nums whitespace-nowrap ${
-                              isVoided ? 'line-through text-ink/45' : 'text-ink/65'
+                              isVoided ? 'line-through text-ink/72' : 'text-ink/85'
                             }`}
                           >
                             {charge.tax_amount !== 0
@@ -1190,7 +1190,7 @@ export function GuestFolioView({
                         <td
                           className={`py-3 pl-3 text-right font-mono text-sm tabular-nums whitespace-nowrap ${
                             isVoided
-                              ? 'line-through text-ink/45'
+                              ? 'line-through text-ink/72'
                               : isCredit
                                 ? 'font-medium text-accent-ink'
                                 : 'text-ink'
@@ -1208,7 +1208,7 @@ export function GuestFolioView({
                                   type="button"
                                   onClick={() => openVoidChargeModal(charge)}
                                   aria-label={`Void ${charge.description}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-[#E05252]/10 hover:text-danger-ink"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-[#E05252]/10 hover:text-danger-ink"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1220,7 +1220,7 @@ export function GuestFolioView({
                                   disabled
                                   aria-disabled="true"
                                   aria-label={`Void locked for ${charge.description}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/45 opacity-45 cursor-not-allowed"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/72 opacity-45 cursor-not-allowed"
                                 >
                                   <Lock className="h-3.5 w-3.5" />
                                 </button>
@@ -1240,14 +1240,14 @@ export function GuestFolioView({
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-ink">Payments, Deposits &amp; Refunds</h3>
           {visiblePayments.length === 0 ? (
-            <p className="text-xs text-ink/45 border-t border-ink/10 pt-3">
+            <p className="text-xs text-ink/72 border-t border-ink/10 pt-3">
               No payments or refunds recorded on this bill yet.
             </p>
           ) : (
             <div className="overflow-x-auto border-t border-ink/10">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-ink/10 text-xs font-medium text-ink/50">
+                  <tr className="border-b border-ink/10 text-xs font-medium text-ink/75">
                     <th className="py-2.5 pr-3">Date</th>
                     <th className="py-2.5 px-3">Type &amp; Method</th>
                     <th className="py-2.5 px-3">Reference</th>
@@ -1272,14 +1272,14 @@ export function GuestFolioView({
                               : ''
                         }
                       >
-                        <td className="py-2.5 pr-3 font-mono text-xs tabular-nums text-ink/55 whitespace-nowrap">
+                        <td className="py-2.5 pr-3 font-mono text-xs tabular-nums text-ink/78 whitespace-nowrap">
                           {pay.recorded_at.slice(0, 10)}
                         </td>
                         <td className="py-2.5 px-3 text-xs whitespace-nowrap">
                           <span
                             className={`font-medium capitalize ${
                               isVoided
-                                ? 'line-through text-ink/55'
+                                ? 'line-through text-ink/78'
                                 : isRefund
                                   ? 'text-danger-ink'
                                   : 'text-ink'
@@ -1289,7 +1289,7 @@ export function GuestFolioView({
                             {pay.method.replace('_', ' ')}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-xs text-ink/60">
+                        <td className="py-2.5 px-3 text-xs text-ink/80">
                           <div className="font-mono">{pay.reference || '—'}</div>
                           {isVoided && (
                             <div className="mt-0.5 text-[11px] font-medium text-danger-ink">
@@ -1299,14 +1299,14 @@ export function GuestFolioView({
                             </div>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-xs capitalize text-ink/55">
+                        <td className="py-2.5 px-3 text-xs capitalize text-ink/78">
                           {pay.billing_split ?? 'personal'}
                         </td>
-                        <td className="py-2.5 px-3 text-xs text-ink/55">{pay.recorded_by_station}</td>
+                        <td className="py-2.5 px-3 text-xs text-ink/78">{pay.recorded_by_station}</td>
                         <td
                           className={`py-2.5 pl-3 text-right font-mono text-sm tabular-nums whitespace-nowrap ${
                             isVoided
-                              ? 'line-through text-ink/45'
+                              ? 'line-through text-ink/72'
                               : isRefund
                                 ? 'font-medium text-danger-ink'
                                 : 'text-ink'
@@ -1324,7 +1324,7 @@ export function GuestFolioView({
                                   type="button"
                                   onClick={() => openVoidPaymentModal(pay)}
                                   aria-label={`Void ${isRefund ? 'refund' : 'payment'} #${pay.id}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/40 hover:bg-[#E05252]/10 hover:text-danger-ink"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/70 hover:bg-[#E05252]/10 hover:text-danger-ink"
                                 >
                                   <RotateCcw className="h-3.5 w-3.5" />
                                 </button>
@@ -1336,7 +1336,7 @@ export function GuestFolioView({
                                   disabled
                                   aria-disabled="true"
                                   aria-label={`Void locked for ${isRefund ? 'refund' : 'payment'} #${pay.id}`}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/45 opacity-45 cursor-not-allowed"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink/72 opacity-45 cursor-not-allowed"
                                 >
                                   <Lock className="h-3.5 w-3.5" />
                                 </button>
@@ -1355,7 +1355,7 @@ export function GuestFolioView({
         {/* Financial Summary Totals */}
         <div className="flex justify-end border-t border-ink/10 pt-6">
           <div className="w-full max-w-xs space-y-2 text-sm">
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>Charges Subtotal{showTaxRow ? ' (Net)' : ''}</span>
               <span className="font-mono tabular-nums">
                 {currency}
@@ -1365,7 +1365,7 @@ export function GuestFolioView({
             {showTaxRow &&
               (folioTaxSummaryLines.length > 0 ? (
                 folioTaxSummaryLines.map((line) => (
-                  <div key={line.label} className="flex justify-between text-ink/65">
+                  <div key={line.label} className="flex justify-between text-ink/85">
                     <span>{line.label}</span>
                     <span className="font-mono tabular-nums">
                       {line.amount < 0 ? '−' : ''}
@@ -1375,7 +1375,7 @@ export function GuestFolioView({
                   </div>
                 ))
               ) : (
-                <div className="flex justify-between text-ink/65">
+                <div className="flex justify-between text-ink/85">
                   <span>{stay.tax_label || 'Taxes'}</span>
                   <span className="font-mono tabular-nums">
                     {currency}
@@ -1390,7 +1390,7 @@ export function GuestFolioView({
                 {activeTotals.totalBilled.toFixed(2)}
               </span>
             </div>
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>Net Payments</span>
               <span className="font-mono tabular-nums">
                 {currency}
@@ -1417,7 +1417,7 @@ export function GuestFolioView({
         </div>
 
         {/* Footer address + Powered by Hosila */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/8 pt-4 text-xs text-ink/45">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/8 pt-4 text-xs text-ink/72">
           <span>
             {settings.hotel_name} · {settings.hotel_address} · {settings.hotel_phone}
           </span>
@@ -1435,7 +1435,7 @@ export function GuestFolioView({
         <form onSubmit={handlePostCharge} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Charge Category</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Charge Category</label>
               <select
                 value={chargeCategory}
                 onChange={(e) => setChargeCategory(e.target.value as FolioCharge['category'])}
@@ -1454,7 +1454,7 @@ export function GuestFolioView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Assign to Bill</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Assign to Bill</label>
               <select
                 value={chargeSplit}
                 onChange={(e) => setChargeSplit(e.target.value as 'personal' | 'company')}
@@ -1466,7 +1466,7 @@ export function GuestFolioView({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Description *</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Description *</label>
             <input
               type="text"
               required
@@ -1482,7 +1482,7 @@ export function GuestFolioView({
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Qty</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Qty</label>
               <input
                 type="number"
                 min="1"
@@ -1493,7 +1493,7 @@ export function GuestFolioView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Unit Price ({currency})
               </label>
               <input
@@ -1507,7 +1507,7 @@ export function GuestFolioView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Ticket / Ref #</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Ticket / Ref #</label>
               <input
                 type="text"
                 value={chargeRef}
@@ -1519,7 +1519,7 @@ export function GuestFolioView({
           </div>
 
           <div className="rounded-xl border border-ink/12 bg-ink/[0.02] p-3.5 space-y-1.5 text-xs">
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>{showTaxRow ? 'Net Subtotal' : 'Subtotal'}</span>
               <span className="font-mono tabular-nums text-ink">
                 {currency}
@@ -1531,7 +1531,7 @@ export function GuestFolioView({
               chargeTaxPreview.breakdown.map((item) => (
                 <div
                   key={`${item.name}-${item.rate}-${item.mode}`}
-                  className="flex justify-between text-ink/65"
+                  className="flex justify-between text-ink/85"
                 >
                   <span>
                     {item.name} ({item.rate}% {item.mode === 'inclusive' ? 'incl.' : 'excl.'})
@@ -1555,7 +1555,7 @@ export function GuestFolioView({
             <button
               type="button"
               onClick={() => setChargeModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -1586,7 +1586,7 @@ export function GuestFolioView({
                 className="rounded-xl border border-ink/12 bg-ink/[0.02] p-3 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/55">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/78">
                     {paymentLegs.length > 1 ? `Payment Split #${idx + 1}` : 'Payment Details'}
                   </span>
                   {paymentLegs.length > 1 && (
@@ -1601,7 +1601,7 @@ export function GuestFolioView({
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                    <label className="block text-[11px] font-medium text-ink/80 mb-1">
                       Amount ({currency}) *
                     </label>
                     <input
@@ -1615,7 +1615,7 @@ export function GuestFolioView({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-ink/60 mb-1">Method</label>
+                    <label className="block text-[11px] font-medium text-ink/80 mb-1">Method</label>
                     <select
                       value={leg.method}
                       onChange={(e) =>
@@ -1630,7 +1630,7 @@ export function GuestFolioView({
                     </select>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-[11px] font-medium text-ink/60 mb-1">Bill</label>
+                    <label className="block text-[11px] font-medium text-ink/80 mb-1">Bill</label>
                     <select
                       value={leg.billing_split ?? 'personal'}
                       onChange={(e) =>
@@ -1665,7 +1665,7 @@ export function GuestFolioView({
               <Plus className="h-3.5 w-3.5" />
               Add Split Payment Method
             </button>
-            <div className="text-xs text-ink/65">
+            <div className="text-xs text-ink/85">
               Total:{' '}
               <span className="font-mono font-semibold text-ink">
                 {currency}
@@ -1678,7 +1678,7 @@ export function GuestFolioView({
             <button
               type="button"
               onClick={() => setPaymentModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -1712,7 +1712,7 @@ export function GuestFolioView({
               className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                 refundTab === 'refund'
                   ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Guest Refund (Cash / Card)
@@ -1723,7 +1723,7 @@ export function GuestFolioView({
               className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                 refundTab === 'credit_note'
                   ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                  : 'text-ink/60 hover:text-ink'
+                  : 'text-ink/80 hover:text-ink'
               }`}
             >
               Credit Note (Bill Rebate)
@@ -1735,7 +1735,7 @@ export function GuestFolioView({
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Refund Amount ({currency}) *
                     </label>
                     <input
@@ -1749,7 +1749,7 @@ export function GuestFolioView({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Refund Method
                     </label>
                     <select
@@ -1766,7 +1766,7 @@ export function GuestFolioView({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">Reference</label>
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">Reference</label>
                     <input
                       type="text"
                       value={refundRef}
@@ -1776,7 +1776,7 @@ export function GuestFolioView({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">Bill</label>
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">Bill</label>
                     <select
                       value={refundSplit}
                       onChange={(e) => setRefundSplit(e.target.value as 'personal' | 'company')}
@@ -1788,7 +1788,7 @@ export function GuestFolioView({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Reason *</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Reason *</label>
                   <input
                     type="text"
                     required
@@ -1803,7 +1803,7 @@ export function GuestFolioView({
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Credit Category
                     </label>
                     <select
@@ -1818,7 +1818,7 @@ export function GuestFolioView({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">Bill</label>
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">Bill</label>
                     <select
                       value={creditSplit}
                       onChange={(e) => setCreditSplit(e.target.value as 'personal' | 'company')}
@@ -1830,7 +1830,7 @@ export function GuestFolioView({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Description *</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Description *</label>
                   <input
                     type="text"
                     required
@@ -1842,7 +1842,7 @@ export function GuestFolioView({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Credit Amount ({currency}) *
                     </label>
                     <input
@@ -1856,7 +1856,7 @@ export function GuestFolioView({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">Reference</label>
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">Reference</label>
                     <input
                       type="text"
                       value={creditRef}
@@ -1884,7 +1884,7 @@ export function GuestFolioView({
               <button
                 type="button"
                 onClick={() => setRefundModalOpen(false)}
-                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Cancel
               </button>
@@ -1918,7 +1918,7 @@ export function GuestFolioView({
         <form onSubmit={handleExtendStay} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 New Check-Out Date *
               </label>
               <input
@@ -1931,8 +1931,8 @@ export function GuestFolioView({
               />
             </div>
             <div>
-              <label className="flex items-center gap-1 text-xs font-medium text-ink/65 mb-1.5">
-                {!canFinancialControl && <Lock className="h-3 w-3 text-ink/50" />}
+              <label className="flex items-center gap-1 text-xs font-medium text-ink/85 mb-1.5">
+                {!canFinancialControl && <Lock className="h-3 w-3 text-ink/75" />}
                 Nightly Rate ({currency})
               </label>
               <input
@@ -1944,11 +1944,11 @@ export function GuestFolioView({
                 value={canFinancialControl ? extendRate : String(effectiveExtendRate)}
                 onChange={(e) => canFinancialControl && setExtendRate(e.target.value)}
                 className={`w-full rounded-xl border border-ink/15 px-3 py-2.5 font-mono text-sm tabular-nums text-ink ${
-                  !canFinancialControl ? 'bg-ink/[0.04] text-ink/65 opacity-60 cursor-not-allowed' : 'bg-canvas'
+                  !canFinancialControl ? 'bg-ink/[0.04] text-ink/85 opacity-60 cursor-not-allowed' : 'bg-canvas'
                 }`}
               />
               {!canFinancialControl && (
-                <p className="mt-1 text-[11px] text-ink/45">
+                <p className="mt-1 text-[11px] text-ink/72">
                   {selectedExtendRoom
                     ? `Locked · Catalog rate for Room ${selectedExtendRoom.room_number} (${selectedExtendRoom.room_type})`
                     : 'Locked · Current stay rate (Management/Accountant/Auditor required for custom overrides)'}
@@ -1959,7 +1959,7 @@ export function GuestFolioView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Room for Extended Nights
               </label>
               <select
@@ -1982,7 +1982,7 @@ export function GuestFolioView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Assign Extension Charge To
               </label>
               <select
@@ -2008,7 +2008,7 @@ export function GuestFolioView({
           )}
 
           <div className="rounded-xl border border-ink/12 bg-ink/[0.02] p-3.5 space-y-1.5 text-xs">
-            <div className="flex justify-between text-ink/65">
+            <div className="flex justify-between text-ink/85">
               <span>
                 Additional Nights ({extendExtraNights} × {currency}
                 {effectiveExtendRate.toFixed(2)})
@@ -2019,7 +2019,7 @@ export function GuestFolioView({
               </span>
             </div>
             {showTaxRow && extendTaxPreview.taxAmount > 0 && (
-              <div className="flex justify-between text-ink/65">
+              <div className="flex justify-between text-ink/85">
                 <span>Tax</span>
                 <span className="font-mono tabular-nums text-ink">
                   {currency}
@@ -2042,7 +2042,7 @@ export function GuestFolioView({
             <button
               type="button"
               onClick={() => setExtendModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -2070,7 +2070,7 @@ export function GuestFolioView({
       >
         <form onSubmit={handleMoveRoom} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">
               Target Room (Clean &amp; Available) *
             </label>
             <select
@@ -2129,8 +2129,8 @@ export function GuestFolioView({
                   </span>
                 </label>
               ) : (
-                <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3 text-xs text-ink/65 opacity-65 cursor-not-allowed select-none">
-                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/55" />
+                <div className="flex items-start gap-2.5 rounded-xl border border-ink/12 bg-ink/[0.03] p-3 text-xs text-ink/85 opacity-65 cursor-not-allowed select-none">
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/78" />
                   {selectedMoveRoom.nightly_rate > stay.nightly_rate ? (
                     <span>
                       Upgrade difference of{' '}
@@ -2156,7 +2156,7 @@ export function GuestFolioView({
               {((canFinancialControl && moveUpdateRate) ||
                 (!canFinancialControl && selectedMoveRoom.nightly_rate > stay.nightly_rate)) && (
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">
                     {selectedMoveRoom.nightly_rate > stay.nightly_rate
                       ? 'Bill Upgrade Difference To'
                       : 'Apply Rate Credit To'}
@@ -2175,7 +2175,7 @@ export function GuestFolioView({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Reason (Optional)</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Reason (Optional)</label>
             <input
               type="text"
               value={moveReason}
@@ -2189,7 +2189,7 @@ export function GuestFolioView({
             <button
               type="button"
               onClick={() => setMoveRoomModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>
@@ -2213,7 +2213,7 @@ export function GuestFolioView({
         maxWidthClass="max-w-lg"
       >
         <form onSubmit={handleSubmitWaive} className="space-y-4">
-          <p className="text-xs text-ink/65">
+          <p className="text-xs text-ink/85">
             Select which bill sections to waive. Hosila posts itemized complimentary waiver credit
             lines and balanced double-entry contra-revenue vouchers with automatic tax reversal —
             preserving full audit integrity.
@@ -2241,7 +2241,7 @@ export function GuestFolioView({
                   <strong className="block text-sm font-medium text-ink">
                     Accommodation (Room &amp; Taxes)
                   </strong>
-                  <span className="text-[11px] text-ink/55">
+                  <span className="text-[11px] text-ink/78">
                     Net {currency}
                     {waiveBuckets.room.net.toFixed(2)}
                     {showTaxRow ? ` + Tax ${currency}${waiveBuckets.room.tax.toFixed(2)}` : ''}
@@ -2275,7 +2275,7 @@ export function GuestFolioView({
                   <strong className="block text-sm font-medium text-ink">
                     Food &amp; Beverage (Restaurant POS &amp; Dining)
                   </strong>
-                  <span className="text-[11px] text-ink/55">
+                  <span className="text-[11px] text-ink/78">
                     Net {currency}
                     {waiveBuckets.food.net.toFixed(2)}
                     {showTaxRow ? ` + Tax ${currency}${waiveBuckets.food.tax.toFixed(2)}` : ''}
@@ -2307,7 +2307,7 @@ export function GuestFolioView({
                     <strong className="block text-sm font-medium text-ink">
                       Ancillary Services (Laundry, Parking, etc.)
                     </strong>
-                    <span className="text-[11px] text-ink/55">
+                    <span className="text-[11px] text-ink/78">
                       Net {currency}
                       {waiveBuckets.services.net.toFixed(2)}
                       {showTaxRow ? ` + Tax ${currency}${waiveBuckets.services.tax.toFixed(2)}` : ''}
@@ -2323,7 +2323,7 @@ export function GuestFolioView({
           </div>
 
           <div className="flex items-center justify-between rounded-xl border border-ink/10 bg-ink/[0.02] px-4 py-2.5 text-xs">
-            <span className="text-ink/65">Total Complimentary Waiver</span>
+            <span className="text-ink/85">Total Complimentary Waiver</span>
             <span className="font-mono text-base font-semibold tabular-nums text-accent-ink">
               −{currency}
               {selectedWaiveTotal.toFixed(2)}
@@ -2331,7 +2331,7 @@ export function GuestFolioView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">
               Authorization Reason *
             </label>
             <input
@@ -2346,7 +2346,7 @@ export function GuestFolioView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">
               Approval Reference (Optional)
             </label>
             <input
@@ -2362,7 +2362,7 @@ export function GuestFolioView({
             <button
               type="button"
               onClick={() => setWaiveModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>

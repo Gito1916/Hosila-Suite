@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Download, Plus, Printer, Search, UserCheck } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Calendar, Download, Plus, Printer, Search, UserCheck } from 'lucide-react';
 import type { Guest, HotelSettings, PaginatedGuestsResponse, Stay } from '../types';
 import { validateDateRange } from '../utils/dateValidation';
 import { exportToExcelXlsx } from '../utils/excelExport';
+import { printStructuredTable } from '../utils/tablePrint';
 import { Drawer } from './Drawer';
 import { HoverTip } from './HoverTip';
 import { Modal } from './Modal';
@@ -41,6 +42,8 @@ export function GuestDirectoryView({
   const [lodgeTo, setLodgeTo] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const [sortBy, setSortBy] = useState<'full_name' | 'contact' | 'id_number' | 'stay_count' | 'lifetime_spend'>('full_name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [pagedGuests, setPagedGuests] = useState<Guest[]>([]);
   const [totalGuests, setTotalGuests] = useState<number>(guests.length);
   const [loadingPage, setLoadingPage] = useState(false);
@@ -92,10 +95,19 @@ export function GuestDirectoryView({
     onClearFocusedGuest();
   }, [focusedGuestId, guests, onClearFocusedGuest]);
 
-  // Reset to page 1 on filter change
+  // Reset to page 1 on filter or sort change
   useEffect(() => {
     setPage(1);
-  }, [search, lodgeFrom, lodgeTo, pageSize]);
+  }, [search, lodgeFrom, lodgeTo, pageSize, sortBy, sortDir]);
+
+  function handleSort(column: 'full_name' | 'contact' | 'id_number' | 'stay_count' | 'lifetime_spend') {
+    if (sortBy === column) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(column);
+      setSortDir(column === 'stay_count' || column === 'lifetime_spend' ? 'desc' : 'asc');
+    }
+  }
 
   // Server-side paginated fetch
   useEffect(() => {
@@ -107,6 +119,8 @@ export function GuestDirectoryView({
         const params = new URLSearchParams({
           page: String(page),
           pageSize: String(pageSize),
+          sortBy,
+          sortDir,
         });
         if (search.trim()) params.set('q', search.trim());
         if (lodgeFrom) params.set('from', lodgeFrom);
@@ -129,12 +143,12 @@ export function GuestDirectoryView({
     return () => {
       active = false;
     };
-  }, [authFetch, page, pageSize, search, lodgeFrom, lodgeTo, dateRangeError, guests]);
+  }, [authFetch, page, pageSize, sortBy, sortDir, search, lodgeFrom, lodgeTo, dateRangeError, guests]);
 
-  // Full filtered list (used for Excel export of the full filtered set)
+  // Full filtered & sorted list (used for WYSIWYG Excel export & structured Print)
   const filteredGuestsForExport = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return guests.filter((g) => {
+    const filtered = guests.filter((g) => {
       if (hasDateFilter && !dateRangeError) {
         const guestStays = staysByGuest.get(g.id) ?? [];
         const matchedStay = guestStays.some((s) => {
@@ -155,7 +169,27 @@ export function GuestDirectoryView({
         g.company.toLowerCase().includes(q)
       );
     });
-  }, [guests, staysByGuest, search, lodgeFrom, lodgeTo, hasDateFilter, dateRangeError]);
+
+    const mult = sortDir === 'desc' ? -1 : 1;
+    return [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === 'stay_count') {
+        cmp = a.stay_count - b.stay_count;
+      } else if (sortBy === 'lifetime_spend') {
+        cmp = Number(a.lifetime_spend) - Number(b.lifetime_spend);
+      } else if (sortBy === 'contact') {
+        const ac = (a.email || a.phone || '').toLowerCase();
+        const bc = (b.email || b.phone || '').toLowerCase();
+        cmp = ac.localeCompare(bc);
+      } else if (sortBy === 'id_number') {
+        cmp = (a.id_number || '').toLowerCase().localeCompare((b.id_number || '').toLowerCase());
+      } else {
+        cmp = a.full_name.toLowerCase().localeCompare(b.full_name.toLowerCase());
+      }
+      if (cmp !== 0) return cmp * mult;
+      return a.full_name.toLowerCase().localeCompare(b.full_name.toLowerCase());
+    });
+  }, [guests, staysByGuest, search, lodgeFrom, lodgeTo, hasDateFilter, dateRangeError, sortBy, sortDir]);
 
   const selectedGuestStays = useMemo(() => {
     if (!selectedGuest) return [];
@@ -210,66 +244,77 @@ export function GuestDirectoryView({
     }
   }
 
+  function buildDirectoryTableData() {
+    const headers = ['Guest Name', 'Company', 'Email', 'Phone', 'Document ID', 'Stays', 'Lifetime Spend'];
+    let totalStays = 0;
+    let totalSpend = 0;
+
+    const rows: Array<Array<string | number>> = filteredGuestsForExport.map((guest) => {
+      const spend = Number(Number(guest.lifetime_spend).toFixed(2));
+      totalStays += guest.stay_count;
+      totalSpend += spend;
+      return [
+        guest.full_name,
+        guest.company || '—',
+        guest.email || '—',
+        guest.phone || '—',
+        guest.id_number || '—',
+        guest.stay_count,
+        spend,
+      ];
+    });
+
+    return { headers, rows, totalStays, totalSpend: Math.round(totalSpend * 100) / 100 };
+  }
+
   function handleExportExcel() {
     if (dateRangeError) return;
     const rangeLabel = hasDateFilter
       ? `${lodgeFrom || 'Start'} to ${lodgeTo || 'Today'}`
       : 'All Time';
+    const { headers, rows, totalStays, totalSpend } = buildDirectoryTableData();
 
-    const rows: Array<Array<string | number>> = [];
+    exportToExcelXlsx(
+      hasDateFilter
+        ? `hosila-guest-directory-${lodgeFrom || 'all'}-to-${lodgeTo || 'now'}.xlsx`
+        : 'hosila-guest-directory.xlsx',
+      'Guest Directory',
+      headers,
+      [
+        ...rows,
+        ['TOTAL', '', '', '', `${rows.length} guests`, totalStays, totalSpend],
+      ],
+      `${settings.hotel_name} — Guest Directory (${rangeLabel})`
+    );
+  }
 
-    if (hasDateFilter) {
-      for (const guest of filteredGuestsForExport) {
-        const matchedStays = (staysByGuest.get(guest.id) ?? []).filter((s) => {
-          if (s.status !== 'checked_in' && s.status !== 'checked_out') return false;
-          const afterStart = !lodgeFrom || s.check_out_date >= lodgeFrom;
-          const beforeEnd = !lodgeTo || s.check_in_date <= lodgeTo;
-          return afterStart && beforeEnd;
-        });
-        for (const s of matchedStays) {
-          rows.push([
-            guest.full_name,
-            guest.email,
-            guest.phone,
-            guest.id_number,
-            guest.company,
-            s.room_number,
-            s.check_in_date,
-            s.check_out_date,
-            s.status.replace('_', ' '),
-            Number(s.total_billed.toFixed(2)),
-          ]);
-        }
-      }
-      exportToExcelXlsx(
-        `hosila-guest-lodge-register-${lodgeFrom || 'all'}-to-${lodgeTo || 'now'}.xlsx`,
-        'Guest Lodge Register',
-        ['Full Name', 'Email', 'Phone', 'ID / Passport', 'Company', 'Room', 'Check-In', 'Check-Out', 'Status', 'Total Billed'],
-        rows,
-        `${settings.hotel_name} — Guest Lodge Register (${rangeLabel})`
-      );
-    } else {
-      for (const guest of filteredGuestsForExport) {
-        const latestStay = (staysByGuest.get(guest.id) ?? [])[0];
-        rows.push([
-          guest.full_name,
-          guest.email,
-          guest.phone,
-          guest.id_number,
-          guest.company,
-          guest.stay_count,
-          Number(Number(guest.lifetime_spend).toFixed(2)),
-          latestStay ? `${latestStay.check_in_date} to ${latestStay.check_out_date}` : 'No stays yet',
-        ]);
-      }
-      exportToExcelXlsx(
-        'hosila-guest-directory-all.xlsx',
-        'Guest Directory',
-        ['Full Name', 'Email', 'Phone', 'ID / Passport', 'Company', 'Total Stays', 'Lifetime Spend', 'Most Recent Stay'],
-        rows,
-        `${settings.hotel_name} — Complete Guest Directory (${rangeLabel})`
-      );
-    }
+  function handlePrintTable() {
+    if (dateRangeError) return;
+    const rangeLabel = hasDateFilter
+      ? `Lodged ${lodgeFrom || 'Beginning'} to ${lodgeTo || 'Present'}`
+      : 'All Recorded Guests';
+    const { headers, rows, totalStays, totalSpend } = buildDirectoryTableData();
+
+    const formattedRows = rows.map((r) => [
+      r[0],
+      r[1],
+      r[2],
+      r[3],
+      r[4],
+      r[5],
+      `${currency}${Number(r[6]).toFixed(2)}`,
+    ]);
+
+    printStructuredTable({
+      hotelName: settings.hotel_name,
+      hotelLogoUrl: settings.hotel_logo_url,
+      title: 'Guest Directory',
+      subtitle: `${rangeLabel}${search.trim() ? ` · Filter: "${search.trim()}"` : ''}`,
+      headers,
+      rows: formattedRows,
+      alignments: ['left', 'left', 'left', 'left', 'left', 'right', 'right'],
+      footerRow: ['TOTAL', '', '', '', `${rows.length} guests`, totalStays, `${currency}${totalSpend.toFixed(2)}`],
+    });
   }
 
   const currency = settings.currency_symbol;
@@ -288,12 +333,12 @@ export function GuestDirectoryView({
               />
             )}
             <div className="text-lg font-semibold text-ink">{settings.hotel_name}</div>
-            <div className="text-xs text-ink/60">
+            <div className="text-xs text-ink/80">
               Guest Directory &amp; Lodge Register ·{' '}
               {hasDateFilter ? `Lodged ${lodgeFrom || 'Beginning'} to ${lodgeTo || 'Present'}` : 'All Recorded Guests'}
             </div>
           </div>
-          <div className="text-right font-mono text-xs text-ink/55">
+          <div className="text-right font-mono text-xs text-ink/78">
             Printed {new Date().toISOString().slice(0, 10)}
           </div>
         </div>
@@ -304,23 +349,23 @@ export function GuestDirectoryView({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/70" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, phone, ID..."
-                className="w-full rounded-xl border border-ink/12 bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink/40"
+                className="w-full rounded-xl border border-ink/12 bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink/60"
               />
             </div>
 
             <HoverTip text="Filter guests who lodged within a specific date range for printing or Excel export.">
               <div
-                className={`flex flex-wrap items-center gap-2 rounded-xl border bg-surface px-3 py-1.5 text-xs text-ink/65 ${
+                className={`flex flex-wrap items-center gap-2 rounded-xl border bg-surface px-3 py-1.5 text-xs text-ink/85 ${
                   dateRangeError ? 'border-[#E05252]' : 'border-ink/12'
                 }`}
               >
-                <Calendar className="h-3.5 w-3.5 text-ink/45" />
+                <Calendar className="h-3.5 w-3.5 text-ink/72" />
                 <span>Lodged:</span>
                 <input
                   type="date"
@@ -367,11 +412,11 @@ export function GuestDirectoryView({
                 Export Excel (.xlsx)
               </button>
             </HoverTip>
-            <HoverTip text="Print the displayed guest list with your hotel masthead.">
+            <HoverTip text="Print the displayed guest list as a clean structured table.">
               <button
                 type="button"
                 disabled={Boolean(dateRangeError)}
-                onClick={() => window.print()}
+                onClick={handlePrintTable}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-ink/15 bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-ink/[0.04] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
               >
                 <Printer className="h-3.5 w-3.5" />
@@ -401,26 +446,58 @@ export function GuestDirectoryView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
-                <th className="py-3 px-4">Guest Name</th>
-                <th className="py-3 px-4">Contact</th>
-                <th className="py-3 px-4">Document ID</th>
-                <th className="py-3 px-4 text-right">Stays</th>
-                <th className="py-3 px-4 text-right">Lifetime Spend</th>
+              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
+                {(
+                  [
+                    { key: 'full_name', label: 'Guest Name', align: 'left' },
+                    { key: 'contact', label: 'Contact', align: 'left' },
+                    { key: 'id_number', label: 'Document ID', align: 'left' },
+                    { key: 'stay_count', label: 'Stays', align: 'right' },
+                    { key: 'lifetime_spend', label: 'Lifetime Spend', align: 'right' },
+                  ] as const
+                ).map((col) => {
+                  const active = sortBy === col.key;
+                  return (
+                    <th
+                      key={col.key}
+                      aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                      className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSort(col.key)}
+                        className={`inline-flex items-center gap-1 font-medium transition-colors hover:text-ink ${
+                          col.align === 'right' ? 'justify-end' : ''
+                        } ${active ? 'text-ink font-semibold' : ''}`}
+                      >
+                        <span>{col.label}</span>
+                        {active ? (
+                          sortDir === 'asc' ? (
+                            <ArrowUp className="h-3.5 w-3.5 text-accent-ink" />
+                          ) : (
+                            <ArrowDown className="h-3.5 w-3.5 text-accent-ink" />
+                          )
+                        ) : (
+                          <ArrowUpDown className="h-3 w-3 opacity-50" />
+                        )}
+                      </button>
+                    </th>
+                  );
+                })}
                 <th className="no-print py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/8 text-sm">
               {loadingPage && pagedGuests.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-xs text-ink/45">
+                  <td colSpan={6} className="py-12 text-center text-xs text-ink/72">
                     Loading guest directory...
                   </td>
                 </tr>
               ) : pagedGuests.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center">
-                    <p className="text-sm text-ink/50">
+                    <p className="text-sm text-ink/75">
                       {hasDateFilter
                         ? 'No guests lodged within the selected date range.'
                         : 'No matching guests found.'}
@@ -457,13 +534,13 @@ export function GuestDirectoryView({
                             </span>
                           )}
                         </div>
-                        {guest.company && <div className="text-xs text-ink/50">{guest.company}</div>}
+                        {guest.company && <div className="text-xs text-ink/75">{guest.company}</div>}
                       </td>
                       <td className="py-3 px-4">
                         <div className="text-xs text-ink">{guest.email || '—'}</div>
-                        <div className="font-mono text-xs tabular-nums text-ink/50">{guest.phone || '—'}</div>
+                        <div className="font-mono text-xs tabular-nums text-ink/75">{guest.phone || '—'}</div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs tabular-nums text-ink/65 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs tabular-nums text-ink/85 whitespace-nowrap">
                         {guest.id_number || '—'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-ink">
@@ -493,7 +570,7 @@ export function GuestDirectoryView({
                               e.stopPropagation();
                               openEditModal(guest);
                             }}
-                            className="text-ink/60 hover:text-ink"
+                            className="text-ink/80 hover:text-ink"
                           >
                             Edit
                           </button>
@@ -518,7 +595,7 @@ export function GuestDirectoryView({
       </div>
 
       {/* Print-Only Footer */}
-      <div className="hidden print-only pt-6 mt-6 border-t border-ink/15 text-xs text-ink/55 flex justify-between">
+      <div className="hidden print-only pt-6 mt-6 border-t border-ink/15 text-xs text-ink/78 flex justify-between">
         <span>
           {settings.hotel_name} · {settings.hotel_address} · {settings.hotel_phone}
         </span>
@@ -558,19 +635,19 @@ export function GuestDirectoryView({
 
             <dl className="space-y-3 text-sm border-t border-ink/8 pt-4">
               <div className="flex justify-between gap-3">
-                <dt className="text-xs text-ink/50">Email</dt>
+                <dt className="text-xs text-ink/75">Email</dt>
                 <dd className="text-xs text-ink text-right truncate">{selectedGuest.email || '—'}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-xs text-ink/50">Phone</dt>
+                <dt className="text-xs text-ink/75">Phone</dt>
                 <dd className="font-mono text-xs tabular-nums text-ink">{selectedGuest.phone || '—'}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-xs text-ink/50">ID / Passport</dt>
+                <dt className="text-xs text-ink/75">ID / Passport</dt>
                 <dd className="font-mono text-xs tabular-nums text-ink">{selectedGuest.id_number || '—'}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-xs text-ink/50">Lifetime Spend</dt>
+                <dt className="text-xs text-ink/75">Lifetime Spend</dt>
                 <dd className="font-mono text-xs font-semibold tabular-nums text-ink">
                   {currency}
                   {Number(selectedGuest.lifetime_spend).toFixed(2)} ({selectedGuest.stay_count}{' '}
@@ -579,16 +656,16 @@ export function GuestDirectoryView({
               </div>
               {selectedGuest.notes && (
                 <div className="pt-2 border-t border-ink/8">
-                  <dt className="text-xs text-ink/50 mb-1">Preferences &amp; Notes</dt>
+                  <dt className="text-xs text-ink/75 mb-1">Preferences &amp; Notes</dt>
                   <dd className="text-xs leading-relaxed text-ink/80">{selectedGuest.notes}</dd>
                 </div>
               )}
             </dl>
 
             <div className="border-t border-ink/8 pt-4 space-y-3">
-              <div className="text-xs font-medium text-ink/55">Stay &amp; Folio History</div>
+              <div className="text-xs font-medium text-ink/78">Stay &amp; Folio History</div>
               {selectedGuestStays.length === 0 ? (
-                <p className="text-xs text-ink/45">No stays recorded for this guest yet.</p>
+                <p className="text-xs text-ink/72">No stays recorded for this guest yet.</p>
               ) : (
                 <div className="space-y-2">
                   {selectedGuestStays.map((stay) => (
@@ -601,7 +678,7 @@ export function GuestDirectoryView({
                           {stay.room_id ? `Room ${stay.room_number}` : 'Unassigned'} ·{' '}
                           <span className="capitalize">{stay.status.replace('_', ' ')}</span>
                         </div>
-                        <div className="font-mono text-xs tabular-nums text-ink/50">
+                        <div className="font-mono text-xs tabular-nums text-ink/75">
                           {stay.check_in_date} → {stay.check_out_date}
                         </div>
                       </div>
@@ -632,7 +709,7 @@ export function GuestDirectoryView({
       >
         <form onSubmit={handleSaveGuest} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Full Name *</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Full Name *</label>
             <input
               type="text"
               required
@@ -643,7 +720,7 @@ export function GuestDirectoryView({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Email Address</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Email Address</label>
               <input
                 type="email"
                 value={email}
@@ -653,7 +730,7 @@ export function GuestDirectoryView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Phone Number</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Phone Number</label>
               <input
                 type="text"
                 value={phone}
@@ -662,7 +739,7 @@ export function GuestDirectoryView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Passport / ID Number</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Passport / ID Number</label>
               <input
                 type="text"
                 value={idNumber}
@@ -671,7 +748,7 @@ export function GuestDirectoryView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Company / Organization</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Company / Organization</label>
               <input
                 type="text"
                 value={company}
@@ -681,7 +758,7 @@ export function GuestDirectoryView({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Preferences &amp; Notes</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Preferences &amp; Notes</label>
             <textarea
               rows={3}
               value={notes}
@@ -694,7 +771,7 @@ export function GuestDirectoryView({
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>

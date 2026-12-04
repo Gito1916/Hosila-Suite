@@ -74,7 +74,7 @@ export function ActivationGate({
             {isDark ? (
               <Sun className="h-3.5 w-3.5 text-[#6AD4B0]" />
             ) : (
-              <Moon className="h-3.5 w-3.5 text-ink/60" />
+              <Moon className="h-3.5 w-3.5 text-ink/80" />
             )}
             <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
           </button>
@@ -97,7 +97,7 @@ export function ActivationGate({
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
             Activate Hosila PMS
           </h1>
-          <p className="text-sm text-ink/55">
+          <p className="text-sm text-ink/78">
             Activate this Host PC with a signed offline license key, or start a 14-day evaluation trial.
           </p>
         </div>
@@ -112,7 +112,7 @@ export function ActivationGate({
           {/* Host Machine ID */}
           <div className="rounded-xl border border-ink/10 bg-ink/[0.025] p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-ink/60">Host PC Machine ID</span>
+              <span className="text-xs font-medium text-ink/80">Host PC Machine ID</span>
               <button
                 type="button"
                 onClick={handleCopyMachineId}
@@ -134,7 +134,7 @@ export function ActivationGate({
             <div className="font-mono text-base font-semibold tracking-wide tabular-nums text-ink select-all">
               {license.machineId}
             </div>
-            <p className="text-xs text-ink/50 leading-relaxed">
+            <p className="text-xs text-ink/75 leading-relaxed">
               Send this Machine ID to Hosila to receive your single-machine activation key. Other
               workstations on your LAN connect to this Host PC without separate keys.
             </p>
@@ -145,7 +145,7 @@ export function ActivationGate({
             <div>
               <label
                 htmlFor="hosila-activation-key"
-                className="block text-xs font-medium text-ink/65 mb-1.5"
+                className="block text-xs font-medium text-ink/85 mb-1.5"
               >
                 Activation Key
               </label>
@@ -155,7 +155,7 @@ export function ActivationGate({
                 value={licenseKey}
                 onChange={(e) => setLicenseKey(e.target.value)}
                 placeholder="Paste your HSL1... activation key here"
-                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-ink/40 resize-none"
+                className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink placeholder:text-ink/60 resize-none"
               />
             </div>
 
@@ -180,7 +180,7 @@ export function ActivationGate({
                 <ShieldCheck className="h-4 w-4 text-accent-ink" />
                 <span>{startingTrial ? 'Starting Trial...' : 'Start 14-Day Free Trial (Offline)'}</span>
               </button>
-              <p className="text-center text-[11px] text-ink/45">
+              <p className="text-center text-[11px] text-ink/72">
                 Full access to Front Desk, Restaurant POS, and Finance for 14 days. No internet required.
               </p>
             </div>

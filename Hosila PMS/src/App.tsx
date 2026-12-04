@@ -182,7 +182,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-canvas text-ink">
         <div className="space-y-2 text-center">
           <div className="text-base font-semibold tracking-tight">Hosila PMS</div>
-          <div className="text-xs text-ink/50">Connecting to local hotel database...</div>
+          <div className="text-xs text-ink/75">Connecting to local hotel database...</div>
         </div>
       </div>
     );
@@ -193,7 +193,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6 text-ink">
         <div className="max-w-sm rounded-2xl border border-ink/12 bg-surface p-6 text-center space-y-4">
           <h1 className="text-base font-semibold">Local Server Unavailable</h1>
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-ink/80">
             {error ?? 'Could not connect to the local Hosila PMS server on your LAN.'}
           </p>
           <button
@@ -239,7 +239,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-canvas text-ink">
         <div className="space-y-2 text-center">
           <div className="text-base font-semibold tracking-tight">Hosila PMS</div>
-          <div className="text-xs text-ink/50">Loading workstation workspace...</div>
+          <div className="text-xs text-ink/75">Loading workstation workspace...</div>
         </div>
       </div>
     );
@@ -358,7 +358,7 @@ export default function App() {
             <div className="flex flex-1 items-center justify-center p-8">
               <div className="max-w-sm rounded-2xl border border-ink/12 bg-surface p-6 text-center space-y-2">
                 <h2 className="text-base font-semibold text-ink">Restaurant POS Disabled</h2>
-                <p className="text-xs text-ink/55">
+                <p className="text-xs text-ink/78">
                   Management has turned off the Restaurant POS module in Settings. Ask a manager to re-enable it.
                 </p>
               </div>
@@ -442,7 +442,7 @@ export default function App() {
           <div className="rounded-xl border border-ink/10 bg-ink/[0.025] p-4 space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-ink">Shift Cash Handover Summary</span>
-              {loadingShiftSummary && <span className="text-ink/45">Calculating...</span>}
+              {loadingShiftSummary && <span className="text-ink/72">Calculating...</span>}
             </div>
             {shiftSummary && (
               <>
@@ -509,7 +509,7 @@ export default function App() {
                 {(shiftSummary.cardCollected !== 0 ||
                   shiftSummary.bankTransferCollected !== 0 ||
                   shiftSummary.corporateBilled !== 0) && (
-                  <div className="mt-2 flex flex-wrap gap-3 border-t border-ink/8 pt-2 text-[11px] text-ink/55">
+                  <div className="mt-2 flex flex-wrap gap-3 border-t border-ink/8 pt-2 text-[11px] text-ink/78">
                     <span>
                       Card: <strong className="font-mono text-ink">{currency}{shiftSummary.cardCollected.toFixed(2)}</strong>
                     </span>
@@ -528,7 +528,7 @@ export default function App() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">
               Actual Closing Cash Count ({currency})
             </label>
             <input
@@ -566,7 +566,7 @@ export default function App() {
             )}
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">
               Shift Handover Notes
             </label>
             <textarea
@@ -574,14 +574,14 @@ export default function App() {
               value={shiftNotes}
               onChange={(e) => setShiftNotes(e.target.value)}
               placeholder="Pending arrivals, housekeeping handoff, cash variance note..."
-              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setCloseShiftModalOpen(false)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.06]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.06]"
             >
               Cancel
             </button>

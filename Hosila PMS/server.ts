@@ -9,6 +9,7 @@ import {
   closeDatabaseGracefully,
   computeNights,
   computeReports,
+  computeSalesReport,
   DATA_DIR,
   db,
   DB_FILE_PATH,
@@ -86,6 +87,7 @@ import {
 initDatabase();
 initAccountingTables();
 initLicenseTable();
+getOrCreateHostRecoveryKey();
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION =
@@ -104,6 +106,23 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
+});
+
+// Enforce LAN / WLAN workstation pause mode (allows Host PC loopback + /api/health)
+app.use((req, res, next) => {
+  if (req.path === '/api/health') return next();
+  if (getSettings().lan_sync_enabled === 0 && !isLoopbackRequest(req)) {
+    if (req.path.startsWith('/api')) {
+      return res.status(503).json({ error: 'LAN workstation sync is currently paused on the Host PC.' });
+    }
+    return res
+      .status(503)
+      .type('html')
+      .send(
+        '<!doctype html><html><body style="font-family:system-ui,sans-serif;padding:48px;max-width:480px;margin:auto;color:#111"><h2>LAN Sync Paused</h2><p>LAN workstation access has been paused by the Host PC administrator. Re-enable LAN Sync in Settings on the Host PC to reconnect.</p></body></html>'
+      );
+  }
+  return next();
 });
 
 // ---------------- AUTH & SESSION MANAGEMENT ----------------
@@ -247,6 +266,68 @@ function clearLoginFailures(key: string): void {
   loginFailures.delete(key);
 }
 
+function clearLoginFailuresForUsername(username: string): void {
+  const suffix = `::${username.toLowerCase()}`;
+  for (const key of loginFailures.keys()) {
+    if (key.endsWith(suffix)) {
+      loginFailures.delete(key);
+    }
+  }
+}
+
+function isLoopbackRequest(req: Request): boolean {
+  const rawIp = (req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+  return rawIp === '127.0.0.1' || rawIp === '::1';
+}
+
+const HOST_RECOVERY_KEY_PATH = path.join(DATA_DIR, 'host-recovery-key.txt');
+
+function generateRecoveryKeyString(): string {
+  const hex = crypto.randomBytes(6).toString('hex').toUpperCase();
+  return `HSL-REC-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+}
+
+function writeHostRecoveryFile(key: string): void {
+  const content = [
+    'Hosila PMS — Host PC Password Recovery Key',
+    '==========================================',
+    'Use this key ONLY on the Host PC sign-in screen ("Forgot password?")',
+    'to reset a locked-out Management or Staff password.',
+    '',
+    `Recovery Key: ${key}`,
+    '',
+    'Keep this file private on the Host PC.',
+    `Updated: ${new Date().toISOString()}`,
+    '',
+  ].join('\r\n');
+  fs.writeFileSync(HOST_RECOVERY_KEY_PATH, content, 'utf8');
+}
+
+function getOrCreateHostRecoveryKey(): string {
+  try {
+    if (fs.existsSync(HOST_RECOVERY_KEY_PATH)) {
+      const raw = fs.readFileSync(HOST_RECOVERY_KEY_PATH, 'utf8');
+      const match = raw.match(/HSL-REC-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}/i);
+      if (match) return match[0].toUpperCase();
+    }
+  } catch {
+    // Regenerate if unreadable
+  }
+  const fresh = generateRecoveryKeyString();
+  try {
+    writeHostRecoveryFile(fresh);
+  } catch {
+    // Ignore write failure on read-only path
+  }
+  return fresh;
+}
+
+function regenerateHostRecoveryKey(): string {
+  const fresh = generateRecoveryKeyString();
+  writeHostRecoveryFile(fresh);
+  return fresh;
+}
+
 interface AuthedRequest extends Request {
   session?: ActiveSession;
 }
@@ -366,6 +447,26 @@ interface ConnectedStation {
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
+const SERVER_PID_PATH = path.join(DATA_DIR, 'server.pid');
+
+wss.on('error', (err: NodeJS.ErrnoException) => {
+  // EADDRINUSE is forwarded from `server` to `wss` — handled cleanly on `server.on('error')`
+  if (err.code === 'EADDRINUSE') return;
+  console.error('WebSocketServer error:', err.message);
+});
+
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(
+      `Port ${PORT} is already in use (another Hosila PMS instance or service is listening on 0.0.0.0:${PORT}). Exiting cleanly.`
+    );
+  } else {
+    console.error('HTTP server error:', err.message);
+  }
+  closeDatabaseGracefully();
+  process.exit(1);
+});
+
 const stationMap = new Map<WebSocket, ConnectedStation>();
 
 function getLanAddresses(): string[] {
@@ -385,6 +486,7 @@ function getLanAddresses(): string[] {
 function getNetworkInfo() {
   const lanAddresses = getLanAddresses();
   const stations = Array.from(stationMap.values());
+  const settings = getSettings();
   return {
     hostname: os.hostname(),
     port: PORT,
@@ -393,6 +495,7 @@ function getNetworkInfo() {
     databaseFile: path.basename(DB_FILE_PATH),
     resendConfigured: isResendConfigured(),
     emailEnabled: isEmailServiceEnabled(),
+    lanSyncEnabled: settings.lan_sync_enabled !== 0,
     connectedStations: stations,
   };
 }
@@ -443,6 +546,10 @@ let stationCounter = 1;
 
 wss.on('connection', (ws, req) => {
   const remoteIp = (req.socket.remoteAddress ?? '127.0.0.1').replace(/^::ffff:/, '');
+  if (getSettings().lan_sync_enabled === 0 && remoteIp !== '127.0.0.1' && remoteIp !== '::1') {
+    ws.close(4003, 'LAN sync paused');
+    return;
+  }
   const id = `ws-${Date.now()}-${stationCounter++}`;
   stationMap.set(ws, {
     id,
@@ -671,13 +778,14 @@ app.use('/api', (req, res, next) => {
 
 // ---------------- AUTH & ONBOARDING ROUTES (PUBLIC) ----------------
 
-app.get('/api/auth/status', (_req, res) => {
+app.get('/api/auth/status', (req, res) => {
   const settings = getSettings();
   const users = getPublicStaffUsers().filter((u) => u.active === 1);
   return res.json({
     needsSetup: users.length === 0,
     hotelName: settings.hotel_name,
     hotelLogoUrl: settings.hotel_logo_url,
+    isHostLocal: isLoopbackRequest(req),
     license: getLicenseStatus(),
     staffDirectory: users.map((u) => ({
       username: u.username,
@@ -888,6 +996,80 @@ app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
   deleteStaffSessionByToken(session.token);
   clearSessionCookie(res);
   return res.json({ ok: true });
+});
+
+app.post('/api/auth/change-password', requireAuth, (req: AuthedRequest, res) => {
+  const currentPassword = String(req.body?.current_password ?? '');
+  const newPassword = String(req.body?.new_password ?? '');
+
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: 'Current password and new password are required' });
+  }
+
+  const user = db.prepare('SELECT * FROM staff_users WHERE id = ? AND active = 1').get(req.session!.userId) as
+    | StaffUserRow
+    | undefined;
+  if (!user) return res.status(404).json({ error: 'Account not found' });
+
+  if (!verifyPassword(currentPassword, user.password_hash)) {
+    return res.status(401).json({ error: 'Current password is incorrect' });
+  }
+
+  const minLen = user.role === 'management' ? 8 : 6;
+  if (newPassword.length < minLen) {
+    return res.status(400).json({
+      error: `New password must be at least ${minLen} characters for ${user.role === 'management' ? 'Management' : 'Staff'} accounts`,
+    });
+  }
+
+  db.prepare('UPDATE staff_users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), user.id);
+  clearLoginFailuresForUsername(user.username);
+  return res.json({ ok: true });
+});
+
+app.post('/api/auth/host-reset-password', (req, res) => {
+  if (!isLoopbackRequest(req)) {
+    return res.status(403).json({
+      error: 'Password recovery can only be performed directly on the Host PC.',
+    });
+  }
+
+  const username = String(req.body?.username ?? '').trim().toLowerCase();
+  const providedKey = String(req.body?.recovery_key ?? '').trim().toUpperCase();
+  const newPassword = String(req.body?.new_password ?? '');
+
+  if (!username || !providedKey || !newPassword) {
+    return res.status(400).json({ error: 'Username, Host Recovery Key, and new password are required' });
+  }
+
+  const expectedKey = getOrCreateHostRecoveryKey().trim().toUpperCase();
+  const a = Buffer.from(providedKey, 'utf8');
+  const b = Buffer.from(expectedKey, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({
+      error: 'Invalid Host Recovery Key. Check host-recovery-key.txt in the Hosila PMS Data Folder.',
+    });
+  }
+
+  const user = db.prepare('SELECT * FROM staff_users WHERE username = ? AND active = 1').get(username) as
+    | StaffUserRow
+    | undefined;
+  if (!user) {
+    return res.status(404).json({ error: 'Active staff account not found for that username' });
+  }
+
+  const minLen = user.role === 'management' ? 8 : 6;
+  if (newPassword.length < minLen) {
+    return res.status(400).json({
+      error: `New password must be at least ${minLen} characters for ${user.role === 'management' ? 'Management' : 'Staff'} accounts`,
+    });
+  }
+
+  db.prepare('UPDATE staff_users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), user.id);
+  deleteStaffSessionsForUser(user.id);
+  clearLoginFailuresForUsername(user.username);
+
+  return res.json({ ok: true, username: user.username });
 });
 
 function computeShiftCashSummary(shiftId: number) {
@@ -1183,12 +1365,23 @@ app.delete('/api/rooms/:id', requireAuth, requireFinanceOrSettings, (req: Authed
 });
 
 // Guests
+const GUEST_SORT_EXPRESSIONS: Record<string, string> = {
+  full_name: 'LOWER(g.full_name)',
+  contact: "LOWER(COALESCE(NULLIF(g.email, ''), g.phone, ''))",
+  id_number: 'LOWER(g.id_number)',
+  stay_count: 'stay_count',
+  lifetime_spend: 'lifetime_spend',
+};
+
 app.get('/api/guests/paginated', requireAuth, requireFrontDeskAccess, (req: AuthedRequest, res) => {
   const page = Math.max(1, parsePositiveInt(req.query.page ?? 1) ?? 1);
   const pageSize = Math.min(100, Math.max(10, parsePositiveInt(req.query.pageSize ?? 25) ?? 25));
   const q = String(req.query.q ?? '').trim().toLowerCase();
   const from = isValidIsoDate(req.query.from) ? req.query.from : '';
   const to = isValidIsoDate(req.query.to) ? req.query.to : '';
+  const rawSortBy = String(req.query.sortBy ?? 'full_name');
+  const sortExpr = GUEST_SORT_EXPRESSIONS[rawSortBy] ?? GUEST_SORT_EXPRESSIONS.full_name;
+  const sortDir = String(req.query.sortDir ?? 'asc').toLowerCase() === 'desc' ? 'DESC' : 'ASC';
 
   const whereClauses: string[] = [];
   const params: unknown[] = [];
@@ -1233,7 +1426,7 @@ app.get('/api/guests/paginated', requireAuth, requireFrontDeskAccess, (req: Auth
          ), 0) AS lifetime_spend
        FROM guests g
        ${whereSql}
-       ORDER BY g.full_name ASC
+       ORDER BY ${sortExpr} ${sortDir}, LOWER(g.full_name) ASC
        LIMIT ? OFFSET ?`
     )
     .all(...params, pageSize, offset);
@@ -3163,8 +3356,10 @@ app.post('/api/stays/:id/send-email', requireAuth, requireFrontDeskAccess, async
 
 // Restaurant Menu & POS
 app.post('/api/menu', requireAuth, requireFinanceOrSettings, (req: AuthedRequest, res) => {
+  const itemCode = String(req.body.item_code ?? '').trim().slice(0, 32);
   const name = String(req.body.name ?? '').trim().slice(0, 100);
   const rawCategory = String(req.body.category ?? '').trim().slice(0, 64);
+  const unit = String(req.body.unit ?? '').trim().slice(0, 32) || 'Portion';
   const price = parseMoney(req.body.price);
   const description = String(req.body.description ?? '').trim().slice(0, 180);
 
@@ -3175,14 +3370,120 @@ app.post('/api/menu', requireAuth, requireFinanceOrSettings, (req: AuthedRequest
   const category = rawCategory || dbMenuCats[0]?.name || 'General';
   upsertAppCategory('menu', category);
 
-  db.prepare('INSERT INTO menu_items (name, category, price, available, description) VALUES (?, ?, ?, 1, ?)').run(
-    name,
-    category,
-    price,
-    description
-  );
+  db.prepare(
+    'INSERT INTO menu_items (item_code, name, category, unit, price, available, description) VALUES (?, ?, ?, ?, ?, 1, ?)'
+  ).run(itemCode, name, category, unit, price, description);
   broadcastStateSync('menu:updated');
   return res.status(201).json({ ok: true });
+});
+
+app.post('/api/menu/import', requireAuth, requireFinanceOrSettings, (req: AuthedRequest, res) => {
+  const rawItems = Array.isArray(req.body?.items) ? req.body.items : null;
+  if (!rawItems || rawItems.length === 0) {
+    return res.status(400).json({ error: 'Provide at least one menu item to import' });
+  }
+  if (rawItems.length > 1000) {
+    return res.status(400).json({ error: 'Import batch is limited to 1,000 items at a time' });
+  }
+
+  const duplicateStrategy: 'skip' | 'update' =
+    req.body?.duplicateStrategy === 'update' ? 'update' : 'skip';
+
+  const normalized: Array<{
+    itemCode: string;
+    name: string;
+    category: string;
+    unit: string;
+    price: number;
+    description: string;
+    available: number;
+  }> = [];
+
+  for (let i = 0; i < rawItems.length; i++) {
+    const row = rawItems[i] && typeof rawItems[i] === 'object' ? (rawItems[i] as Record<string, unknown>) : {};
+    const itemCode = String(row.item_code ?? '').trim().slice(0, 32);
+    const name = String(row.name ?? '').trim().slice(0, 100);
+    const rawCat = String(row.category ?? '').trim().slice(0, 64);
+    const category = rawCat || 'General';
+    const unit = String(row.unit ?? '').trim().slice(0, 32) || 'Portion';
+    const description = String(row.description ?? '').trim().slice(0, 180);
+
+    const priceStr = String(row.price ?? '')
+      .replace(/[^\d.-]/g, '')
+      .trim();
+    const price = parseMoney(typeof row.price === 'number' ? row.price : priceStr);
+
+    if (!name) {
+      return res.status(400).json({ error: `Row ${i + 1}: Item name is required` });
+    }
+    if (price === null || price <= 0) {
+      return res.status(400).json({ error: `Row ${i + 1} (${name}): Price must be greater than 0` });
+    }
+
+    let available = 1;
+    if (row.available !== undefined && row.available !== null && String(row.available).trim() !== '') {
+      const availRaw = String(row.available).trim().toLowerCase();
+      if (['0', 'false', 'no', 'n', 'unavailable', 'off'].includes(availRaw)) {
+        available = 0;
+      }
+    }
+
+    normalized.push({ itemCode, name, category, unit, price, description, available });
+  }
+
+  let imported = 0;
+  let updated = 0;
+  let skipped = 0;
+
+  db.transaction(() => {
+    const seenCategories = new Set<string>();
+    const findExisting = db.prepare(
+      'SELECT id FROM menu_items WHERE LOWER(TRIM(name)) = LOWER(?) AND LOWER(TRIM(category)) = LOWER(?)'
+    );
+    const insertItem = db.prepare(
+      'INSERT INTO menu_items (item_code, name, category, unit, price, available, description) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
+    const updateItem = db.prepare(
+      'UPDATE menu_items SET item_code = ?, unit = ?, price = ?, available = ?, description = ? WHERE id = ?'
+    );
+
+    for (const item of normalized) {
+      if (!seenCategories.has(item.category.toLowerCase())) {
+        seenCategories.add(item.category.toLowerCase());
+        upsertAppCategory('menu', item.category);
+      }
+
+      const existing = findExisting.get(item.name, item.category) as { id: number } | undefined;
+      if (existing) {
+        if (duplicateStrategy === 'update') {
+          updateItem.run(item.itemCode, item.unit, item.price, item.available, item.description, existing.id);
+          updated += 1;
+        } else {
+          skipped += 1;
+        }
+      } else {
+        insertItem.run(
+          item.itemCode,
+          item.name,
+          item.category,
+          item.unit,
+          item.price,
+          item.available,
+          item.description
+        );
+        imported += 1;
+      }
+    }
+  })();
+
+  broadcastStateSync('menu:imported');
+  return res.status(201).json({
+    ok: true,
+    imported,
+    updated,
+    skipped,
+    totalProcessed: normalized.length,
+  });
 });
 
 app.patch('/api/menu/:id', requireAuth, (req: AuthedRequest, res) => {
@@ -3193,8 +3494,10 @@ app.patch('/api/menu/:id', requireAuth, (req: AuthedRequest, res) => {
   if (!existing) return res.status(404).json({ error: 'Menu item not found' });
 
   const editingCatalogFields =
+    req.body.item_code !== undefined ||
     req.body.name !== undefined ||
     req.body.category !== undefined ||
+    req.body.unit !== undefined ||
     req.body.price !== undefined ||
     req.body.description !== undefined;
 
@@ -3202,11 +3505,17 @@ app.patch('/api/menu/:id', requireAuth, (req: AuthedRequest, res) => {
     return res.status(403).json({ error: 'Only Management or Accountant accounts can edit menu pricing and items' });
   }
 
+  const itemCode =
+    req.body.item_code !== undefined ? String(req.body.item_code).trim().slice(0, 32) : String(existing.item_code ?? '');
   const name = req.body.name !== undefined ? String(req.body.name).trim().slice(0, 100) : String(existing.name);
   const rawCategory =
     req.body.category !== undefined ? String(req.body.category).trim().slice(0, 64) : String(existing.category);
   const category = rawCategory || String(existing.category);
   if (rawCategory) upsertAppCategory('menu', category);
+  const unit =
+    req.body.unit !== undefined
+      ? String(req.body.unit).trim().slice(0, 32) || 'Portion'
+      : String(existing.unit ?? 'Portion') || 'Portion';
   const price = req.body.price !== undefined ? parseMoney(req.body.price) : Number(existing.price);
   const available = req.body.available !== undefined ? (req.body.available ? 1 : 0) : Number(existing.available);
   const description =
@@ -3214,14 +3523,9 @@ app.patch('/api/menu/:id', requireAuth, (req: AuthedRequest, res) => {
 
   if (!name || price === null || price <= 0) return res.status(400).json({ error: 'Invalid item fields' });
 
-  db.prepare('UPDATE menu_items SET name = ?, category = ?, price = ?, available = ?, description = ? WHERE id = ?').run(
-    name,
-    category,
-    price,
-    available,
-    description,
-    itemId
-  );
+  db.prepare(
+    'UPDATE menu_items SET item_code = ?, name = ?, category = ?, unit = ?, price = ?, available = ?, description = ? WHERE id = ?'
+  ).run(itemCode, name, category, unit, price, available, description, itemId);
   broadcastStateSync('menu:updated');
   return res.json({ ok: true });
 });
@@ -3335,7 +3639,16 @@ app.post('/api/pos/orders', requireAuth, (req: AuthedRequest, res) => {
   const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
   if (rawItems.length === 0) return res.status(400).json({ error: 'Add at least one menu item to the order' });
 
-  const normalizedItems: Array<{ name: string; qty: number; price: number }> = [];
+  const menuRows = db.prepare('SELECT name, item_code, unit FROM menu_items').all() as Array<{
+    name: string;
+    item_code: string;
+    unit: string;
+  }>;
+  const menuMetaByName = new Map(
+    menuRows.map((m) => [m.name.trim().toLowerCase(), { item_code: m.item_code || '', unit: m.unit || 'Portion' }])
+  );
+
+  const normalizedItems: Array<{ item_code: string; name: string; unit: string; qty: number; price: number }> = [];
   for (const raw of rawItems) {
     const qty = parsePositiveInt(raw?.qty);
     const price = parseMoney(raw?.price);
@@ -3343,7 +3656,10 @@ app.post('/api/pos/orders', requireAuth, (req: AuthedRequest, res) => {
     if (!qty || price === null || !name) {
       return res.status(400).json({ error: 'Invalid order line item' });
     }
-    normalizedItems.push({ name, qty, price });
+    const lookup = menuMetaByName.get(name.toLowerCase());
+    const item_code = String(raw?.item_code ?? lookup?.item_code ?? '').trim().slice(0, 32);
+    const unit = String(raw?.unit ?? lookup?.unit ?? 'Portion').trim().slice(0, 32) || 'Portion';
+    normalizedItems.push({ item_code, name, unit, qty, price });
   }
 
   const diningType = ['dine_in', 'room_service', 'takeaway'].includes(req.body.dining_type)
@@ -3822,6 +4138,27 @@ app.get('/api/reports/summary', requireAuth, requireFinancialControl, (req: Auth
   return res.json(computeReports(from, to));
 });
 
+app.get('/api/reports/sales', requireAuth, requireFinancialControl, (req: AuthedRequest, res) => {
+  const today = getServerLocalIsoDate();
+  const defaultFrom = addDaysLocalIso(today, -6);
+
+  if (req.query.from !== undefined && !isValidIsoDate(req.query.from)) {
+    return res.status(400).json({ error: 'Start date must be a valid YYYY-MM-DD calendar date' });
+  }
+  if (req.query.to !== undefined && !isValidIsoDate(req.query.to)) {
+    return res.status(400).json({ error: 'End date must be a valid YYYY-MM-DD calendar date' });
+  }
+
+  const from = typeof req.query.from === 'string' ? req.query.from : defaultFrom;
+  const to = typeof req.query.to === 'string' ? req.query.to : today;
+
+  if (to < from) {
+    return res.status(400).json({ error: 'End date must be on or after start date' });
+  }
+
+  return res.json(computeSalesReport(from, to));
+});
+
 // Expenses (Finance)
 app.post('/api/expenses', requireAuth, requireFinanceOrSettings, (req: AuthedRequest, res) => {
   const today = getServerLocalIsoDate();
@@ -4232,6 +4569,8 @@ app.patch('/api/settings', requireAuth, requireFinanceOrSettings, (req: AuthedRe
     : current.tax_applies_to;
 
   const posEnabled = req.body.pos_enabled !== undefined ? (req.body.pos_enabled ? 1 : 0) : current.pos_enabled;
+  const lanSyncEnabled =
+    req.body.lan_sync_enabled !== undefined ? (req.body.lan_sync_enabled ? 1 : 0) : (current.lan_sync_enabled ?? 1);
   const emailEnabled = req.body.email_enabled !== undefined ? (req.body.email_enabled ? 1 : 0) : current.email_enabled;
   const emailOnReservation =
     req.body.email_on_reservation !== undefined ? (req.body.email_on_reservation ? 1 : 0) : current.email_on_reservation;
@@ -4270,7 +4609,7 @@ app.patch('/api/settings', requireAuth, requireFinanceOrSettings, (req: AuthedRe
      SET hotel_name = ?, hotel_tagline = ?, hotel_address = ?, hotel_phone = ?, hotel_email = ?, hotel_website = ?,
          hotel_logo_url = ?, check_in_time = ?, check_out_time = ?, tax_id = ?, currency_symbol = ?,
          tax_enabled = ?, tax_name = ?, tax_rate = ?, tax_mode = ?, tax_applies_to = ?,
-         pos_enabled = ?, email_enabled = ?, email_on_reservation = ?, email_on_checkin = ?, email_on_checkout = ?,
+         pos_enabled = ?, lan_sync_enabled = ?, email_enabled = ?, email_on_reservation = ?, email_on_checkin = ?, email_on_checkout = ?,
          resend_from_email = ?,
          night_audit_enabled = ?, night_audit_time = ?, auto_backup_after_audit = ?, backup_retention_count = ?
      WHERE id = 1`
@@ -4292,6 +4631,7 @@ app.patch('/api/settings', requireAuth, requireFinanceOrSettings, (req: AuthedRe
     taxMode,
     taxAppliesTo,
     posEnabled,
+    lanSyncEnabled,
     emailEnabled,
     emailOnReservation,
     emailOnCheckin,
@@ -4302,6 +4642,24 @@ app.patch('/api/settings', requireAuth, requireFinanceOrSettings, (req: AuthedRe
     autoBackupAfterAudit,
     backupRetentionCount
   );
+
+  if (lanSyncEnabled === 0) {
+    let disconnectedRemote = false;
+    for (const [client, station] of stationMap.entries()) {
+      if (station.ip !== '127.0.0.1' && station.ip !== '::1') {
+        try {
+          client.close(4003, 'LAN sync paused');
+        } catch {
+          // Ignore close error
+        }
+        stationMap.delete(client);
+        disconnectedRemote = true;
+      }
+    }
+    if (disconnectedRemote) {
+      broadcastPresence();
+    }
+  }
 
   // Write-only Resend API key update (never returned in API responses)
   if (req.body.clear_resend_api_key === true) {
@@ -4536,6 +4894,58 @@ app.patch('/api/users/:id', requireAuth, requireFinanceOrSettings, (req: AuthedR
   return res.json({ users: getPublicStaffUsers() });
 });
 
+app.post('/api/users/:id/reset-password', requireAuth, requireFinanceOrSettings, (req: AuthedRequest, res) => {
+  const userId = parsePositiveInt(req.params.id);
+  if (!userId) return res.status(400).json({ error: 'Invalid user ID' });
+
+  const target = db.prepare('SELECT * FROM staff_users WHERE id = ?').get(userId) as StaffUserRow | undefined;
+  if (!target) return res.status(404).json({ error: 'User not found' });
+
+  if (target.role === 'management' && req.session!.role !== 'management') {
+    return res.status(403).json({
+      error: 'Only Management accounts can reset a Management user password',
+    });
+  }
+
+  const newPassword = String(req.body?.new_password ?? '');
+  const minLen = target.role === 'management' ? 8 : 6;
+  if (newPassword.length < minLen) {
+    return res.status(400).json({
+      error: `Password must be at least ${minLen} characters for ${target.role === 'management' ? 'Management' : 'Staff'} accounts`,
+    });
+  }
+
+  db.prepare('UPDATE staff_users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), userId);
+  clearLoginFailuresForUsername(target.username);
+  if (userId !== req.session!.userId) {
+    deleteStaffSessionsForUser(userId);
+  }
+
+  broadcastStateSync('users:updated');
+  return res.json({ ok: true });
+});
+
+app.get('/api/system/recovery-key', requireAuth, requireManagementOnly, (_req: AuthedRequest, res) => {
+  return res.json({
+    recoveryKey: getOrCreateHostRecoveryKey(),
+    filePath: HOST_RECOVERY_KEY_PATH,
+  });
+});
+
+app.post('/api/system/recovery-key/regenerate', requireAuth, requireManagementOnly, (_req: AuthedRequest, res) => {
+  const recoveryKey = regenerateHostRecoveryKey();
+  return res.json({
+    recoveryKey,
+    filePath: HOST_RECOVERY_KEY_PATH,
+  });
+});
+
+app.post('/api/system/shutdown', requireAuth, requireManagementOnly, (req: AuthedRequest, res) => {
+  console.log(`Server shutdown requested by ${req.session!.fullName} (@${req.session!.username})`);
+  res.json({ ok: true, message: 'Hosila PMS server is shutting down...' });
+  setTimeout(() => handleGracefulShutdown('UI_SHUTDOWN'), 250);
+});
+
 // Global API error handler — prevents stack trace leakage or hanging responses
 app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Unhandled API error:', err);
@@ -4561,6 +4971,11 @@ async function startServer() {
   }
 
   server.listen(PORT, '0.0.0.0', () => {
+    try {
+      fs.writeFileSync(SERVER_PID_PATH, String(process.pid), 'utf8');
+    } catch {
+      // Non-fatal if PID file cannot be written
+    }
     const lanIps = getLanAddresses();
     console.log(`Hosila PMS local server running on http://localhost:${PORT}`);
     if (lanIps.length > 0) {
@@ -4602,6 +5017,16 @@ function handleGracefulShutdown(signal: string) {
   if (shuttingDown) return;
   shuttingDown = true;
   console.log(`\nReceived ${signal}. Flushing SQLite WAL and shutting down Hosila PMS cleanly...`);
+  try {
+    if (fs.existsSync(SERVER_PID_PATH)) {
+      const recordedPid = Number(fs.readFileSync(SERVER_PID_PATH, 'utf8').trim());
+      if (recordedPid === process.pid) {
+        fs.unlinkSync(SERVER_PID_PATH);
+      }
+    }
+  } catch {
+    // Ignore PID file cleanup errors
+  }
   try {
     wss.close();
   } catch {

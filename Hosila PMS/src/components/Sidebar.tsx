@@ -159,7 +159,7 @@ export function Sidebar({
                 <div className="text-base font-semibold tracking-tight text-ink truncate">
                   <span className="text-accent-ink">Hosila</span> PMS
                 </div>
-                <div className="mt-0.5 truncate text-xs text-ink/55">{hotelName}</div>
+                <div className="mt-0.5 truncate text-xs text-ink/78">{hotelName}</div>
               </div>
             </div>
           )}
@@ -168,7 +168,7 @@ export function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label={collapsed ? 'Expand sidebar' : 'Minimize sidebar'}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink/55 hover:bg-ink/[0.06] hover:text-ink transition-colors"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink/78 hover:bg-ink/[0.06] hover:text-ink transition-colors"
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
             </button>
@@ -185,16 +185,16 @@ export function Sidebar({
                 type="button"
                 onClick={onOpenQuickSearch}
                 aria-label="Global Quick Search"
-                className={`flex w-full items-center rounded-xl border border-ink/12 bg-surface py-2 text-xs text-ink/65 hover:border-ink/25 hover:text-ink transition-colors ${
+                className={`flex w-full items-center rounded-xl border border-ink/12 bg-surface py-2 text-xs text-ink/85 hover:border-ink/25 hover:text-ink transition-colors ${
                   collapsed ? 'justify-center px-0' : 'justify-between px-3'
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-ink/50" />
+                  <Search className="h-3.5 w-3.5 shrink-0 text-ink/75" />
                   {!collapsed && <span>Quick Search</span>}
                 </span>
                 {!collapsed && (
-                  <kbd className="rounded border border-ink/12 px-1.5 py-0.5 font-mono text-[10px] text-ink/45">
+                  <kbd className="rounded border border-ink/12 px-1.5 py-0.5 font-mono text-[10px] text-ink/72">
                     ⌘K
                   </kbd>
                 )}
@@ -230,7 +230,7 @@ export function Sidebar({
                       collapsed ? 'justify-center px-0 py-2.5' : 'justify-between px-3 py-2.5'
                     } ${
                       item.locked
-                        ? 'text-ink/40 hover:bg-ink/[0.04]'
+                        ? 'text-ink/70 hover:bg-ink/[0.04]'
                         : isActive
                           ? 'bg-[#6AD4B0] text-[#1D1D1F] font-semibold'
                           : 'text-ink/75 hover:bg-ink/[0.05] hover:text-ink'
@@ -242,17 +242,17 @@ export function Sidebar({
                     </span>
 
                     {collapsed && item.locked && (
-                      <Lock className="absolute right-2 top-2 h-2.5 w-2.5 text-ink/50" />
+                      <Lock className="absolute right-2 top-2 h-2.5 w-2.5 text-ink/75" />
                     )}
 
                     {!collapsed && item.locked && (
-                      <Lock className="h-3.5 w-3.5 shrink-0 text-ink/45" aria-label="Locked" />
+                      <Lock className="h-3.5 w-3.5 shrink-0 text-ink/72" aria-label="Locked" />
                     )}
 
                     {!collapsed && !item.locked && item.meta && (
                       <span
                         className={`font-mono text-xs tabular-nums ${
-                          isActive ? 'text-[#1D1D1F]/75' : 'text-ink/45'
+                          isActive ? 'text-[#1D1D1F]/75' : 'text-ink/72'
                         }`}
                       >
                         {item.meta}
@@ -276,7 +276,7 @@ export function Sidebar({
               <div className="px-1">
                 <label
                   htmlFor="workstation-role-select"
-                  className="block text-[11px] font-medium text-ink/50 mb-1"
+                  className="block text-[11px] font-medium text-ink/75 mb-1"
                 >
                   Workstation Terminal
                 </label>
@@ -299,14 +299,14 @@ export function Sidebar({
               text="Real-time local network sync across connected workstations. No internet required."
               className="block w-full"
             >
-              <div className="flex items-center justify-between px-2 text-xs text-ink/60">
+              <div className="flex items-center justify-between px-2 text-xs text-ink/80">
                 <span className="flex items-center gap-1.5 truncate">
                   <Wifi
-                    className={`h-3.5 w-3.5 shrink-0 ${wsConnected ? 'text-[#6AD4B0]' : 'text-ink/35'}`}
+                    className={`h-3.5 w-3.5 shrink-0 ${wsConnected ? 'text-[#6AD4B0]' : 'text-ink/65'}`}
                   />
                   <span className="truncate">{wsConnected ? 'LAN Synced' : 'Reconnecting'}</span>
                 </span>
-                <span className="font-mono text-xs tabular-nums text-ink/50 shrink-0">
+                <span className="font-mono text-xs tabular-nums text-ink/75 shrink-0">
                   {peerCount} {peerCount === 1 ? 'PC' : 'PCs'}
                 </span>
               </div>
@@ -331,7 +331,7 @@ export function Sidebar({
               {isDark ? (
                 <Sun className="h-4 w-4 shrink-0 text-[#6AD4B0]" />
               ) : (
-                <Moon className="h-4 w-4 shrink-0 text-ink/60" />
+                <Moon className="h-4 w-4 shrink-0 text-ink/80" />
               )}
               {!collapsed && <span>{isDark ? 'Dark Mode' : 'Light Mode'}</span>}
             </span>
@@ -361,10 +361,10 @@ export function Sidebar({
             >
               <div className="border-b border-ink/8 px-3 py-2.5">
                 <div className="text-xs font-semibold text-ink truncate">{session.fullName}</div>
-                <div className="mt-0.5 text-[11px] text-ink/55">
+                <div className="mt-0.5 text-[11px] text-ink/78">
                   {STAFF_ROLE_LABELS[session.role]} · @{session.username}
                 </div>
-                <div className="mt-1 font-mono text-[11px] tabular-nums text-ink/45">
+                <div className="mt-1 font-mono text-[11px] tabular-nums text-ink/72">
                   Shift started {session.shiftOpenedAt.slice(11, 16)} UTC
                 </div>
               </div>
@@ -388,7 +388,7 @@ export function Sidebar({
                   }}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-ink/[0.06] transition-colors"
                 >
-                  <LogOut className="h-3.5 w-3.5 text-ink/65" />
+                  <LogOut className="h-3.5 w-3.5 text-ink/85" />
                   Log Out
                 </button>
               </div>
@@ -413,7 +413,7 @@ export function Sidebar({
               {!collapsed && (
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate text-xs font-semibold text-ink">{session.fullName}</div>
-                  <div className="truncate text-[11px] text-ink/55">
+                  <div className="truncate text-[11px] text-ink/78">
                     {STAFF_ROLE_LABELS[session.role]}
                   </div>
                 </div>

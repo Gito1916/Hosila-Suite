@@ -191,7 +191,45 @@
         <a href="/releases/rss.xml" class="btn btn-secondary btn-sm">Update Feed</a>
       </div>
     </div>
-    <div style="display:grid;gap:2rem;"><article id="ims-1.0.0" class="card release-row" data-rel-product="hosila-ims">
+    <div style="display:grid;gap:2rem;"><article id="pms-1.1.0" class="card release-row" data-rel-product="hosila-pms">
+  <aside class="release-rail">
+    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+      <span class="badge badge-mint mono">Version 1.1.0</span>
+    </div>
+    <div style="font-weight:700;font-size:1.05rem;color:var(--color-ink);margin-block-start:0.5rem;">Hosila PMS</div>
+    <div class="mono" style="font-size:0.84rem;color:var(--ink-65);margin-block-start:0.15rem;">2026-12-04</div>
+    <a href="/api/download/hosila-pms" class="btn btn-secondary btn-sm icon-trigger" style="margin-block-start:0.9rem;justify-self:start;">
+      <span class="hosila-icon" data-name="download-tray" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="tray-arrow"><path d="M12 4v11" /><path d="m7.5 10.5 4.5 4.5 4.5-4.5" /></g><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg></span><span>Download Update</span>
+    </a>
+  </aside>
+  <div class="release-body">
+    <p style="font-size:1.04rem;color:var(--color-ink);font-weight:600;">Adds Restaurant &amp; Room Sales breakdowns in Finance, bulk CSV/Excel restaurant menu import, item codes &amp; serving units, staff password recovery, Wi-Fi sync pause controls, and sharper Light &amp; Dark typography.</p>
+    <div class="release-markdown"><h3>Upgrade Note</h3>
+<ul>
+<li><strong>Safe Non-Destructive Upgrade (<code>v1.0.0</code> → <code>v1.1.0</code>):</strong> Running <code>Hosila-PMS-Setup.exe</code> on a PC with an existing <code>v1.0.0</code> installation automatically enters Upgrade Mode—creating an automatic ZIP backup before updating and preserving all rooms, guests, stays, bills, menu items, staff accounts, accounting ledgers, and license records.</li>
+</ul>
+<h3>Added</h3>
+<ul>
+<li><strong>Finance Sales Tab (<code>Restaurant Sales</code> &amp; <code>Room Sales</code>):</strong> Added a dedicated <strong>Sales</strong> tab inside <strong>Finance</strong> breaking down <strong>Restaurant Sales</strong> (Item Code, Item, Serving Unit, Unit Price, Units Sold, Total Amount) and <strong>Room Sales</strong> (Room, Category / Rack Rate, Rate Sold, Room-Nights Sold, Total Sales) for any date range, with clickable column sorting, quick search, and clean print or Excel export.</li>
+<li><strong>Bulk Restaurant Menu Import (CSV / Excel / Google Sheets):</strong> Added <strong>Import Menu (CSV)</strong> in <strong>Settings → Restaurant Menu</strong> with a downloadable CSV template, spreadsheet copy-paste or file upload, live row preview, and Skip or Update handling for duplicate items.</li>
+<li><strong>Menu Item Codes &amp; Serving Units:</strong> Added <strong>Item Code</strong> and <strong>Unit / Measure</strong> (<code>Portion</code>, <code>Bottle</code>, <code>Can</code>, <code>Shot</code>, <code>Glass</code>, <code>Plate</code>, <code>Bowl</code>, <code>Cup</code>, <code>Pack</code>, <code>Slice</code>, <code>Whole</code>, <code>Jug</code>, <code>Carafe</code>) across menu items and dining order records.</li>
+<li><strong>Admin &amp; Staff Password Reset + Host PC Recovery:</strong> Added <strong>Reset Password / Change Password</strong> in <strong>Settings → Staff &amp; Shifts</strong> for Management and Accountant accounts, plus a <strong>Forgot admin or staff password?</strong> recovery flow on the Sign-In screen using the Host PC recovery key (<code>host-recovery-key.txt</code>).</li>
+<li><strong>Show / Hide Password Toggle:</strong> Added a password visibility eye toggle across Sign-In, Initial Setup, Host Recovery, Add Staff, and Reset Password screens.</li>
+<li><strong>Pause Property Wi-Fi Sync &amp; Local Server Controls:</strong> Added a <strong>Sync Active / Paused</strong> toggle and <strong>Stop / Start Local Server</strong> controls in <strong>Settings</strong> and the Windows System Tray menu.</li>
+</ul>
+<h3>Changed &amp; Improved</h3>
+<ul>
+<li><strong>Higher-Contrast, Easier-to-Read Typography:</strong> Sharper primary and secondary text contrast across both <strong>Light Mode</strong> and <strong>Dark Mode</strong>—including labels, table headers, badges, and input placeholders.</li>
+<li><strong>Guest Directory Column Sorting:</strong> Click any column header (<strong>Guest Name</strong>, <strong>Contact</strong>, <strong>Document ID</strong>, <strong>Stays</strong>, <strong>Lifetime Spend</strong>) to sort guests ascending or descending across pages and lodging date filters.</li>
+<li><strong>Structured Table Printing &amp; Excel Export:</strong> Printing or exporting to Excel (<code>.xlsx</code>) from <strong>Guest Directory</strong> or <strong>Finance → Sales</strong> outputs a clean table matching your active search filter, sort order, and totals.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>Reliable Single-Instance Startup:</strong> Prevented duplicate background server launches when reopening Hosila PMS or waking the Host PC from sleep, ensuring clean startup, stop, and restart lifecycle behavior.</li>
+</ul></div>
+  </div>
+</article>
+<article id="ims-1.0.0" class="card release-row" data-rel-product="hosila-ims">
   <aside class="release-rail">
     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
       <span class="badge badge-mint mono">Version 1.0.0</span>

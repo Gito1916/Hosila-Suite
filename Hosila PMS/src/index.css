@@ -8,11 +8,11 @@
   color-scheme: light;
   --color-canvas: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-ink: #1D1D1F;
+  --color-ink: #111214;
   --color-accent: #6AD4B0;
-  --color-accent-ink: #1E8665;
+  --color-accent-ink: #0F6A4E;
   --color-danger: #E05252;
-  --color-danger-ink: #C83E3E;
+  --color-danger-ink: #B91C1C;
   --bg-main: var(--color-canvas);
   --text-main: var(--color-ink);
   --accent-main: var(--color-accent);
@@ -23,11 +23,11 @@
   color-scheme: dark;
   --color-canvas: #141416;
   --color-surface: #1C1C1F;
-  --color-ink: #F2F2F7;
+  --color-ink: #F8F8FA;
   --color-accent: #6AD4B0;
-  --color-accent-ink: #6AD4B0;
+  --color-accent-ink: #7CE3BF;
   --color-danger: #E05252;
-  --color-danger-ink: #F27272;
+  --color-danger-ink: #F87171;
 }
 
 @theme inline {
@@ -72,14 +72,17 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overscroll-behavior: none;
   }
 
   .dark body {
     letter-spacing: 0.005em;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in oklab, var(--color-ink) 58%, transparent);
   }
 
   option {

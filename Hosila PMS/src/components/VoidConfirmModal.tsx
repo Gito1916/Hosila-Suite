@@ -68,7 +68,7 @@ export function VoidConfirmModal({
                   {target.title}
                 </div>
                 {(target.reference || target.party) && (
-                  <div className="mt-1 text-xs text-ink/65">
+                  <div className="mt-1 text-xs text-ink/85">
                     {[target.reference, target.party].filter(Boolean).join(' · ')}
                   </div>
                 )}
@@ -93,7 +93,7 @@ export function VoidConfirmModal({
               </label>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
-                  trimmedReason.length >= 4 ? 'text-accent-ink' : 'text-ink/45'
+                  trimmedReason.length >= 4 ? 'text-accent-ink' : 'text-ink/72'
                 }`}
               >
                 {trimmedReason.length}/200 (min 4)
@@ -110,7 +110,7 @@ export function VoidConfirmModal({
                     className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       reason === preset
                         ? 'border-ink/40 bg-ink/[0.08] text-ink'
-                        : 'border-ink/12 bg-surface text-ink/65 hover:border-ink/25 hover:text-ink'
+                        : 'border-ink/12 bg-surface text-ink/85 hover:border-ink/25 hover:text-ink'
                     }`}
                   >
                     {preset}
@@ -126,7 +126,7 @@ export function VoidConfirmModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Explain why this transaction is being voided (logged permanently in the Void Audit Report)..."
-              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40"
+              className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/60"
             />
           </div>
 
@@ -145,15 +145,15 @@ export function VoidConfirmModal({
           </label>
 
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-ink/8">
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-ink/50">
-              <ShieldAlert className="h-3.5 w-3.5 text-ink/45" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-ink/75">
+              <ShieldAlert className="h-3.5 w-3.5 text-ink/72" />
               Management, Accountant &amp; Auditor only
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+                className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
               >
                 Cancel
               </button>

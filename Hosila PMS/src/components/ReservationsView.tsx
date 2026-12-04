@@ -161,7 +161,7 @@ export function ReservationCheckInModal({
     >
       <form onSubmit={handleConfirm} className="space-y-5">
         <div>
-          <label className="block text-xs font-medium text-ink/65 mb-1.5">
+          <label className="block text-xs font-medium text-ink/85 mb-1.5">
             Assigned Room {!stay.room_id && <span className="text-ink">(Required — Requested: {stay.room_type})</span>}
           </label>
           <select
@@ -192,7 +192,7 @@ export function ReservationCheckInModal({
         </div>
 
         <div className="rounded-xl border border-ink/12 bg-ink/[0.02] p-4 space-y-2 text-xs">
-          <div className="flex justify-between text-ink/65">
+          <div className="flex justify-between text-ink/85">
             <span>
               Room Charge ({nights} {nights === 1 ? 'night' : 'nights'} × {currency}
               {stay.nightly_rate.toFixed(2)})
@@ -208,7 +208,7 @@ export function ReservationCheckInModal({
                 stayTaxBreakdown.map((item) => (
                   <div
                     key={`${item.name}-${item.rate}-${item.mode}`}
-                    className="flex justify-between text-ink/65"
+                    className="flex justify-between text-ink/85"
                   >
                     <span>
                       {item.name} ({item.rate}% {item.mode === 'inclusive' ? 'incl.' : 'excl.'})
@@ -220,7 +220,7 @@ export function ReservationCheckInModal({
                   </div>
                 ))
               ) : (
-                <div className="flex justify-between text-ink/65">
+                <div className="flex justify-between text-ink/85">
                   <span>{stay.tax_label || 'Tax'}</span>
                   <span className="font-mono tabular-nums text-ink">
                     {currency}
@@ -229,7 +229,7 @@ export function ReservationCheckInModal({
                 </div>
               )
             ) : (
-              <div className="flex justify-between text-ink/45">
+              <div className="flex justify-between text-ink/72">
                 <span>Tax</span>
                 <span>None / Exempt</span>
               </div>
@@ -259,7 +259,7 @@ export function ReservationCheckInModal({
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-ink/65">
+            <span className="text-xs font-medium text-ink/85">
               Collect Payment at Check-In (Optional)
             </span>
             {balanceRemaining > 0 && (
@@ -275,7 +275,7 @@ export function ReservationCheckInModal({
           </div>
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[11px] text-ink/55 mb-1">Amount ({currency})</label>
+              <label className="block text-[11px] text-ink/78 mb-1">Amount ({currency})</label>
               <input
                 type="number"
                 step="0.01"
@@ -286,7 +286,7 @@ export function ReservationCheckInModal({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-ink/55 mb-1">Method</label>
+              <label className="block text-[11px] text-ink/78 mb-1">Method</label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as FolioPayment['method'])}
@@ -299,7 +299,7 @@ export function ReservationCheckInModal({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] text-ink/55 mb-1">Reference</label>
+              <label className="block text-[11px] text-ink/78 mb-1">Reference</label>
               <input
                 type="text"
                 value={paymentRef}
@@ -310,7 +310,7 @@ export function ReservationCheckInModal({
             </div>
           </div>
           {payNowNum > 0 && (
-            <div className="flex justify-between text-xs text-ink/65 px-1">
+            <div className="flex justify-between text-xs text-ink/85 px-1">
               <span>Balance after check-in payment</span>
               <span className="font-mono font-semibold tabular-nums text-ink">
                 {currency}
@@ -324,7 +324,7 @@ export function ReservationCheckInModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+            className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
           >
             Cancel
           </button>
@@ -591,7 +591,7 @@ export function ReservationsView({
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   plannerMode === 'tape_chart'
                     ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 <GanttChart className="h-3.5 w-3.5" />
@@ -603,7 +603,7 @@ export function ReservationsView({
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   plannerMode === 'calendar'
                     ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                    : 'text-ink/60 hover:text-ink'
+                    : 'text-ink/80 hover:text-ink'
                 }`}
               >
                 <CalendarIcon className="h-3.5 w-3.5" />
@@ -618,7 +618,7 @@ export function ReservationsView({
                     type="button"
                     onClick={() => setTapeStartDate((prev) => addDaysIso(prev, -7))}
                     aria-label="Previous 7 days"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/65 hover:bg-ink/[0.05] hover:text-ink"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/85 hover:bg-ink/[0.05] hover:text-ink"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -630,7 +630,7 @@ export function ReservationsView({
                     type="button"
                     onClick={() => setTapeStartDate((prev) => addDaysIso(prev, 7))}
                     aria-label="Next 7 days"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/65 hover:bg-ink/[0.05] hover:text-ink"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/85 hover:bg-ink/[0.05] hover:text-ink"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -653,7 +653,7 @@ export function ReservationsView({
                       className={`rounded-lg px-2.5 py-1.5 font-mono font-medium transition-colors ${
                         tapeSpanDays === span
                           ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(29,29,31,0.08)]'
-                          : 'text-ink/60 hover:text-ink'
+                          : 'text-ink/80 hover:text-ink'
                       }`}
                     >
                       {span}d
@@ -698,7 +698,7 @@ export function ReservationsView({
                     type="button"
                     onClick={goPrevMonth}
                     aria-label="Previous month"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/65 hover:bg-ink/[0.05] hover:text-ink"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/85 hover:bg-ink/[0.05] hover:text-ink"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -709,7 +709,7 @@ export function ReservationsView({
                     type="button"
                     onClick={goNextMonth}
                     aria-label="Next month"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/65 hover:bg-ink/[0.05] hover:text-ink"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-ink/85 hover:bg-ink/[0.05] hover:text-ink"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -727,7 +727,7 @@ export function ReservationsView({
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3.5 text-xs text-ink/60">
+            <div className="flex items-center gap-3.5 text-xs text-ink/80">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#6AD4B0]" />
                 In-House
@@ -737,7 +737,7 @@ export function ReservationsView({
                 Reserved
               </span>
               {plannerMode === 'calendar' && (
-                <span className="font-mono tabular-nums text-ink/45">
+                <span className="font-mono tabular-nums text-ink/72">
                   {occupiedDaysCount} {occupiedDaysCount === 1 ? 'night' : 'nights'}
                 </span>
               )}
@@ -767,7 +767,7 @@ export function ReservationsView({
                 className="grid border-b border-ink/10 bg-ink/[0.02]"
                 style={{ gridTemplateColumns: `188px repeat(${tapeSpanDays}, minmax(54px, 1fr))` }}
               >
-                <div className="sticky left-0 z-20 border-r border-ink/10 bg-canvas px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink/55">
+                <div className="sticky left-0 z-20 border-r border-ink/10 bg-canvas px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink/78">
                   Room
                 </div>
                 {tapeDates.map((d) => {
@@ -781,7 +781,7 @@ export function ReservationsView({
                     >
                       <div
                         className={`text-[10px] font-medium ${
-                          isToday ? 'text-accent-ink font-semibold' : 'text-ink/45'
+                          isToday ? 'text-accent-ink font-semibold' : 'text-ink/72'
                         }`}
                       >
                         {d.weekday}
@@ -825,9 +825,9 @@ export function ReservationsView({
                               {room.room_number}
                             </span>
                           </div>
-                          <div className="truncate text-[11px] text-ink/50">{room.room_type}</div>
+                          <div className="truncate text-[11px] text-ink/75">{room.room_type}</div>
                         </div>
-                        <span className="font-mono text-[10px] tabular-nums text-ink/45 shrink-0">
+                        <span className="font-mono text-[10px] tabular-nums text-ink/72 shrink-0">
                           {currency}
                           {room.nightly_rate}
                         </span>
@@ -941,7 +941,7 @@ export function ReservationsView({
           <div>
             <div className="grid grid-cols-7 gap-1.5 mb-1.5">
               {WEEKDAYS.map((wd) => (
-                <div key={wd} className="py-1 text-center text-[11px] font-medium text-ink/45">
+                <div key={wd} className="py-1 text-center text-[11px] font-medium text-ink/72">
                   {wd}
                 </div>
               ))}
@@ -1006,7 +1006,7 @@ export function ReservationsView({
                         {cell.stay.guest_name.split(' ')[0]}
                       </div>
                     ) : (
-                      <div className="text-[10px] text-ink/35">Open</div>
+                      <div className="text-[10px] text-ink/65">Open</div>
                     )}
                   </button>
                 );
@@ -1020,7 +1020,7 @@ export function ReservationsView({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-ink">Upcoming Reservations</h2>
-          <span className="font-mono text-xs tabular-nums text-ink/50">
+          <span className="font-mono text-xs tabular-nums text-ink/75">
             {upcomingReservations.length} active
           </span>
         </div>
@@ -1028,7 +1028,7 @@ export function ReservationsView({
         <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-surface">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/55">
+              <tr className="border-b border-ink/10 bg-ink/[0.02] text-xs font-medium text-ink/78">
                 <th className="py-3 px-4">Guest</th>
                 <th className="py-3 px-4">Room / Type</th>
                 <th className="py-3 px-4">Stay Dates</th>
@@ -1042,7 +1042,7 @@ export function ReservationsView({
               {upcomingReservations.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center">
-                    <p className="text-sm text-ink/50">No upcoming reservations scheduled.</p>
+                    <p className="text-sm text-ink/75">No upcoming reservations scheduled.</p>
                     <button
                       type="button"
                       onClick={() => onNewReservation()}
@@ -1083,7 +1083,7 @@ export function ReservationsView({
                     <tr key={stay.id} className="hover:bg-ink/[0.02] transition-colors">
                       <td className="py-3 px-4">
                         <div className="font-medium text-ink">{stay.guest_name}</div>
-                        <div className="font-mono text-[11px] tabular-nums text-ink/45">
+                        <div className="font-mono text-[11px] tabular-nums text-ink/72">
                           {stay.confirmation_code}
                           {stay.guest_phone ? ` · ${stay.guest_phone}` : ''}
                         </div>
@@ -1094,7 +1094,7 @@ export function ReservationsView({
                             <span className="font-mono text-xs font-semibold tabular-nums text-ink">
                               Room {stay.room_number}
                             </span>
-                            <div className="text-xs text-ink/55">{stay.room_type}</div>
+                            <div className="text-xs text-ink/78">{stay.room_type}</div>
                           </div>
                         ) : (
                           <div className="space-y-1">
@@ -1123,7 +1123,7 @@ export function ReservationsView({
                         <div className="font-mono text-xs tabular-nums text-ink">
                           {stay.check_in_date} → {stay.check_out_date}
                         </div>
-                        <div className="text-[11px] text-ink/45">
+                        <div className="text-[11px] text-ink/72">
                           {nights} {nights === 1 ? 'night' : 'nights'} · {currency}
                           {stay.nightly_rate.toFixed(2)}/nt
                         </div>
@@ -1134,7 +1134,7 @@ export function ReservationsView({
                           {totalStay.toFixed(2)}
                         </div>
                         {taxEnabled && taxStay > 0 && (
-                          <div className="text-[11px] text-ink/45">
+                          <div className="text-[11px] text-ink/72">
                             incl. {currency}
                             {taxStay.toFixed(2)} tax
                           </div>
@@ -1177,7 +1177,7 @@ export function ReservationsView({
                           <button
                             type="button"
                             onClick={() => handleCancelReservation(stay)}
-                            className="text-ink/45 hover:text-ink px-1"
+                            className="text-ink/72 hover:text-ink px-1"
                           >
                             Cancel
                           </button>
@@ -1206,7 +1206,7 @@ export function ReservationsView({
         <form onSubmit={handleSaveDeposit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">
                 Deposit Amount ({currency}) *
               </label>
               <input
@@ -1220,7 +1220,7 @@ export function ReservationsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-ink/65 mb-1.5">Method</label>
+              <label className="block text-xs font-medium text-ink/85 mb-1.5">Method</label>
               <select
                 value={depositMethod}
                 onChange={(e) => setDepositMethod(e.target.value as FolioPayment['method'])}
@@ -1234,7 +1234,7 @@ export function ReservationsView({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink/65 mb-1.5">Reference</label>
+            <label className="block text-xs font-medium text-ink/85 mb-1.5">Reference</label>
             <input
               type="text"
               value={depositRef}
@@ -1247,7 +1247,7 @@ export function ReservationsView({
             <button
               type="button"
               onClick={() => setDepositStay(null)}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/65 hover:bg-ink/[0.05]"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-ink/85 hover:bg-ink/[0.05]"
             >
               Cancel
             </button>

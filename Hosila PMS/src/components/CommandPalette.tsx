@@ -194,33 +194,33 @@ export function CommandPalette({
     >
       <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-ink/15 bg-surface text-ink shadow-[0_24px_64px_rgba(0,0,0,0.22)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
         <div className="flex items-center gap-3 border-b border-ink/10 px-4 py-3.5">
-          <Search className="h-4 w-4 shrink-0 text-ink/45" />
+          <Search className="h-4 w-4 shrink-0 text-ink/72" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search guest name, room number (e.g. 204), or confirmation code..."
-            className="w-full bg-transparent text-sm text-ink placeholder:text-ink/40 focus:outline-none"
+            className="w-full bg-transparent text-sm text-ink placeholder:text-ink/60 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="rounded-md p-1 text-ink/45 hover:bg-ink/[0.06] hover:text-ink"
+              className="rounded-md p-1 text-ink/72 hover:bg-ink/[0.06] hover:text-ink"
               aria-label="Clear search"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center rounded border border-ink/15 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">
+          <kbd className="hidden sm:inline-flex items-center rounded border border-ink/15 px-1.5 py-0.5 font-mono text-[10px] text-ink/75">
             ESC
           </kbd>
         </div>
 
         <div className="max-h-[56vh] overflow-y-auto py-2">
           {results.length === 0 ? (
-            <div className="px-6 py-10 text-center text-sm text-ink/50">
+            <div className="px-6 py-10 text-center text-sm text-ink/75">
               No matching guests, rooms, or bookings found for "{query}".
             </div>
           ) : (
@@ -238,7 +238,7 @@ export function CommandPalette({
               return (
                 <div key={item.id}>
                   {showHeader && (
-                    <div className="px-4 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink/45">
+                    <div className="px-4 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink/72">
                       {item.group}
                     </div>
                   )}
@@ -251,21 +251,21 @@ export function CommandPalette({
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <Icon className="h-4 w-4 shrink-0 text-ink/50" />
+                      <Icon className="h-4 w-4 shrink-0 text-ink/75" />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium text-ink">{item.title}</div>
-                        <div className="truncate text-xs text-ink/55">{item.subtitle}</div>
+                        <div className="truncate text-xs text-ink/78">{item.subtitle}</div>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <span
                         className={`font-mono text-xs tabular-nums ${
-                          item.alert ? 'font-semibold text-danger-ink' : 'text-ink/55'
+                          item.alert ? 'font-semibold text-danger-ink' : 'text-ink/78'
                         }`}
                       >
                         {item.meta}
                       </span>
-                      {isSelected && <CornerDownLeft className="h-3.5 w-3.5 text-ink/45" />}
+                      {isSelected && <CornerDownLeft className="h-3.5 w-3.5 text-ink/72" />}
                     </div>
                   </button>
                 </div>
@@ -274,7 +274,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-ink/8 bg-ink/[0.02] px-4 py-2 text-[11px] text-ink/50">
+        <div className="flex items-center justify-between border-t border-ink/8 bg-ink/[0.02] px-4 py-2 text-[11px] text-ink/75">
           <span>↑↓ Navigate · Enter Open · Esc Close</span>
           <span className="font-mono">⌘K / Ctrl+K</span>
         </div>

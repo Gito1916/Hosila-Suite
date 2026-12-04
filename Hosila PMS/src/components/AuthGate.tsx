@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Moon, Sun, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, KeyRound, Moon, Sun, Upload, X } from 'lucide-react';
 import type { AuthStatusResponse, TaxAppliesTo, TaxMode } from '../types';
 import { STAFF_ROLE_LABELS } from '../utils/constants';
 import { HoverTip } from './HoverTip';
@@ -85,6 +85,19 @@ export function AuthGate({
   const [openingCash, setOpeningCash] = useState('0');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // Host PC password recovery state
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryKey, setRecoveryKey] = useState('');
+  const [recoveryNewPassword, setRecoveryNewPassword] = useState('');
+  const [recoveryConfirmPassword, setRecoveryConfirmPassword] = useState('');
+  const [showRecoveryPassword, setShowRecoveryPassword] = useState(false);
+
+  // Password visibility toggles
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showSetupPassword, setShowSetupPassword] = useState(false);
+  const [showTeamPassword, setShowTeamPassword] = useState(false);
 
   function handleLogoFileUpload(file: File | null) {
     if (!file) return;
@@ -168,6 +181,7 @@ export function AuthGate({
   async function handleLoginSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
+    setSuccessMsg(null);
     setSubmitting(true);
     try {
       const err = await onLogin({
@@ -176,6 +190,53 @@ export function AuthGate({
         opening_cash: Number(openingCash) || 0,
       });
       if (err) setErrorMsg(err);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleHostRecoverySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    if (!username.trim()) {
+      setErrorMsg('Enter or select the staff username to reset.');
+      return;
+    }
+    if (!recoveryKey.trim()) {
+      setErrorMsg('Enter the Host Recovery Key from host-recovery-key.txt.');
+      return;
+    }
+    if (recoveryNewPassword !== recoveryConfirmPassword) {
+      setErrorMsg('New passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/host-reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: username.trim(),
+          recovery_key: recoveryKey.trim(),
+          new_password: recoveryNewPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(typeof data?.error === 'string' ? data.error : 'Password reset failed.');
+        return;
+      }
+      setRecoveryMode(false);
+      setRecoveryKey('');
+      setRecoveryNewPassword('');
+      setRecoveryConfirmPassword('');
+      setPassword('');
+      setSuccessMsg(`Password updated for @${username.trim()}. You can now sign in.`);
+    } catch {
+      setErrorMsg('Could not reach local Hosila PMS server.');
     } finally {
       setSubmitting(false);
     }
@@ -197,7 +258,7 @@ export function AuthGate({
             onClick={onToggleTheme}
             className="inline-flex items-center gap-2 rounded-xl border border-ink/12 bg-surface px-3 py-2 text-xs font-medium text-ink/75 hover:border-ink/25 hover:text-ink transition-colors"
           >
-            {isDark ? <Sun className="h-3.5 w-3.5 text-[#6AD4B0]" /> : <Moon className="h-3.5 w-3.5 text-ink/60" />}
+            {isDark ? <Sun className="h-3.5 w-3.5 text-[#6AD4B0]" /> : <Moon className="h-3.5 w-3.5 text-ink/80" />}
             <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
           </button>
         </HoverTip>
@@ -227,7 +288,7 @@ export function AuthGate({
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
             {authStatus.needsSetup ? 'Welcome to Hosila PMS' : authStatus.hotelName}
           </h1>
-          <p className="text-sm text-ink/55">
+          <p className="text-sm text-ink/78">
             {authStatus.needsSetup
               ? 'Configure your hotel profile, policies, and primary administrator account.'
               : 'Sign in to open your workstation shift on the local network.'}
@@ -251,13 +312,13 @@ export function AuthGate({
                       ? 'border-[#6AD4B0] bg-[#6AD4B0]/15 text-ink'
                       : isDone
                         ? 'border-ink/15 bg-surface text-ink hover:border-[#6AD4B0]'
-                        : 'border-ink/10 bg-surface text-ink/40'
+                        : 'border-ink/10 bg-surface text-ink/70'
                     }`}
                 >
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${isDone || isCurrent
                         ? 'bg-[#6AD4B0] text-[#1D1D1F]'
-                        : 'bg-ink/10 text-ink/45'
+                        : 'bg-ink/10 text-ink/72'
                       }`}
                   >
                     {isDone ? <Check className="h-3 w-3" /> : item.num}
@@ -275,6 +336,11 @@ export function AuthGate({
               {errorMsg}
             </div>
           )}
+          {successMsg && (
+            <div className="mb-5 rounded-xl border border-[#6AD4B0]/50 bg-[#6AD4B0]/15 px-4 py-3 text-xs font-medium text-ink">
+              {successMsg}
+            </div>
+          )}
 
           {authStatus.needsSetup ? (
             <form onSubmit={handleSetupSubmit} className="space-y-5">
@@ -283,7 +349,7 @@ export function AuthGate({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Hotel Name *
                       </label>
                       <input
@@ -296,7 +362,7 @@ export function AuthGate({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Tagline
                       </label>
                       <input
@@ -310,7 +376,7 @@ export function AuthGate({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Street Address
                     </label>
                     <input
@@ -324,7 +390,7 @@ export function AuthGate({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Phone Number
                       </label>
                       <input
@@ -336,7 +402,7 @@ export function AuthGate({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Front Desk Email
                       </label>
                       <input
@@ -350,7 +416,7 @@ export function AuthGate({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Website (Optional)
                     </label>
                     <input
@@ -372,7 +438,7 @@ export function AuthGate({
                         <button
                           type="button"
                           onClick={() => setHotelLogoUrl('')}
-                          className="inline-flex items-center gap-1 text-xs text-ink/55 hover:text-ink"
+                          className="inline-flex items-center gap-1 text-xs text-ink/78 hover:text-ink"
                         >
                           <X className="h-3.5 w-3.5" />
                           Clear
@@ -421,7 +487,7 @@ export function AuthGate({
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Standard Check-In Time
                       </label>
                       <input
@@ -432,7 +498,7 @@ export function AuthGate({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Standard Check-Out Time
                       </label>
                       <input
@@ -446,7 +512,7 @@ export function AuthGate({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Currency Symbol *
                       </label>
                       <div className="flex gap-2">
@@ -466,7 +532,7 @@ export function AuthGate({
                               onClick={() => setCurrencySymbol(sym)}
                               className={`rounded-lg border px-2 py-1 font-mono text-xs transition-colors ${currencySymbol === sym
                                   ? 'border-[#6AD4B0] bg-[#6AD4B0]/20 font-semibold text-ink'
-                                  : 'border-ink/12 text-ink/65 hover:border-ink/30'
+                                  : 'border-ink/12 text-ink/85 hover:border-ink/30'
                                 }`}
                             >
                               {sym.trim()}
@@ -477,7 +543,7 @@ export function AuthGate({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Tax ID / Business Registration
                       </label>
                       <input
@@ -516,7 +582,7 @@ export function AuthGate({
                     {taxEnabled && (
                       <div className="grid grid-cols-2 gap-3 pt-1">
                         <div>
-                          <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                          <label className="block text-[11px] font-medium text-ink/80 mb-1">
                             Tax Name
                           </label>
                           <input
@@ -528,7 +594,7 @@ export function AuthGate({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                          <label className="block text-[11px] font-medium text-ink/80 mb-1">
                             Rate (%)
                           </label>
                           <input
@@ -542,7 +608,7 @@ export function AuthGate({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                          <label className="block text-[11px] font-medium text-ink/80 mb-1">
                             Pricing Mode
                           </label>
                           <select
@@ -555,7 +621,7 @@ export function AuthGate({
                           </select>
                         </div>
                         <div>
-                          <label className="block text-[11px] font-medium text-ink/60 mb-1">
+                          <label className="block text-[11px] font-medium text-ink/80 mb-1">
                             Applies To
                           </label>
                           <select
@@ -576,7 +642,7 @@ export function AuthGate({
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-ink/65 hover:bg-ink/[0.05]"
+                      className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-ink/85 hover:bg-ink/[0.05]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
                       Back
@@ -597,7 +663,7 @@ export function AuthGate({
               {step === 3 && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">
                       Administrator Full Name *
                     </label>
                     <input
@@ -612,7 +678,7 @@ export function AuthGate({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Username *
                       </label>
                       <input
@@ -625,18 +691,28 @@ export function AuthGate({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
                         Password *
                       </label>
-                      <input
-                        type="password"
-                        required
-                        minLength={4}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Min 4 chars"
-                        className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink"
-                      />
+                      <div className="relative">
+                        <input
+                          type={showSetupPassword ? 'text' : 'password'}
+                          required
+                          minLength={8}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Min 8 chars"
+                          className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 pr-10 text-sm text-ink"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowSetupPassword((v) => !v)}
+                          aria-label={showSetupPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/72 hover:text-ink"
+                        >
+                          {showSetupPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -662,24 +738,34 @@ export function AuthGate({
 
                     {createTeamProfiles && (
                       <div>
-                        <label className="block text-xs font-medium text-ink/65 mb-1.5">
+                        <label className="block text-xs font-medium text-ink/85 mb-1.5">
                           Initial Staff Password *
                         </label>
-                        <input
-                          type="password"
-                          required
-                          minLength={4}
-                          value={teamPassword}
-                          onChange={(e) => setTeamPassword(e.target.value)}
-                          placeholder="Set staff password (min 4 chars)"
-                          className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2 text-sm text-ink"
-                        />
+                        <div className="relative">
+                          <input
+                            type={showTeamPassword ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            value={teamPassword}
+                            onChange={(e) => setTeamPassword(e.target.value)}
+                            placeholder="Set staff password (min 6 chars)"
+                            className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2 pr-10 text-sm text-ink"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowTeamPassword((v) => !v)}
+                            aria-label={showTeamPassword ? 'Hide password' : 'Show password'}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/72 hover:text-ink"
+                          >
+                            {showTeamPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
 
                   {/* Quiet Summary Review */}
-                  <div className="rounded-xl border border-ink/10 px-4 py-3 text-xs text-ink/65 space-y-1">
+                  <div className="rounded-xl border border-ink/10 px-4 py-3 text-xs text-ink/85 space-y-1">
                     <div className="font-medium text-ink">{hotelName}</div>
                     <div>
                       Check-in {checkInTime} · Check-out {checkOutTime} · Currency{' '}
@@ -697,7 +783,7 @@ export function AuthGate({
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-ink/65 hover:bg-ink/[0.05]"
+                      className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-ink/85 hover:bg-ink/[0.05]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
                       Back
@@ -713,11 +799,156 @@ export function AuthGate({
                 </div>
               )}
             </form>
+          ) : recoveryMode ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <KeyRound className="h-4 w-4 text-accent-ink" />
+                  <span>Reset Admin or Staff Password</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoveryMode(false);
+                    setErrorMsg(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-ink/78 hover:text-ink"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Sign In
+                </button>
+              </div>
+
+              {authStatus.isHostLocal === false ? (
+                <div className="rounded-xl border border-ink/12 bg-ink/[0.03] p-4 space-y-2 text-xs text-ink/85 leading-relaxed">
+                  <p className="font-semibold text-ink">Host PC or Management Required</p>
+                  <p>
+                    For security, self-service password recovery is restricted to the Host PC directly.
+                  </p>
+                  <p>
+                    Ask a <strong className="text-ink">Management</strong> user to reset your password in{' '}
+                    <strong className="text-ink">Settings → Staff &amp; Shifts</strong>, or perform Host Recovery on the Host PC.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleHostRecoverySubmit} className="space-y-4">
+                  <div className="rounded-xl border border-ink/12 bg-ink/[0.03] p-3.5 text-xs text-ink/85 space-y-1">
+                    <div className="font-semibold text-ink">Where to find your Host Recovery Key:</div>
+                    <div>
+                      Right-click the <strong className="text-ink">Hosila PMS</strong> tray icon →{' '}
+                      <strong className="text-ink">Open Data Folder</strong> → open{' '}
+                      <span className="font-mono text-ink">host-recovery-key.txt</span>.
+                    </div>
+                  </div>
+
+                  {authStatus.staffDirectory.length > 0 && (
+                    <div>
+                      <div className="text-xs font-medium text-ink/80 mb-2">Account to Reset</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {authStatus.staffDirectory.map((staff) => {
+                          const active = username === staff.username;
+                          return (
+                            <button
+                              key={staff.username}
+                              type="button"
+                              onClick={() => setUsername(staff.username)}
+                              className={`rounded-xl border px-3 py-2 text-left transition-colors ${active
+                                  ? 'border-[#6AD4B0] bg-[#6AD4B0]/15'
+                                  : 'border-ink/12 hover:border-ink/30'
+                                }`}
+                            >
+                              <div className="text-xs font-semibold truncate text-ink">
+                                {staff.full_name}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-ink/78">
+                                {STAFF_ROLE_LABELS[staff.role]} · <span className="font-mono">{staff.username}</span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">Username</label>
+                    <input
+                      type="text"
+                      required
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm text-ink"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-ink/85 mb-1.5">Host Recovery Key *</label>
+                    <input
+                      type="text"
+                      required
+                      value={recoveryKey}
+                      onChange={(e) => setRecoveryKey(e.target.value)}
+                      placeholder="HSL-REC-XXXX-XXXX-XXXX"
+                      className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 font-mono text-sm uppercase text-ink"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
+                        New Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showRecoveryPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          value={recoveryNewPassword}
+                          onChange={(e) => setRecoveryNewPassword(e.target.value)}
+                          placeholder="Min 8 chars (Admin)"
+                          className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 pr-9 text-sm text-ink"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowRecoveryPassword((v) => !v)}
+                          aria-label={showRecoveryPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/72 hover:text-ink"
+                        >
+                          {showRecoveryPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-ink/85 mb-1.5">
+                        Confirm Password *
+                      </label>
+                      <input
+                        type={showRecoveryPassword ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={recoveryConfirmPassword}
+                        onChange={(e) => setRecoveryConfirmPassword(e.target.value)}
+                        placeholder="Repeat new password"
+                        className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full rounded-xl bg-[#6AD4B0] py-3 text-sm font-semibold text-[#1D1D1F] hover:bg-[#6AD4B0]/85 disabled:opacity-50 transition-colors"
+                  >
+                    {submitting ? 'Resetting Password...' : 'Reset Password & Unlock Account'}
+                  </button>
+                </form>
+              )}
+            </div>
           ) : (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               {authStatus.staffDirectory.length > 0 && (
                 <div>
-                  <div className="text-xs font-medium text-ink/60 mb-2">Select Staff Account</div>
+                  <div className="text-xs font-medium text-ink/80 mb-2">Select Staff Account</div>
                   <div className="grid grid-cols-2 gap-2">
                     {authStatus.staffDirectory.map((staff) => {
                       const active = username === staff.username;
@@ -734,7 +965,7 @@ export function AuthGate({
                           <div className="text-xs font-semibold truncate text-ink">
                             {staff.full_name}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-ink/55">
+                          <div className="mt-0.5 text-[11px] text-ink/78">
                             {STAFF_ROLE_LABELS[staff.role]} · <span className="font-mono">{staff.username}</span>
                           </div>
                         </button>
@@ -745,7 +976,7 @@ export function AuthGate({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-ink/65 mb-1.5">Username</label>
+                <label className="block text-xs font-medium text-ink/85 mb-1.5">Username</label>
                 <input
                   type="text"
                   required
@@ -757,18 +988,28 @@ export function AuthGate({
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Password</label>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter staff password"
-                    className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 text-sm text-ink"
-                  />
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Password</label>
+                  <div className="relative">
+                    <input
+                      type={showLoginPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter staff password"
+                      className="w-full rounded-xl border border-ink/15 bg-canvas px-3.5 py-2.5 pr-10 text-sm text-ink"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((v) => !v)}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink/72 hover:text-ink"
+                    >
+                      {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink/65 mb-1.5">Opening Cash</label>
+                  <label className="block text-xs font-medium text-ink/85 mb-1.5">Opening Cash</label>
                   <input
                     type="number"
                     step="0.01"
@@ -787,11 +1028,25 @@ export function AuthGate({
               >
                 {submitting ? 'Signing In...' : 'Sign In & Start Shift'}
               </button>
+
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoveryMode(true);
+                    setErrorMsg(null);
+                    setSuccessMsg(null);
+                  }}
+                  className="text-xs font-medium text-ink/78 hover:text-ink underline underline-offset-4 decoration-ink/30"
+                >
+                  Forgot admin or staff password?
+                </button>
+              </div>
             </form>
           )}
         </div>
 
-        <p className="text-center text-xs text-ink/40">Powered by Hosila</p>
+        <p className="text-center text-xs text-ink/70">Powered by Hosila</p>
       </div>
     </div>
   );

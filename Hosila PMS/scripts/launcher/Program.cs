@@ -21,8 +21,19 @@ namespace HosilaPMS
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            bool createdNew;
-            using (var mutex = new Mutex(true, MutexName, out createdNew))
+            bool createdNew = false;
+            Mutex mutex = null;
+            try
+            {
+                mutex = new Mutex(true, MutexName, out createdNew);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Owned by an elevated instance already running on this host PC
+                createdNew = false;
+            }
+
+            using (mutex)
             {
                 if (!createdNew)
                 {
@@ -101,6 +112,8 @@ namespace HosilaPMS
         private readonly string _dataDir;
         private readonly string _logFile;
         private readonly NotifyIcon _trayIcon;
+        private readonly ToolStripMenuItem _toggleServerItem;
+        private readonly string _lanUrl;
         private Process _serverProc;
         private bool _exiting;
 
@@ -116,25 +129,30 @@ namespace HosilaPMS
             _logFile = Path.Combine(logDir, "server.log");
 
             Icon appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
-            string lanUrl = GetPrimaryLanUrl(_port);
+            _lanUrl = GetPrimaryLanUrl(_port);
 
             var menu = new ContextMenuStrip();
             var openItem = new ToolStripMenuItem("Open Hosila PMS", null, (s, e) => OpenUi());
             openItem.Font = new Font(openItem.Font, FontStyle.Bold);
 
+            _toggleServerItem = new ToolStripMenuItem("Stop Local Server", null, (s, e) => ToggleServer());
+
             menu.Items.Add(openItem);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(new ToolStripMenuItem("Copy LAN Link (" + lanUrl + ")", null, (s, e) => CopyLanLink()));
+            menu.Items.Add(new ToolStripMenuItem("Copy LAN Link (" + _lanUrl + ")", null, (s, e) => CopyLanLink()));
             menu.Items.Add(new ToolStripMenuItem("Open Data Folder", null, (s, e) => OpenFolder(_dataDir)));
             menu.Items.Add(new ToolStripMenuItem("View Server Log", null, (s, e) => OpenLogFile()));
             menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(_toggleServerItem);
             menu.Items.Add(new ToolStripMenuItem("Restart Local Server", null, (s, e) => RestartServer()));
             menu.Items.Add(new ToolStripMenuItem("Exit Hosila PMS", null, (s, e) => ExitApplication()));
+
+            menu.Opening += (s, e) => UpdateServerStatusUi();
 
             _trayIcon = new NotifyIcon
             {
                 Icon = appIcon,
-                Text = "Hosila PMS — Local Host (" + lanUrl + ")",
+                Text = "Hosila PMS — Local Host (" + _lanUrl + ")",
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -161,11 +179,12 @@ namespace HosilaPMS
                 return false;
             }
 
+            UpdateServerStatusUi();
             OpenUi();
             _trayIcon.ShowBalloonTip(
                 4000,
                 "Hosila PMS is Running",
-                "Other LAN workstations can connect at " + GetPrimaryLanUrl(_port),
+                "Other LAN workstations can connect at " + _lanUrl,
                 ToolTipIcon.Info
             );
             return true;
@@ -173,7 +192,7 @@ namespace HosilaPMS
 
         private bool StartServerProcess()
         {
-            if (IsPortOpen(_port))
+            if (IsHosilaServerHealthy(_port) || IsPortOpen(_port))
             {
                 return true;
             }
@@ -252,20 +271,102 @@ namespace HosilaPMS
 
         private void StopServerProcess()
         {
-            if (_serverProc == null) return;
+            if (_serverProc != null)
+            {
+                try
+                {
+                    if (!_serverProc.HasExited)
+                    {
+                        _serverProc.Kill();
+                        _serverProc.WaitForExit(3000);
+                    }
+                }
+                catch { }
+                finally
+                {
+                    try { _serverProc.Dispose(); } catch { }
+                    _serverProc = null;
+                }
+            }
+
+            string pidFile = Path.Combine(_dataDir, "server.pid");
+            if (File.Exists(pidFile))
+            {
+                try
+                {
+                    string rawPid = File.ReadAllText(pidFile).Trim();
+                    int pid;
+                    if (int.TryParse(rawPid, out pid) && pid > 0)
+                    {
+                        try
+                        {
+                            using (var proc = Process.GetProcessById(pid))
+                            {
+                                if (proc != null && !proc.HasExited && proc.ProcessName.Equals("node", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    proc.Kill();
+                                    proc.WaitForExit(3000);
+                                }
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+                try { File.Delete(pidFile); } catch { }
+            }
+
             try
             {
-                if (!_serverProc.HasExited)
+                string baseLower = _baseDir.ToLowerInvariant();
+                foreach (Process p in Process.GetProcessesByName("node"))
                 {
-                    _serverProc.Kill();
-                    _serverProc.WaitForExit(3000);
+                    try
+                    {
+                        string exePath = p.MainModule != null ? p.MainModule.FileName : "";
+                        if (!string.IsNullOrEmpty(exePath) && exePath.ToLowerInvariant().StartsWith(baseLower))
+                        {
+                            p.Kill();
+                            p.WaitForExit(3000);
+                        }
+                    }
+                    catch { }
                 }
             }
             catch { }
-            finally
+        }
+
+        private bool IsServerRunning()
+        {
+            if (_serverProc != null && !_serverProc.HasExited) return true;
+            return IsPortOpen(_port);
+        }
+
+        private void UpdateServerStatusUi()
+        {
+            bool running = IsServerRunning();
+            _toggleServerItem.Text = running ? "Stop Local Server" : "Start Local Server";
+            string rawText = running
+                ? "Hosila PMS — Running (" + _lanUrl + ")"
+                : "Hosila PMS — Server Stopped";
+            _trayIcon.Text = rawText.Length > 63 ? rawText.Substring(0, 63) : rawText;
+        }
+
+        private void ToggleServer()
+        {
+            if (IsServerRunning())
             {
-                try { _serverProc.Dispose(); } catch { }
-                _serverProc = null;
+                StopServerProcess();
+                UpdateServerStatusUi();
+                _trayIcon.ShowBalloonTip(3000, "Hosila PMS", "Local server and LAN sync stopped.", ToolTipIcon.Info);
+            }
+            else
+            {
+                if (StartServerProcess())
+                {
+                    UpdateServerStatusUi();
+                    _trayIcon.ShowBalloonTip(3000, "Hosila PMS", "Local server started on " + _lanUrl, ToolTipIcon.Info);
+                }
             }
         }
 
@@ -275,6 +376,7 @@ namespace HosilaPMS
             Thread.Sleep(300);
             if (StartServerProcess())
             {
+                UpdateServerStatusUi();
                 _trayIcon.ShowBalloonTip(3000, "Hosila PMS", "Local server restarted.", ToolTipIcon.Info);
             }
         }
@@ -402,10 +504,29 @@ namespace HosilaPMS
                 using (var client = new TcpClient())
                 {
                     var result = client.BeginConnect("127.0.0.1", port, null, null);
-                    bool success = result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(150));
+                    bool success = result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(1000));
                     if (!success) return false;
                     client.EndConnect(result);
                     return true;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsHosilaServerHealthy(int port)
+        {
+            try
+            {
+                var req = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/health");
+                req.Method = "GET";
+                req.Timeout = 1500;
+                req.ReadWriteTimeout = 1500;
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                {
+                    return resp.StatusCode == HttpStatusCode.OK;
                 }
             }
             catch

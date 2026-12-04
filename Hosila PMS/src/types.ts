@@ -57,6 +57,7 @@ export interface AuthStatusResponse {
   needsSetup: boolean;
   hotelName: string;
   hotelLogoUrl: string;
+  isHostLocal?: boolean;
   license?: LicenseStatus;
   staffDirectory: Array<{
     username: string;
@@ -125,6 +126,7 @@ export interface HotelSettings {
   tax_applies_to: TaxAppliesTo;
   tax_rules: TaxRule[];
   pos_enabled: number;
+  lan_sync_enabled?: number;
   email_enabled: number;
   email_on_reservation: number;
   email_on_checkin: number;
@@ -319,15 +321,19 @@ export interface SplitPaymentLeg {
 
 export interface MenuItem {
   id: number;
+  item_code?: string;
   name: string;
   category: string;
+  unit?: string;
   price: number;
   available: number;
   description: string;
 }
 
 export interface PosOrderItem {
+  item_code?: string;
   name: string;
+  unit?: string;
   qty: number;
   price: number;
 }
@@ -393,6 +399,7 @@ export interface NetworkInfo {
   databaseFile: string;
   resendConfigured: boolean;
   emailEnabled: boolean;
+  lanSyncEnabled?: boolean;
   connectedStations: ConnectedStation[];
 }
 
@@ -773,4 +780,37 @@ export interface PaginatedGuestsResponse {
   total: number;
   page: number;
   pageSize: number;
+}
+
+export interface RestaurantSaleRow {
+  itemCode: string;
+  item: string;
+  unit: string;
+  unitPrice: number;
+  unitsSold: number;
+  totalAmount: number;
+}
+
+export interface RoomSaleRow {
+  room: string;
+  category: string;
+  rackRate: number;
+  rateSold: number;
+  unitsSold: number;
+  totalSales: number;
+}
+
+export interface SalesReportResponse {
+  fromDate: string;
+  toDate: string;
+  restaurantSales: RestaurantSaleRow[];
+  restaurantTotals: {
+    unitsSold: number;
+    totalAmount: number;
+  };
+  roomSales: RoomSaleRow[];
+  roomTotals: {
+    unitsSold: number;
+    totalSales: number;
+  };
 }
