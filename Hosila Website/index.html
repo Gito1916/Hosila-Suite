@@ -181,11 +181,7 @@
   <canvas class="hero-field-canvas" data-hero-field aria-hidden="true"></canvas>
   <div class="container hero-grid">
     <div class="hero-copy" data-hero-copy>
-      <div class="eyebrow">
-        <span class="accent-dot accent-dot-live"></span>
-        <span>Hosila Hospitality Suite</span>
-      </div>
-      <h1 class="display-xl" style="margin-block-start:1rem;">
+      <h1 class="display-xl">
         Business software.<br />
         Without the complexity.
       </h1>
@@ -227,9 +223,8 @@
   <div class="container" style="display:grid;gap:2rem;">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem;">
       <div style="max-inline-size:40rem;display:grid;gap:0.65rem;">
-        <div class="eyebrow"><span class="accent-dot"></span><span>Inside the Software</span></div>
         <h2 class="heading-lg">Designed to feel clear at midnight and at noon.</h2>
-        <p>Actual screens from Hosila PMS and Hosila IMS in Dark and Light modes.</p>
+        <p>Actual screens from Hosila PMS and Hosila IMS. Drag, swipe, or click any screen behind to bring it forward.</p>
       </div>
       <div class="segmented" role="tablist" aria-label="Choose Hosila application">
         <button type="button" role="tab" class="segmented-btn is-active" aria-selected="true" data-showcase-app="pms">
@@ -241,18 +236,12 @@
       </div>
     </div>
 
-    <div data-showcase-panel="pms" style="display:grid;gap:1.25rem;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div class="segmented" role="tablist" aria-label="Hosila PMS views">
-          <button type="button" class="segmented-btn is-active" data-view-tab="pms:room-board">Room Board</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:reservations">Booking Chart</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:dashboard">Front Desk</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:pos">Hotel Restaurant</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:finance">Daily Accounts</button>
-        </div>
-        <a href="/products/pms" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila PMS</span><span class="hosila-icon" data-name="arrow-right" style="width:15px;height:15px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arrow-shaft"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></g></svg></span></a>
-      </div>
-      <div data-view-pane="pms:room-board"><div class="window-stage">
+    <div data-showcase-panel="pms">
+      <div class="carousel-3d" data-carousel-3d tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hosila PMS screenshots">
+        <div class="carousel-3d-viewport" data-c3d-viewport>
+          <div class="carousel-3d-stage" data-c3d-stage>
+            <div class="carousel-3d-slide is-center" data-c3d-slide="0" data-slide-label="Room Board">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -286,8 +275,10 @@
     <img src="/mockups/pms-room-board-light-2x.webp" alt="Hosila PMS Room Board showing clean, occupied, dirty, and maintenance rooms (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/pms-room-board-dark-2x.webp" alt="Hosila PMS Room Board showing clean, occupied, dirty, and maintenance rooms (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="pms:reservations" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="1" data-slide-label="Booking Chart">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -301,11 +292,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/pms-reservations-light-1x.webp 1x, /mockups/pms-reservations-light-2x.webp 2x" />
-        <img src="/mockups/pms-reservations-light-1x.webp" alt="Hosila PMS horizontal Room by Date reservations chart (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-reservations-light-1x.webp" alt="Hosila PMS horizontal Room by Date reservations chart (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/pms-reservations-dark-1x.webp 1x, /mockups/pms-reservations-dark-2x.webp 2x" />
-        <img src="/mockups/pms-reservations-dark-1x.webp" alt="Hosila PMS horizontal Room by Date reservations chart (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-reservations-dark-1x.webp" alt="Hosila PMS horizontal Room by Date reservations chart (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -321,8 +312,10 @@
     <img src="/mockups/pms-reservations-light-2x.webp" alt="Hosila PMS horizontal Room by Date reservations chart (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/pms-reservations-dark-2x.webp" alt="Hosila PMS horizontal Room by Date reservations chart (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="pms:dashboard" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="2" data-slide-label="Front Desk">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -336,11 +329,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/pms-dashboard-light-1x.webp 1x, /mockups/pms-dashboard-light-2x.webp 2x" />
-        <img src="/mockups/pms-dashboard-light-1x.webp" alt="Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-dashboard-light-1x.webp" alt="Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/pms-dashboard-dark-1x.webp 1x, /mockups/pms-dashboard-dark-2x.webp 2x" />
-        <img src="/mockups/pms-dashboard-dark-1x.webp" alt="Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-dashboard-dark-1x.webp" alt="Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -356,8 +349,10 @@
     <img src="/mockups/pms-dashboard-light-2x.webp" alt="Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/pms-dashboard-dark-2x.webp" alt="Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="pms:pos" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="3" data-slide-label="Hotel Restaurant">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -371,11 +366,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/pms-pos-light-1x.webp 1x, /mockups/pms-pos-light-2x.webp 2x" />
-        <img src="/mockups/pms-pos-light-1x.webp" alt="Hosila PMS hotel restaurant billing and room service bill posting (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-pos-light-1x.webp" alt="Hosila PMS hotel restaurant billing and room service bill posting (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/pms-pos-dark-1x.webp 1x, /mockups/pms-pos-dark-2x.webp 2x" />
-        <img src="/mockups/pms-pos-dark-1x.webp" alt="Hosila PMS hotel restaurant billing and room service bill posting (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-pos-dark-1x.webp" alt="Hosila PMS hotel restaurant billing and room service bill posting (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -391,8 +386,10 @@
     <img src="/mockups/pms-pos-light-2x.webp" alt="Hosila PMS hotel restaurant billing and room service bill posting (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/pms-pos-dark-2x.webp" alt="Hosila PMS hotel restaurant billing and room service bill posting (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="pms:finance" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="4" data-slide-label="Daily Accounts">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -406,11 +403,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/pms-finance-light-1x.webp 1x, /mockups/pms-finance-light-2x.webp 2x" />
-        <img src="/mockups/pms-finance-light-1x.webp" alt="Hosila PMS Finance overview and accounting records (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-finance-light-1x.webp" alt="Hosila PMS Finance overview and accounting records (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/pms-finance-dark-1x.webp 1x, /mockups/pms-finance-dark-2x.webp 2x" />
-        <img src="/mockups/pms-finance-dark-1x.webp" alt="Hosila PMS Finance overview and accounting records (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/pms-finance-dark-1x.webp" alt="Hosila PMS Finance overview and accounting records (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -426,21 +423,39 @@
     <img src="/mockups/pms-finance-light-2x.webp" alt="Hosila PMS Finance overview and accounting records (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/pms-finance-dark-2x.webp" alt="Hosila PMS Finance overview and accounting records (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
+</dialog>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-bar">
+          <div class="carousel-3d-controls">
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-prev aria-label="Previous screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div class="carousel-3d-caption" data-c3d-caption>Room Board · 1 / 5</div>
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-next aria-label="Next screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div class="carousel-3d-dots" role="tablist" aria-label="Hosila PMS slides">
+            <button type="button" class="carousel-3d-dot is-active" data-c3d-dot="0" aria-label="Show Room Board" aria-selected="true"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="1" aria-label="Show Booking Chart" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="2" aria-label="Show Front Desk" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="3" aria-label="Show Hotel Restaurant" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="4" aria-label="Show Daily Accounts" aria-selected="false"></button>
+          </div>
+          <a href="/products/pms" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila PMS</span><span class="hosila-icon" data-name="arrow-right" style="width:15px;height:15px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arrow-shaft"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></g></svg></span></a>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-c3d-status>Room Board, slide 1 of 5</div>
+      </div>
     </div>
 
-    <div data-showcase-panel="ims" hidden style="display:grid;gap:1.25rem;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div class="segmented" role="tablist" aria-label="Hosila IMS views">
-          <button type="button" class="segmented-btn is-active" data-view-tab="ims:dashboard">Store Overview</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:inventory">Stock Catalog</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:collection">Issue Stock</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:procurement">Market Purchasing</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:reports">Weekly Stock Sheet</button>
-        </div>
-        <a href="/products/ims" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila IMS</span><span class="hosila-icon" data-name="arrow-right" style="width:15px;height:15px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arrow-shaft"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></g></svg></span></a>
-      </div>
-      <div data-view-pane="ims:dashboard"><div class="window-stage">
+    <div data-showcase-panel="ims" hidden>
+      <div class="carousel-3d" data-carousel-3d tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hosila IMS screenshots">
+        <div class="carousel-3d-viewport" data-c3d-viewport>
+          <div class="carousel-3d-stage" data-c3d-stage>
+            <div class="carousel-3d-slide is-center" data-c3d-slide="0" data-slide-label="Store Overview">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -454,11 +469,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/ims-dashboard-light-1x.webp 1x, /mockups/ims-dashboard-light-2x.webp 2x" />
-        <img src="/mockups/ims-dashboard-light-1x.webp" alt="Hosila IMS Dashboard displaying total store value and 14-day stock usage (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-dashboard-light-1x.webp" alt="Hosila IMS Dashboard displaying total store value and 14-day stock usage (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/ims-dashboard-dark-1x.webp 1x, /mockups/ims-dashboard-dark-2x.webp 2x" />
-        <img src="/mockups/ims-dashboard-dark-1x.webp" alt="Hosila IMS Dashboard displaying total store value and 14-day stock usage (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-dashboard-dark-1x.webp" alt="Hosila IMS Dashboard displaying total store value and 14-day stock usage (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -474,8 +489,10 @@
     <img src="/mockups/ims-dashboard-light-2x.webp" alt="Hosila IMS Dashboard displaying total store value and 14-day stock usage (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/ims-dashboard-dark-2x.webp" alt="Hosila IMS Dashboard displaying total store value and 14-day stock usage (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="ims:inventory" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="1" data-slide-label="Stock Catalog">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -489,11 +506,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/ims-inventory-light-1x.webp 1x, /mockups/ims-inventory-light-2x.webp 2x" />
-        <img src="/mockups/ims-inventory-light-1x.webp" alt="Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-inventory-light-1x.webp" alt="Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/ims-inventory-dark-1x.webp 1x, /mockups/ims-inventory-dark-2x.webp 2x" />
-        <img src="/mockups/ims-inventory-dark-1x.webp" alt="Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-inventory-dark-1x.webp" alt="Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -509,8 +526,10 @@
     <img src="/mockups/ims-inventory-light-2x.webp" alt="Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/ims-inventory-dark-2x.webp" alt="Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="ims:collection" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="2" data-slide-label="Issue Stock">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -524,11 +543,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/ims-collection-light-1x.webp 1x, /mockups/ims-collection-light-2x.webp 2x" />
-        <img src="/mockups/ims-collection-light-1x.webp" alt="Hosila IMS Stock Collection counter screen (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-collection-light-1x.webp" alt="Hosila IMS Stock Collection counter screen (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/ims-collection-dark-1x.webp 1x, /mockups/ims-collection-dark-2x.webp 2x" />
-        <img src="/mockups/ims-collection-dark-1x.webp" alt="Hosila IMS Stock Collection counter screen (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-collection-dark-1x.webp" alt="Hosila IMS Stock Collection counter screen (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -544,8 +563,10 @@
     <img src="/mockups/ims-collection-light-2x.webp" alt="Hosila IMS Stock Collection counter screen (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/ims-collection-dark-2x.webp" alt="Hosila IMS Stock Collection counter screen (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="ims:procurement" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="3" data-slide-label="Market Purchasing">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -559,11 +580,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/ims-procurement-light-1x.webp 1x, /mockups/ims-procurement-light-2x.webp 2x" />
-        <img src="/mockups/ims-procurement-light-1x.webp" alt="Hosila IMS Procurement list builder and market Excel import (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-procurement-light-1x.webp" alt="Hosila IMS Procurement list builder and market Excel import (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/ims-procurement-dark-1x.webp 1x, /mockups/ims-procurement-dark-2x.webp 2x" />
-        <img src="/mockups/ims-procurement-dark-1x.webp" alt="Hosila IMS Procurement list builder and market Excel import (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-procurement-dark-1x.webp" alt="Hosila IMS Procurement list builder and market Excel import (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -579,8 +600,10 @@
     <img src="/mockups/ims-procurement-light-2x.webp" alt="Hosila IMS Procurement list builder and market Excel import (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/ims-procurement-dark-2x.webp" alt="Hosila IMS Procurement list builder and market Excel import (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
-      <div data-view-pane="ims:reports" hidden><div class="window-stage">
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="4" data-slide-label="Weekly Stock Sheet">
+              <div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">
       <div class="window-dots" aria-hidden="true">
@@ -594,11 +617,11 @@
     <div class="window-viewport">
       <picture class="theme-img-light">
         <source type="image/webp" srcset="/mockups/ims-reports-light-1x.webp 1x, /mockups/ims-reports-light-2x.webp 2x" />
-        <img src="/mockups/ims-reports-light-1x.webp" alt="Hosila IMS Weekly Stock Sheet valuation report (Light Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-reports-light-1x.webp" alt="Hosila IMS Weekly Stock Sheet valuation report (Light Mode)" width="1440" height="900" loading="eager" />
       </picture>
       <picture class="theme-img-dark">
         <source type="image/webp" srcset="/mockups/ims-reports-dark-1x.webp 1x, /mockups/ims-reports-dark-2x.webp 2x" />
-        <img src="/mockups/ims-reports-dark-1x.webp" alt="Hosila IMS Weekly Stock Sheet valuation report (Dark Mode)" width="1440" height="900" loading="lazy" />
+        <img src="/mockups/ims-reports-dark-1x.webp" alt="Hosila IMS Weekly Stock Sheet valuation report (Dark Mode)" width="1440" height="900" loading="eager" />
       </picture>
     </div>
   </div>
@@ -614,7 +637,31 @@
     <img src="/mockups/ims-reports-light-2x.webp" alt="Hosila IMS Weekly Stock Sheet valuation report (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
     <img src="/mockups/ims-reports-dark-2x.webp" alt="Hosila IMS Weekly Stock Sheet valuation report (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
   </div>
-</dialog></div>
+</dialog>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-bar">
+          <div class="carousel-3d-controls">
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-prev aria-label="Previous screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div class="carousel-3d-caption" data-c3d-caption>Store Overview · 1 / 5</div>
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-next aria-label="Next screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div class="carousel-3d-dots" role="tablist" aria-label="Hosila IMS slides">
+            <button type="button" class="carousel-3d-dot is-active" data-c3d-dot="0" aria-label="Show Store Overview" aria-selected="true"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="1" aria-label="Show Stock Catalog" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="2" aria-label="Show Issue Stock" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="3" aria-label="Show Market Purchasing" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="4" aria-label="Show Weekly Stock Sheet" aria-selected="false"></button>
+          </div>
+          <a href="/products/ims" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila IMS</span><span class="hosila-icon" data-name="arrow-right" style="width:15px;height:15px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arrow-shaft"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></g></svg></span></a>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-c3d-status>Store Overview, slide 1 of 5</div>
+      </div>
     </div>
   </div>
 </section>
@@ -622,7 +669,6 @@
 <section class="section section-bordered content-deferred">
   <div class="container" style="display:grid;gap:2.25rem;">
     <div style="max-inline-size:40rem;display:grid;gap:0.65rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Why Hosila</span></div>
       <h2 class="heading-lg">Reliable at the front desk. Clear in the back office.</h2>
     </div>
     <div class="proof-grid" data-stagger-group data-animate-in>
@@ -667,8 +713,7 @@
   <div style="display:grid;gap:1.5rem;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
       <div>
-        <div class="eyebrow"><span class="accent-dot"></span><span>The Hosila Suite</span></div>
-        <h3 class="heading-md" style="margin-block-start:0.4rem;">Three focused applications. Built to stay calm on busy days.</h3>
+        <h3 class="heading-md">Three focused applications. Built to stay calm on busy days.</h3>
       </div>
       <a href="/products/compare" class="btn btn-secondary btn-sm icon-trigger">
         <span>Compare capabilities</span>
@@ -717,7 +762,6 @@
 <section class="section section-bordered content-deferred">
   <div class="container" style="display:grid;gap:2.25rem;">
     <div style="max-inline-size:38rem;display:grid;gap:0.65rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Built For Busy Shifts</span></div>
       <h2 class="heading-lg">Faster work across every department.</h2>
     </div>
     <div class="workflows-grid" data-stagger-group data-animate-in>

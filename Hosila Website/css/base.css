@@ -159,6 +159,10 @@ kbd,
   margin-inline: auto;
 }
 
+.container > * {
+  min-inline-size: 0;
+}
+
 @media (max-width: 640px) {
   .container {
     inline-size: calc(100% - 2rem);
@@ -191,18 +195,6 @@ kbd,
 .content-deferred {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent-ink);
 }
 
 .accent-dot {

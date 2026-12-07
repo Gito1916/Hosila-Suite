@@ -133,11 +133,7 @@ function buildHomepage(pmsRel, imsRel) {
   <canvas class="hero-field-canvas" data-hero-field aria-hidden="true"></canvas>
   <div class="container hero-grid">
     <div class="hero-copy" data-hero-copy>
-      <div class="eyebrow">
-        <span class="accent-dot accent-dot-live"></span>
-        <span>Hosila Hospitality Suite</span>
-      </div>
-      <h1 class="display-xl" style="margin-block-start:1rem;">
+      <h1 class="display-xl">
         Business software.<br />
         Without the complexity.
       </h1>
@@ -180,8 +176,7 @@ function buildHomepage(pmsRel, imsRel) {
   <div style="display:grid;gap:1.5rem;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
       <div>
-        <div class="eyebrow"><span class="accent-dot"></span><span>The Hosila Suite</span></div>
-        <h3 class="heading-md" style="margin-block-start:0.4rem;">Three focused applications. Built to stay calm on busy days.</h3>
+        <h3 class="heading-md">Three focused applications. Built to stay calm on busy days.</h3>
       </div>
       <a href="/products/compare" class="btn btn-secondary btn-sm icon-trigger">
         <span>Compare capabilities</span>
@@ -231,9 +226,8 @@ function buildHomepage(pmsRel, imsRel) {
   <div class="container" style="display:grid;gap:2rem;">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem;">
       <div style="max-inline-size:40rem;display:grid;gap:0.65rem;">
-        <div class="eyebrow"><span class="accent-dot"></span><span>Inside the Software</span></div>
         <h2 class="heading-lg">Designed to feel clear at midnight and at noon.</h2>
-        <p>Actual screens from Hosila PMS and Hosila IMS in Dark and Light modes.</p>
+        <p>Actual screens from Hosila PMS and Hosila IMS. Drag, swipe, or click any screen behind to bring it forward.</p>
       </div>
       <div class="segmented" role="tablist" aria-label="Choose Hosila application">
         <button type="button" role="tab" class="segmented-btn is-active" aria-selected="true" data-showcase-app="pms">
@@ -245,40 +239,92 @@ function buildHomepage(pmsRel, imsRel) {
       </div>
     </div>
 
-    <div data-showcase-panel="pms" style="display:grid;gap:1.25rem;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div class="segmented" role="tablist" aria-label="Hosila PMS views">
-          <button type="button" class="segmented-btn is-active" data-view-tab="pms:room-board">Room Board</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:reservations">Booking Chart</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:dashboard">Front Desk</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:pos">Hotel Restaurant</button>
-          <button type="button" class="segmented-btn" data-view-tab="pms:finance">Daily Accounts</button>
+    <div data-showcase-panel="pms">
+      <div class="carousel-3d" data-carousel-3d tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hosila PMS screenshots">
+        <div class="carousel-3d-viewport" data-c3d-viewport>
+          <div class="carousel-3d-stage" data-c3d-stage>
+            <div class="carousel-3d-slide is-center" data-c3d-slide="0" data-slide-label="Room Board">
+              ${appWindowFrame({ baseName: 'pms-room-board', title: 'Hosila PMS · Live Room Board', alt: 'Hosila PMS Room Board showing clean, occupied, dirty, and maintenance rooms', eager: true, priority: true })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="1" data-slide-label="Booking Chart">
+              ${appWindowFrame({ baseName: 'pms-reservations', title: 'Hosila PMS · 14-Day Reservation Chart', alt: 'Hosila PMS horizontal Room by Date reservations chart', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="2" data-slide-label="Front Desk">
+              ${appWindowFrame({ baseName: 'pms-dashboard', title: 'Hosila PMS · Front Desk Overview', alt: 'Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="3" data-slide-label="Hotel Restaurant">
+              ${appWindowFrame({ baseName: 'pms-pos', title: 'Hosila PMS · Integrated Restaurant Billing', alt: 'Hosila PMS hotel restaurant billing and room service bill posting', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="4" data-slide-label="Daily Accounts">
+              ${appWindowFrame({ baseName: 'pms-finance', title: 'Hosila PMS · Revenue & Daily Accounts', alt: 'Hosila PMS Finance overview and accounting records', eager: true, priority: false })}
+            </div>
+          </div>
         </div>
-        <a href="/products/pms" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila PMS</span>${icon('arrow-right', 15)}</a>
+        <div class="carousel-3d-bar">
+          <div class="carousel-3d-controls">
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-prev aria-label="Previous screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div class="carousel-3d-caption" data-c3d-caption>Room Board · 1 / 5</div>
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-next aria-label="Next screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div class="carousel-3d-dots" role="tablist" aria-label="Hosila PMS slides">
+            <button type="button" class="carousel-3d-dot is-active" data-c3d-dot="0" aria-label="Show Room Board" aria-selected="true"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="1" aria-label="Show Booking Chart" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="2" aria-label="Show Front Desk" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="3" aria-label="Show Hotel Restaurant" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="4" aria-label="Show Daily Accounts" aria-selected="false"></button>
+          </div>
+          <a href="/products/pms" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila PMS</span>${icon('arrow-right', 15)}</a>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-c3d-status>Room Board, slide 1 of 5</div>
       </div>
-      <div data-view-pane="pms:room-board">${appWindowFrame({ baseName: 'pms-room-board', title: 'Hosila PMS · Live Room Board', alt: 'Hosila PMS Room Board showing clean, occupied, dirty, and maintenance rooms', eager: true })}</div>
-      <div data-view-pane="pms:reservations" hidden>${appWindowFrame({ baseName: 'pms-reservations', title: 'Hosila PMS · 14-Day Reservation Chart', alt: 'Hosila PMS horizontal Room by Date reservations chart' })}</div>
-      <div data-view-pane="pms:dashboard" hidden>${appWindowFrame({ baseName: 'pms-dashboard', title: 'Hosila PMS · Front Desk Overview', alt: 'Hosila PMS Front Desk Dashboard with arrivals, departures, and occupancy' })}</div>
-      <div data-view-pane="pms:pos" hidden>${appWindowFrame({ baseName: 'pms-pos', title: 'Hosila PMS · Integrated Restaurant Billing', alt: 'Hosila PMS hotel restaurant billing and room service bill posting' })}</div>
-      <div data-view-pane="pms:finance" hidden>${appWindowFrame({ baseName: 'pms-finance', title: 'Hosila PMS · Revenue & Daily Accounts', alt: 'Hosila PMS Finance overview and accounting records' })}</div>
     </div>
 
-    <div data-showcase-panel="ims" hidden style="display:grid;gap:1.25rem;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div class="segmented" role="tablist" aria-label="Hosila IMS views">
-          <button type="button" class="segmented-btn is-active" data-view-tab="ims:dashboard">Store Overview</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:inventory">Stock Catalog</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:collection">Issue Stock</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:procurement">Market Purchasing</button>
-          <button type="button" class="segmented-btn" data-view-tab="ims:reports">Weekly Stock Sheet</button>
+    <div data-showcase-panel="ims" hidden>
+      <div class="carousel-3d" data-carousel-3d tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hosila IMS screenshots">
+        <div class="carousel-3d-viewport" data-c3d-viewport>
+          <div class="carousel-3d-stage" data-c3d-stage>
+            <div class="carousel-3d-slide is-center" data-c3d-slide="0" data-slide-label="Store Overview">
+              ${appWindowFrame({ baseName: 'ims-dashboard', title: 'Hosila IMS · Store Value & Stock Movement', alt: 'Hosila IMS Dashboard displaying total store value and 14-day stock usage', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="1" data-slide-label="Stock Catalog">
+              ${appWindowFrame({ baseName: 'ims-inventory', title: 'Hosila IMS · Department Stock Catalog', alt: 'Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="2" data-slide-label="Issue Stock">
+              ${appWindowFrame({ baseName: 'ims-collection', title: 'Hosila IMS · Fast Counter Stock Issue', alt: 'Hosila IMS Stock Collection counter screen', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="3" data-slide-label="Market Purchasing">
+              ${appWindowFrame({ baseName: 'ims-procurement', title: 'Hosila IMS · Market List & Restocking', alt: 'Hosila IMS Procurement list builder and market Excel import', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="4" data-slide-label="Weekly Stock Sheet">
+              ${appWindowFrame({ baseName: 'ims-reports', title: 'Hosila IMS · Weekly Stock Sheet Report', alt: 'Hosila IMS Weekly Stock Sheet valuation report', eager: true, priority: false })}
+            </div>
+          </div>
         </div>
-        <a href="/products/ims" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila IMS</span>${icon('arrow-right', 15)}</a>
+        <div class="carousel-3d-bar">
+          <div class="carousel-3d-controls">
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-prev aria-label="Previous screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div class="carousel-3d-caption" data-c3d-caption>Store Overview · 1 / 5</div>
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-next aria-label="Next screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div class="carousel-3d-dots" role="tablist" aria-label="Hosila IMS slides">
+            <button type="button" class="carousel-3d-dot is-active" data-c3d-dot="0" aria-label="Show Store Overview" aria-selected="true"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="1" aria-label="Show Stock Catalog" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="2" aria-label="Show Issue Stock" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="3" aria-label="Show Market Purchasing" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="4" aria-label="Show Weekly Stock Sheet" aria-selected="false"></button>
+          </div>
+          <a href="/products/ims" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila IMS</span>${icon('arrow-right', 15)}</a>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-c3d-status>Store Overview, slide 1 of 5</div>
       </div>
-      <div data-view-pane="ims:dashboard">${appWindowFrame({ baseName: 'ims-dashboard', title: 'Hosila IMS · Store Value & Stock Movement', alt: 'Hosila IMS Dashboard displaying total store value and 14-day stock usage' })}</div>
-      <div data-view-pane="ims:inventory" hidden>${appWindowFrame({ baseName: 'ims-inventory', title: 'Hosila IMS · Department Stock Catalog', alt: 'Hosila IMS Stock Catalog grouped by Kitchen, Bar, Housekeeping, and Protein' })}</div>
-      <div data-view-pane="ims:collection" hidden>${appWindowFrame({ baseName: 'ims-collection', title: 'Hosila IMS · Fast Counter Stock Issue', alt: 'Hosila IMS Stock Collection counter screen' })}</div>
-      <div data-view-pane="ims:procurement" hidden>${appWindowFrame({ baseName: 'ims-procurement', title: 'Hosila IMS · Market List & Restocking', alt: 'Hosila IMS Procurement list builder and market Excel import' })}</div>
-      <div data-view-pane="ims:reports" hidden>${appWindowFrame({ baseName: 'ims-reports', title: 'Hosila IMS · Weekly Stock Sheet Report', alt: 'Hosila IMS Weekly Stock Sheet valuation report' })}</div>
     </div>
   </div>
 </section>
@@ -286,7 +332,6 @@ function buildHomepage(pmsRel, imsRel) {
 <section class="section section-bordered content-deferred">
   <div class="container" style="display:grid;gap:2.25rem;">
     <div style="max-inline-size:40rem;display:grid;gap:0.65rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Why Hosila</span></div>
       <h2 class="heading-lg">Reliable at the front desk. Clear in the back office.</h2>
     </div>
     <div class="proof-grid" data-stagger-group data-animate-in>
@@ -333,7 +378,6 @@ function buildHomepage(pmsRel, imsRel) {
 <section class="section section-bordered content-deferred">
   <div class="container" style="display:grid;gap:2.25rem;">
     <div style="max-inline-size:38rem;display:grid;gap:0.65rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Built For Busy Shifts</span></div>
       <h2 class="heading-lg">Faster work across every department.</h2>
     </div>
     <div class="workflows-grid" data-stagger-group data-animate-in>
@@ -432,7 +476,6 @@ function buildPmsPage(pmsRel) {
 <section class="section section-bordered content-deferred">
   <div class="container" style="display:grid;gap:1.75rem;">
     <div style="max-inline-size:42rem;display:grid;gap:0.55rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Interactive Preview</span></div>
       <h2 class="heading-lg">Housekeeping Check-In Guard.</h2>
       <p>Click any room to see how Hosila PMS blocks check-ins into dirty or maintenance rooms.</p>
     </div>
@@ -592,7 +635,6 @@ function buildImsPage(imsRel) {
 <section class="section section-bordered content-deferred">
   <div class="container" style="display:grid;gap:2rem;">
     <div style="max-inline-size:42rem;display:grid;gap:0.6rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Smart Unit Conversion</span></div>
       <h2 class="heading-lg">Buy in crates or bags. Issue in bottles or kilos.</h2>
       <p>Stock balances stay crystal clear—never showing confusing decimals like <span class="mono">0.33 crate</span>. Slide below to see how Hosila IMS automatically displays bulk crates alongside loose bottles and exact value.</p>
     </div>
@@ -767,7 +809,6 @@ function buildComparePage() {
   const bodyHtml = `<section class="section">
   <div class="container" style="display:grid;gap:2.5rem;">
     <div style="max-inline-size:44rem;display:grid;gap:0.75rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Product Comparison</span></div>
       <h1 class="display-xl" style="font-size:clamp(2.1rem,4.2vw,3.4rem);">Choose the right Hosila application for your business.</h1>
       <p style="font-size:1.08rem;color:var(--ink-80);">Each Hosila product is purpose-built for a specific job—so your front desk, kitchen store, and restaurant counter stay fast and uncluttered.</p>
     </div>
@@ -878,7 +919,6 @@ function buildDownloadsPage(pmsRel, imsRel, allReleases) {
   const bodyHtml = `<section class="section">
   <div class="container" style="display:grid;gap:2.25rem;">
     <div style="max-inline-size:40rem;display:grid;gap:0.75rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Downloads</span></div>
       <h1 class="display-xl" style="font-size:clamp(2.1rem,4.2vw,3.4rem);">Download Hosila for Windows</h1>
       <p style="font-size:1.06rem;color:var(--ink-80);">Includes a 14-day free trial. Compatible with Windows 10 and Windows 11.</p>
     </div>
@@ -970,7 +1010,6 @@ function buildReleasesPage(allReleases) {
   <div class="container" style="display:grid;gap:2.5rem;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.5rem;">
       <div style="max-inline-size:42rem;display:grid;gap:0.75rem;">
-        <div class="eyebrow"><span class="accent-dot"></span><span>Product Updates</span></div>
         <h1 class="display-xl" style="font-size:clamp(2.1rem,4.2vw,3.4rem);">What&rsquo;s New in Hosila</h1>
         <p style="font-size:1.08rem;color:var(--ink-80);">New hospitality workflows, clearer reports, and everyday improvements across Hosila PMS and Hosila IMS.</p>
       </div>
@@ -1062,7 +1101,6 @@ function buildPricingPage() {
   <div class="container" style="display:grid;gap:2.25rem;">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.5rem;">
       <div style="max-inline-size:42rem;display:grid;gap:0.75rem;">
-        <div class="eyebrow"><span class="accent-dot"></span><span>Simple Pricing</span></div>
         <h1 class="display-xl" style="font-size:clamp(2.1rem,4.2vw,3.35rem);">Pay for the product you run. Zero per-staff fees.</h1>
         <p style="font-size:1.08rem;color:var(--ink-80);">Download and test free for 14 days, then contact our sales team to pay and receive your official offline license key. Every plan unlocks <strong>100% of every feature</strong>.</p>
       </div>
@@ -1079,7 +1117,6 @@ function buildPricingPage() {
 
     <div class="card card-elevated" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;">
       <div style="display:grid;gap:0.35rem;max-inline-size:36rem;">
-        <div class="eyebrow"><span class="accent-dot"></span><span>Sales &amp; Support</span></div>
         <h2 class="heading-md">Ready to get licensed?</h2>
         <p style="font-size:0.95rem;">Email us at <strong>Hosilateam@gmail.com</strong> or use our sales form.</p>
       </div>
@@ -1128,7 +1165,6 @@ function buildContactPage() {
   const bodyHtml = `<section class="section">
   <div class="container" style="display:grid;gap:2rem;max-inline-size:62rem;">
     <div style="display:grid;gap:0.65rem;max-inline-size:40rem;">
-      <div class="eyebrow"><span class="accent-dot"></span><span>Sales &amp; Support</span></div>
       <h1 class="display-xl" style="font-size:clamp(2rem,4vw,3.2rem);">Contact Hosila Sales</h1>
       <p style="font-size:1.06rem;color:var(--ink-80);">Email our team to pay for a license, request support, or book a demo.</p>
     </div>

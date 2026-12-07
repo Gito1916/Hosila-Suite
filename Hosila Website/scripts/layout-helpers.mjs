@@ -53,10 +53,10 @@ export function escHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-export function appWindowFrame({ baseName, title, alt, eager = false, caption = '' }) {
+export function appWindowFrame({ baseName, title, alt, eager = false, priority = eager, caption = '' }) {
   const dialogId = `dlg-${baseName.replace(/[^a-z0-9-]/gi, '-')}`;
   const loading = eager ? 'eager' : 'lazy';
-  const fetchPri = eager ? ' fetchpriority="high"' : '';
+  const fetchPri = priority ? ' fetchpriority="high"' : '';
   return `<div class="window-stage">
   <div class="app-window" data-perspective-card>
     <div class="window-chrome">

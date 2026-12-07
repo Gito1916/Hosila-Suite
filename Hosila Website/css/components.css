@@ -708,6 +708,9 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-80);
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1316,4 +1319,151 @@ dialog.hosila-dialog::backdrop {
 :root[data-motion="paused"] dialog.hosila-dialog {
   transition: opacity 150ms ease;
   transform: none !important;
+}
+
+/* ── 3D Coverflow / Depth Carousel (Software Showcase) ───────────────────── */
+.carousel-3d {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.carousel-3d:focus-visible .carousel-3d-viewport {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+
+.carousel-3d-viewport {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding-block: 1.5rem 2.25rem;
+  perspective: 1400px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.carousel-3d-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.carousel-3d-stage {
+  position: relative;
+  display: grid;
+  inline-size: min(46rem, 78%);
+  min-inline-size: 0;
+  margin-inline: auto;
+  transform-style: preserve-3d;
+}
+
+.carousel-3d-slide {
+  grid-area: 1 / 1;
+  position: relative;
+  min-inline-size: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.carousel-3d-slide .window-stage,
+.carousel-3d-slide .app-window {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.carousel-3d-slide .window-stage {
+  perspective: none;
+}
+
+.carousel-3d-slide .app-window {
+  transform: none !important;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.28);
+}
+
+.carousel-3d-slide.is-center .app-window {
+  border-color: var(--mint-40);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.42);
+}
+
+.carousel-3d-slide:not(.is-center) {
+  cursor: pointer;
+}
+
+.carousel-3d-slide:not(.is-center) [data-open-dialog] {
+  pointer-events: none;
+}
+
+.carousel-3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.carousel-3d-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.carousel-3d-btn {
+  min-inline-size: 2.35rem;
+  min-block-size: 2.35rem;
+  padding: 0.4rem;
+}
+
+.carousel-3d-caption {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  min-inline-size: 11.5rem;
+  text-align: center;
+}
+
+.carousel-3d-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.carousel-3d-dot {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--ink-20);
+  cursor: pointer;
+  transition: inline-size 180ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease;
+}
+
+.carousel-3d-dot.is-active {
+  inline-size: 1.45rem;
+  background-color: var(--color-accent);
+}
+
+@media (max-width: 768px) {
+  .carousel-3d-viewport {
+    padding-block: 0.85rem 1.35rem;
+    perspective: 1000px;
+  }
+
+  .carousel-3d-stage {
+    inline-size: 84%;
+  }
+
+  .carousel-3d-bar {
+    justify-content: center;
+  }
+
+  .carousel-3d-caption {
+    min-inline-size: 9.5rem;
+    font-size: 0.8rem;
+  }
 }
