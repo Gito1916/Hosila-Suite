@@ -72,7 +72,7 @@ export function signHosilaKey(body, privateKeyPem) {
   const signingInput = Buffer.from(`HSL1.${payloadB64}`, 'utf8');
   const sig = crypto.sign(null, signingInput, privateKeyPem);
 
-  // Self-verify against the exact public key embedded in Hosila PMS & Hosila IMS
+  // Self-verify against the exact public key embedded in Hosila PMS, Hosila IMS & Hosila POS
   const valid = crypto.verify(null, signingInput, HOSILA_LICENSE_PUBLIC_KEY, sig);
   if (!valid) {
     throw new Error('Server signing key does not match the official Hosila public key.');

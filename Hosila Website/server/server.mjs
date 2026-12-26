@@ -62,6 +62,7 @@ const COMPRESSIBLE_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.xml
 const RELEASE_FILENAMES = {
   'hosila-pms': 'Hosila-PMS-Setup.exe',
   'hosila-ims': 'Hosila-IMS-Setup.exe',
+  'hosila-pos': 'Hosila-POS-Setup.exe',
 };
 
 // Lightweight per-IP rate limiter for download endpoints (60 requests / minute)

@@ -4,8 +4,15 @@
     <title>Hosila Software — Product Updates</title>
     <link>https://hosila.com/releases</link>
     <atom:link href="https://hosila.com/releases/rss.xml" rel="self" type="application/rss+xml" />
-    <description>New hospitality features and updates for Hosila PMS and Hosila IMS.</description>
+    <description>New hospitality and retail features and updates for Hosila PMS, Hosila IMS, and Hosila POS.</description>
     <language>en-us</language>
+    <item>
+      <title>Hosila POS v1.0.0</title>
+      <link>https://hosila.com/releases#pos-1.0.0</link>
+      <guid isPermaLink="true">https://hosila.com/releases#pos-1.0.0</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>First full commercial release of Hosila POS—fast, offline-first point-of-sale for restaurants, bars, lounges, and retail supermarkets with touch open tabs, barcode scanning, weighed labels, and multi-lane LAN checkout.</description>
+    </item>
     <item>
       <title>Hosila PMS v1.1.0</title>
       <link>https://hosila.com/releases#pms-1.1.0</link>

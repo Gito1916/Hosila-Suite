@@ -63,6 +63,13 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Hosila POS (Restaurants & Retail)',
+          items: [
+            { label: 'Modes, Tabs & Barcode Checkout', slug: 'docs/pos/modes-and-checkout' },
+            { label: 'Multi-Lane LAN & Printers', slug: 'docs/pos/multi-lane-and-printers' },
+          ],
+        },
+        {
           label: 'Backups & New PCs',
           items: [
             { label: 'Backups & Moving to a New PC', slug: 'docs/licensing/backups-and-migration' },

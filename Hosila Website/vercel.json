@@ -33,6 +33,11 @@
       "source": "/api/download/hosila-ims",
       "destination": "https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com/hosila-ims/1.0.0/Hosila-IMS-Setup.exe?download=1",
       "permanent": false
+    },
+    {
+      "source": "/api/download/hosila-pos",
+      "destination": "https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com/hosila-pos/1.0.0/Hosila-POS-Setup.exe?download=1",
+      "permanent": false
     }
   ]
 }

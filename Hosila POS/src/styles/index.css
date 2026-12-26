@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-hairline: var(--hairline);
+  --color-fill: var(--fill);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.list-row-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 64px;
+}
+
+.press-feedback {
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+.press-feedback:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sheet-enter {
+  animation: sheetSlideIn 150ms ease-out;
+}
+
+@keyframes sheetSlideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Inputs: 48px, --fill background, no border, 2px solid green focus ring (§8.7) */
+@layer components {
+  .pos-input {
+    height: 48px;
+    width: 100%;
+    padding: 0 14px;
+    border-radius: 10px;
+    background-color: var(--fill);
+    color: var(--ink);
+    border: none;
+    outline: none;
+    font-size: 16px;
+    font-family: inherit;
+  }
+
+  .pos-input::placeholder {
+    color: var(--ink-3);
+  }
+
+  .pos-input:focus {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .pos-input-compact {
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background-color: var(--fill);
+    color: var(--ink);
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .pos-input-compact:focus {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}

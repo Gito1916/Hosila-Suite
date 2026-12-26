@@ -4,8 +4,9 @@ const SALES_EMAIL = 'Hosilateam@gmail.com';
 const PRODUCT_LABELS = {
   'hosila-pms': 'Hosila PMS (Hotel Management)',
   'hosila-ims': 'Hosila IMS (Store & Kitchen Inventory)',
+  'hosila-pos': 'Hosila POS (Restaurants, Bars & Retail)',
   'both': 'Both Hosila PMS & Hosila IMS',
-  'hosila-pos': 'Hosila POS (Early Access)',
+  'suite': 'Multiple / Full Hosila Suite',
 };
 
 const INTENT_LABELS = {
@@ -19,7 +20,7 @@ const INTENT_LABELS = {
 const TERM_LABELS = {
   monthly: 'Monthly Plan',
   yearly: 'Annual Plan (1 Year)',
-  lifetime: 'Lifetime Plan (One-time)',
+  lifetime: 'Lifetime Plan — Holiday Promo (₦250,000 One-time)',
   undecided: 'Not sure yet — advise me',
 };
 
@@ -89,6 +90,9 @@ if (form) {
     ];
     if (intentSelect?.value === 'license' && plan) {
       lines.push(`Preferred Plan: ${plan}`);
+      if (planSelect?.value === 'lifetime') {
+        lines.push('Promo Applied: Hosila Holiday Discount (₦250,000 Lifetime)');
+      }
     }
     if (machine) {
       lines.push(`Computer Machine ID: ${machine}`);

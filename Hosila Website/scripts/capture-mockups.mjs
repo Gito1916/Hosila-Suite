@@ -9,7 +9,8 @@ const WEB_ROOT = path.resolve(__dirname, '..');
 const SUITE_ROOT = path.resolve(WEB_ROOT, '..');
 const PMS_DIR = path.join(SUITE_ROOT, 'Hosila PMS');
 const IMS_DIR = path.join(SUITE_ROOT, 'Hosila IMS');
-const OUT_DIR = path.join(WEB_ROOT, 'public', 'mockups');
+const POS_DIR = path.join(SUITE_ROOT, 'Hosila POS');
+const OUT_DIR = path.join(WEB_ROOT, 'mockups');
 const TMP_DIR = path.join(WEB_ROOT, '.tmp-capture');
 const PMS_DB_DIR = path.join(TMP_DIR, 'pms-db');
 const CHROME_PROFILE = path.join(TMP_DIR, 'chrome-profile');
@@ -17,6 +18,7 @@ const CHROME_EXE = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 const PMS_PORT = 3098;
 const IMS_PORT = 1422;
+const POS_PORT = 1424;
 const CDP_PORT = 9234;
 
 const args = process.argv.slice(2);
@@ -116,6 +118,25 @@ class CDPClient {
       .webp({ quality: 86 })
       .toFile(path.join(OUT_DIR, `${baseName}-1x.webp`));
     console.log(`  [saved] ${baseName} (-1x.webp & -2x.webp)`);
+  }
+
+  async captureOptimizedLightAndDarkMirror(baseName) {
+    const { data } = await this.send('Page.captureScreenshot', {
+      format: 'png',
+      fromSurface: true,
+    });
+    const pngBuf = Buffer.from(data, 'base64');
+    for (const suffix of ['light', 'dark']) {
+      await sharp(pngBuf)
+        .resize(2880, 1800, { fit: 'cover' })
+        .webp({ quality: 88 })
+        .toFile(path.join(OUT_DIR, `${baseName}-${suffix}-2x.webp`));
+      await sharp(pngBuf)
+        .resize(1440, 900, { fit: 'cover' })
+        .webp({ quality: 86 })
+        .toFile(path.join(OUT_DIR, `${baseName}-${suffix}-1x.webp`));
+    }
+    console.log(`  [saved] ${baseName} (-light & -dark mirrored, 1x & 2x .webp)`);
   }
 
   close() {
@@ -536,6 +557,382 @@ async function captureImsViews(cdp, suffix) {
   }
 }
 
+function buildPosPreloadScript() {
+  return `(() => {
+    const nowIso = new Date().toISOString();
+    const today = nowIso.slice(0, 10);
+    const ago = (mins) => new Date(Date.now() - mins * 60000).toISOString();
+
+    const ownerUser = {
+      id: 1, name: 'Amaka Obi', role_id: 1, role_name: 'Owner',
+      can_login: true, active: true,
+      permissions: ['sell', 'tabs', 'void_item', 'discount', 'refund', 'inventory_stock', 'menu_edit', 'finance_reports', 'x_report', 'shifts', 'settings'],
+      created_at: ago(43200),
+    };
+    const staff = [
+      ownerUser,
+      { id: 2, name: 'Tunde Ade', role_id: 2, role_name: 'Cashier', can_login: true, active: true, permissions: ['sell', 'tabs', 'x_report'], created_at: ago(40000) },
+      { id: 3, name: 'Musa Bello', role_id: 3, role_name: 'Waiter', can_login: false, active: true, permissions: [], created_at: ago(40000) },
+      { id: 4, name: 'Grace Eze', role_id: 3, role_name: 'Waiter', can_login: false, active: true, permissions: [], created_at: ago(40000) },
+      { id: 5, name: 'Chidi Nnaji', role_id: 3, role_name: 'Waiter', can_login: false, active: true, permissions: [], created_at: ago(40000) },
+    ];
+    const roles = [
+      { id: 1, name: 'Owner', permissions: ownerUser.permissions },
+      { id: 2, name: 'Cashier', permissions: ['sell', 'tabs', 'x_report'] },
+      { id: 3, name: 'Waiter', permissions: [] },
+    ];
+    const payment_methods = [
+      { id: 1, name: 'Cash', type: 'cash', active: true, sort: 1 },
+      { id: 2, name: 'POS Card', type: 'card', active: true, sort: 2 },
+      { id: 3, name: 'Bank Transfer', type: 'transfer', active: true, sort: 3 },
+    ];
+    const taxes = [
+      { id: 1, name: 'VAT', rate_bp: 750, inclusive: true, active: true },
+    ];
+    const categories = [
+      { id: 1, name: 'Beers & Spirits', type: 'drink', sort: 1, active: true },
+      { id: 2, name: 'Cocktails & Softs', type: 'drink', sort: 2, active: true },
+      { id: 3, name: 'Grill & Mains', type: 'food', sort: 1, active: true },
+      { id: 4, name: 'Starters & Sides', type: 'food', sort: 2, active: true },
+      { id: 5, name: 'Groceries & Drinks', type: 'retail', sort: 1, active: true },
+      { id: 6, name: 'Fresh & Weighed', type: 'retail', sort: 2, active: true },
+    ];
+    const menu_items = [
+      // Drinks
+      { id: 101, category_id: 1, category_name: 'Beers & Spirits', type: 'drink', name: 'Heineken Lager 60cl', sku: 'DRK-001', plu: '', sold_by: 'unit', unit: 'bottle', price: 250000, cost: 140000, track_stock: true, stock_qty: 84, low_stock_at: 24, available: true, sort: 1, barcodes: [{ id: 1, menu_item_id: 101, barcode: '8712000025649', pack_qty: 1, pack_price: null, label: 'Single Bottle' }] },
+      { id: 102, category_id: 1, category_name: 'Beers & Spirits', type: 'drink', name: 'Guinness Stout 60cl', sku: 'DRK-002', plu: '', sold_by: 'unit', unit: 'bottle', price: 250000, cost: 145000, track_stock: true, stock_qty: 52, low_stock_at: 18, available: true, sort: 2, barcodes: [] },
+      { id: 103, category_id: 1, category_name: 'Beers & Spirits', type: 'drink', name: 'Hennessy VS 70cl', sku: 'DRK-003', plu: '', sold_by: 'unit', unit: 'bottle', price: 9500000, cost: 7200000, track_stock: true, stock_qty: 9, low_stock_at: 4, available: true, sort: 3, barcodes: [] },
+      { id: 104, category_id: 2, category_name: 'Cocktails & Softs', type: 'drink', name: 'Chapman Pitcher', sku: 'DRK-004', plu: '', sold_by: 'unit', unit: 'jug', price: 650000, cost: 210000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 4, barcodes: [] },
+      { id: 105, category_id: 2, category_name: 'Cocktails & Softs', type: 'drink', name: 'Long Island Iced Tea', sku: 'DRK-005', plu: '', sold_by: 'unit', unit: 'glass', price: 850000, cost: 320000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 5, barcodes: [] },
+      { id: 106, category_id: 2, category_name: 'Cocktails & Softs', type: 'drink', name: 'Eva Water 75cl', sku: 'DRK-006', plu: '', sold_by: 'unit', unit: 'bottle', price: 80000, cost: 35000, track_stock: true, stock_qty: 12, low_stock_at: 24, available: true, sort: 6, barcodes: [{ id: 2, menu_item_id: 106, barcode: '6154000123457', pack_qty: 1, pack_price: null, label: 'Single' }] },
+      // Food
+      { id: 201, category_id: 3, category_name: 'Grill & Mains', type: 'food', name: 'Smoky Jollof & Grilled Chicken', sku: 'FD-001', plu: '', sold_by: 'unit', unit: 'plate', price: 1150000, cost: 480000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 1, barcodes: [] },
+      { id: 202, category_id: 3, category_name: 'Grill & Mains', type: 'food', name: 'Grilled Croaker & Bole', sku: 'FD-002', plu: '', sold_by: 'unit', unit: 'plate', price: 1850000, cost: 920000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 2, barcodes: [] },
+      { id: 203, category_id: 3, category_name: 'Grill & Mains', type: 'food', name: 'Asun Spicy Peppered Goat', sku: 'FD-003', plu: '', sold_by: 'unit', unit: 'portion', price: 1200000, cost: 580000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 3, barcodes: [] },
+      { id: 204, category_id: 4, category_name: 'Starters & Sides', type: 'food', name: 'Goat Meat Pepper Soup', sku: 'FD-004', plu: '', sold_by: 'unit', unit: 'bowl', price: 950000, cost: 420000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 4, barcodes: [] },
+      { id: 205, category_id: 4, category_name: 'Starters & Sides', type: 'food', name: 'Crispy Yam Fries & Dip', sku: 'FD-005', plu: '', sold_by: 'unit', unit: 'portion', price: 450000, cost: 160000, track_stock: false, stock_qty: 0, low_stock_at: 0, available: true, sort: 5, barcodes: [] },
+      // Retail
+      { id: 301, category_id: 5, category_name: 'Groceries & Drinks', type: 'retail', name: 'Peak Evaporated Milk 160g', sku: 'RET-001', plu: '', sold_by: 'unit', unit: 'tin', price: 115000, cost: 92000, track_stock: true, stock_qty: 146, low_stock_at: 30, available: true, sort: 1, barcodes: [{ id: 10, menu_item_id: 301, barcode: '8716200123456', pack_qty: 1, pack_price: null, label: 'Single Tin' }, { id: 11, menu_item_id: 301, barcode: '8716200123463', pack_qty: 6, pack_price: 660000, label: '6-Pack' }] },
+      { id: 302, category_id: 5, category_name: 'Groceries & Drinks', type: 'retail', name: 'Golden Penny Spaghetti 500g', sku: 'RET-002', plu: '', sold_by: 'unit', unit: 'pack', price: 145000, cost: 118000, track_stock: true, stock_qty: 94, low_stock_at: 20, available: true, sort: 2, barcodes: [{ id: 12, menu_item_id: 302, barcode: '6151100045123', pack_qty: 1, pack_price: null, label: 'Pack' }] },
+      { id: 303, category_id: 5, category_name: 'Groceries & Drinks', type: 'retail', name: 'Kellogg Corn Flakes 500g', sku: 'RET-003', plu: '', sold_by: 'unit', unit: 'box', price: 485000, cost: 390000, track_stock: true, stock_qty: 38, low_stock_at: 10, available: true, sort: 3, barcodes: [{ id: 13, menu_item_id: 303, barcode: '5053827149210', pack_qty: 1, pack_price: null, label: 'Box' }] },
+      { id: 304, category_id: 5, category_name: 'Groceries & Drinks', type: 'retail', name: 'Devon Kings Oil 3L Keg', sku: 'RET-004', plu: '', sold_by: 'unit', unit: 'keg', price: 890000, cost: 760000, track_stock: true, stock_qty: 7, low_stock_at: 10, available: true, sort: 4, barcodes: [{ id: 14, menu_item_id: 304, barcode: '6154000881234', pack_qty: 1, pack_price: null, label: '3L Keg' }] },
+      { id: 305, category_id: 6, category_name: 'Fresh & Weighed', type: 'retail', name: 'Fresh Beef Sirloin Cut', sku: 'WGH-001', plu: '00105', sold_by: 'weight', unit: 'kg', price: 780000, cost: 610000, track_stock: true, stock_qty: 28, low_stock_at: 8, available: true, sort: 5, barcodes: [] },
+      { id: 306, category_id: 6, category_name: 'Fresh & Weighed', type: 'retail', name: 'Red Fuji Apples', sku: 'WGH-002', plu: '00112', sold_by: 'weight', unit: 'kg', price: 540000, cost: 400000, track_stock: true, stock_qty: 19, low_stock_at: 6, available: true, sort: 6, barcodes: [] },
+    ];
+
+    const openTabs = [
+      {
+        id: 501, number: 'POS-0142', kind: 'tab', status: 'open', lane_name: 'Main Till',
+        table_no: 'VIP-2', customer_name: 'Engr. Kolawole', waiter_id: 3, waiter_name: 'Musa Bello',
+        cashier_id: 1, cashier_name: 'Amaka Obi', opened_at: ago(48), settled_at: null,
+        subtotal: 13200000, tax_total: 0, discount_total: 0, discount_reason: '', total: 13200000,
+        tax_lines: [{ name: 'VAT', rate_bp: 750, inclusive: true, amount: 920930 }],
+        item_count: 4, round_count: 2, payment_summary: '',
+      },
+      {
+        id: 502, number: 'POS-0143', kind: 'tab', status: 'open', lane_name: 'Main Till',
+        table_no: '6', customer_name: 'Chisom & Friends', waiter_id: 4, waiter_name: 'Grace Eze',
+        cashier_id: 1, cashier_name: 'Amaka Obi', opened_at: ago(26), settled_at: null,
+        subtotal: 4150000, tax_total: 0, discount_total: 0, discount_reason: '', total: 4150000,
+        tax_lines: [{ name: 'VAT', rate_bp: 750, inclusive: true, amount: 289535 }],
+        item_count: 4, round_count: 1, payment_summary: '',
+      },
+      {
+        id: 503, number: 'POS-0144', kind: 'tab', status: 'open', lane_name: 'Main Till',
+        table_no: 'Bar-4', customer_name: 'Walk-in Guest', waiter_id: 5, waiter_name: 'Chidi Nnaji',
+        cashier_id: 1, cashier_name: 'Amaka Obi', opened_at: ago(11), settled_at: null,
+        subtotal: 1700000, tax_total: 0, discount_total: 0, discount_reason: '', total: 1700000,
+        tax_lines: [{ name: 'VAT', rate_bp: 750, inclusive: true, amount: 118605 }],
+        item_count: 3, round_count: 1, payment_summary: '',
+      },
+    ];
+
+    const tabDetails = {
+      501: {
+        order: openTabs[0],
+        rounds: [
+          {
+            id: 901, round_no: 1, waiter_id: 3, waiter_name: 'Musa Bello',
+            placed_by_id: 1, placed_by_name: 'Amaka Obi', placed_at: ago(48),
+            items: [
+              { id: 1, order_id: 501, round_id: 901, round_no: 1, menu_item_id: 103, name: 'Hennessy VS 70cl', type: 'drink', unit: 'bottle', unit_price: 9500000, qty: 1, line_total: 9500000, notes: 'Ice bucket + 4 glasses', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+              { id: 2, order_id: 501, round_id: 901, round_no: 1, menu_item_id: 202, name: 'Grilled Croaker & Bole', type: 'food', unit: 'plate', unit_price: 1850000, qty: 1, line_total: 1850000, notes: 'Extra pepper sauce', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+            ],
+          },
+          {
+            id: 902, round_no: 2, waiter_id: 3, waiter_name: 'Musa Bello',
+            placed_by_id: 1, placed_by_name: 'Amaka Obi', placed_at: ago(19),
+            items: [
+              { id: 3, order_id: 501, round_id: 902, round_no: 2, menu_item_id: 203, name: 'Asun Spicy Peppered Goat', type: 'food', unit: 'portion', unit_price: 1200000, qty: 1, line_total: 1200000, notes: '', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+              { id: 4, order_id: 501, round_id: 902, round_no: 2, menu_item_id: 104, name: 'Chapman Pitcher', type: 'drink', unit: 'jug', unit_price: 650000, qty: 1, line_total: 650000, notes: 'Less ice', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+            ],
+          },
+        ],
+        payments: [],
+        audit_entries: [],
+      },
+      502: {
+        order: openTabs[1],
+        rounds: [
+          {
+            id: 903, round_no: 1, waiter_id: 4, waiter_name: 'Grace Eze',
+            placed_by_id: 1, placed_by_name: 'Amaka Obi', placed_at: ago(26),
+            items: [
+              { id: 5, order_id: 502, round_id: 903, round_no: 1, menu_item_id: 201, name: 'Smoky Jollof & Grilled Chicken', type: 'food', unit: 'plate', unit_price: 1150000, qty: 2, line_total: 2300000, notes: '', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+              { id: 6, order_id: 502, round_id: 903, round_no: 1, menu_item_id: 105, name: 'Long Island Iced Tea', type: 'drink', unit: 'glass', unit_price: 850000, qty: 1, line_total: 850000, notes: '', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+              { id: 7, order_id: 502, round_id: 903, round_no: 1, menu_item_id: 101, name: 'Heineken Lager 60cl', type: 'drink', unit: 'bottle', unit_price: 250000, qty: 4, line_total: 1000000, notes: 'Chilled', voided: false, void_reason: '', voided_by_name: '', approved_by_name: '' },
+            ],
+          },
+        ],
+        payments: [],
+        audit_entries: [],
+      },
+    };
+
+    const activeShift = {
+      id: 18, lane_name: 'Main Till', opened_by_id: 1, opened_by_name: 'Amaka Obi',
+      opened_at: ago(340), opening_float: 5000000, closed_by_id: null, closed_by_name: '',
+      closed_at: null, counted_cash: null, expected_cash: 31450000, notes: 'Friday day + evening shift',
+    };
+
+    const bootstrap = {
+      setup_completed: true,
+      license: {
+        status: 'active', read_only: false, machine_id: 'HSLA-5DFC-7165-A6C0',
+        trial_available: false, serial: 'POS-2026-8F4C12', license_type: 'commercial',
+        customer_name: 'Palms Lounge & Mart', edition: 'Lifetime License (Full Access)',
+        issued_at: ago(86400), expires_at: null, activated_at: ago(86400),
+        days_remaining: null, message: 'Active Lifetime License (POS-2026-8F4C12).',
+      },
+      settings: {
+        restaurant_name: 'Palms Lounge & Mart',
+        restaurant_address: '24 Admiralty Way, Lekki Phase 1, Lagos',
+        restaurant_phone: '0809 555 0194',
+        business_mode: 'hybrid',
+        currency: 'NGN',
+        lan_server_enabled: '1',
+        lane_name: 'Main Till',
+        idle_auto_lock_minutes: '0',
+      },
+      staff,
+      roles,
+      payment_methods,
+      taxes,
+      categories,
+      menu_items,
+      active_shift: activeShift,
+      failed_print_jobs: [],
+    };
+
+    const salesReport = {
+      date_from: today,
+      date_to: today,
+      drinks: [
+        { item_name: 'Heineken Lager 60cl', category_name: 'Beers & Spirits', item_type: 'drink', unit_price: 250000, units_sold: 46, gross: 11500000, discounts: 0, net: 11500000 },
+        { item_name: 'Hennessy VS 70cl', category_name: 'Beers & Spirits', item_type: 'drink', unit_price: 9500000, units_sold: 2, gross: 19000000, discounts: 0, net: 19000000 },
+        { item_name: 'Chapman Pitcher', category_name: 'Cocktails & Softs', item_type: 'drink', unit_price: 650000, units_sold: 14, gross: 9100000, discounts: 0, net: 9100000 },
+        { item_name: 'Long Island Iced Tea', category_name: 'Cocktails & Softs', item_type: 'drink', unit_price: 850000, units_sold: 11, gross: 9350000, discounts: 0, net: 9350000 },
+      ],
+      food: [
+        { item_name: 'Smoky Jollof & Grilled Chicken', category_name: 'Grill & Mains', item_type: 'food', unit_price: 1150000, units_sold: 22, gross: 25300000, discounts: 0, net: 25300000 },
+        { item_name: 'Grilled Croaker & Bole', category_name: 'Grill & Mains', item_type: 'food', unit_price: 1850000, units_sold: 9, gross: 16650000, discounts: 0, net: 16650000 },
+        { item_name: 'Asun Spicy Peppered Goat', category_name: 'Grill & Mains', item_type: 'food', unit_price: 1200000, units_sold: 12, gross: 14400000, discounts: 0, net: 14400000 },
+      ],
+      retail: [
+        { item_name: 'Peak Evaporated Milk 160g', category_name: 'Groceries & Drinks', item_type: 'retail', unit_price: 115000, units_sold: 38, gross: 4370000, discounts: 0, net: 4370000 },
+        { item_name: 'Devon Kings Oil 3L Keg', category_name: 'Groceries & Drinks', item_type: 'retail', unit_price: 890000, units_sold: 11, gross: 9790000, discounts: 0, net: 9790000 },
+        { item_name: 'Fresh Beef Sirloin Cut', category_name: 'Fresh & Weighed', item_type: 'retail', unit_price: 780000, units_sold: 14, gross: 10920000, discounts: 0, net: 10920000 },
+      ],
+      drinks_subtotal: 48950000,
+      food_subtotal: 56350000,
+      retail_subtotal: 25080000,
+      discount_total: 1200000,
+      tax_total: 9012500,
+      grand_total: 129180000,
+      orders_count: 68,
+      by_payment_method: [
+        { name: 'POS Card', amount: 64800000, count: 31 },
+        { name: 'Bank Transfer', amount: 37930000, count: 18 },
+        { name: 'Cash', amount: 26450000, count: 19 },
+      ],
+      by_waiter: [
+        { name: 'Musa Bello', amount: 52100000, count: 18 },
+        { name: 'Grace Eze', amount: 34800000, count: 15 },
+        { name: 'Chidi Nnaji', amount: 17200000, count: 9 },
+      ],
+      by_lane: [
+        { name: 'Main Till', amount: 88420000, count: 44 },
+        { name: 'Lane 2 (Express)', amount: 40760000, count: 24 },
+      ],
+    };
+
+    const analysisReport = {
+      date_from: today,
+      date_to: today,
+      total_revenue: 129180000,
+      drink_revenue: 48950000,
+      food_revenue: 56350000,
+      orders_count: 68,
+      avg_bill: 1899705,
+      top_drinks: [
+        { name: 'Hennessy VS 70cl', amount: 19000000, count: 2 },
+        { name: 'Heineken Lager 60cl', amount: 11500000, count: 46 },
+        { name: 'Long Island Iced Tea', amount: 9350000, count: 11 },
+        { name: 'Chapman Pitcher', amount: 9100000, count: 14 },
+      ],
+      top_food: [
+        { name: 'Smoky Jollof & Grilled Chicken', amount: 25300000, count: 22 },
+        { name: 'Grilled Croaker & Bole', amount: 16650000, count: 9 },
+        { name: 'Asun Spicy Peppered Goat', amount: 14400000, count: 12 },
+      ],
+      revenue_by_hour: [
+        { name: '10:00', amount: 6200000, count: 5 },
+        { name: '12:00', amount: 18400000, count: 12 },
+        { name: '14:00', amount: 22600000, count: 14 },
+        { name: '16:00', amount: 15800000, count: 9 },
+        { name: '18:00', amount: 28900000, count: 15 },
+        { name: '20:00', amount: 37280000, count: 13 },
+      ],
+      inventory_value_cost: 96420000,
+      inventory_value_retail: 148200000,
+      inventory_consumed_qty: 112,
+      inventory_consumed_cost: 29450000,
+      drink_gross_margin_bp: 5240,
+      voids_count: 1,
+      voids_value: 250000,
+      discounts_total: 1200000,
+    };
+
+    window.__TAURI_INTERNALS__ = {
+      transformCallback: () => 1,
+      metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main' } },
+      invoke: async (cmd, args = {}) => {
+        switch (cmd) {
+          case 'plugin:event|listen': return 1;
+          case 'plugin:event|unlisten': return null;
+          case 'get_bootstrap': return bootstrap;
+          case 'get_current_user': return ownerUser;
+          case 'list_open_tabs': return openTabs;
+          case 'list_held_orders': return [
+            { id: 601, number: 'HLD-0019', kind: 'hold', status: 'open', lane_name: 'Main Till', table_no: '', customer_name: 'Forgot wallet — Basket #1', waiter_id: null, waiter_name: '', cashier_id: 1, cashier_name: 'Amaka Obi', opened_at: ago(8), settled_at: null, subtotal: 1465000, tax_total: 0, discount_total: 0, discount_reason: '', total: 1465000, tax_lines: [], item_count: 3, round_count: 1, payment_summary: '' },
+          ];
+          case 'get_order_detail': return tabDetails[args.orderId] || tabDetails[501];
+          case 'get_sales_report': return salesReport;
+          case 'get_analysis_report': return analysisReport;
+          case 'list_shifts': return [activeShift];
+          case 'get_shift_report': return {
+            report_type: 'X', shift: activeShift, method_totals: salesReport.by_payment_method,
+            cash_sales: 26450000, total_safe_drops: 0, total_payouts: 0, expected_cash: 31450000,
+            counted_cash: null, cash_variance: null, total_sales: 129180000, orders_count: 68,
+            open_tabs_count: 3, voided_items_count: 1, voided_items_value: 250000,
+            discount_total: 1200000, cash_drops: [],
+          };
+          case 'list_suppliers': return [
+            { id: 1, name: 'NB Plc Distributors', phone: '0803 111 2233', notes: 'Weekly crates' },
+            { id: 2, name: 'Lekki Fresh Foods', phone: '0809 444 8811', notes: 'Daily protein & produce' },
+          ];
+          case 'list_stock_movements': return [
+            { id: 1, menu_item_id: 101, item_name: 'Heineken Lager 60cl', unit: 'bottle', qty_delta: 48, kind: 'restock', unit_cost: 140000, supplier_id: 1, supplier_name: 'NB Plc Distributors', ref_order_id: null, ref_order_number: '', reason: '4 Crates received', by_id: 1, by_name: 'Amaka Obi', created_at: ago(210) },
+          ];
+          case 'list_printers': return [{ name: 'XP-80C Thermal 80mm', port: 'USB001', is_default: true }];
+          case 'get_lan_status': return { running: true, port: 4782, local_ips: ['192.168.1.40'] };
+          case 'lookup_barcode': {
+            const code = String(args.code || '').trim();
+            if (code.startsWith('2900105')) {
+              const item = menu_items.find((m) => m.id === 305);
+              return { kind: 'weighed', item, weight_kg: 1.25, computed_price: 975000, barcode: code };
+            }
+            for (const item of menu_items) {
+              const bc = (item.barcodes || []).find((b) => b.barcode === code);
+              if (bc) {
+                const unitPrice = bc.pack_price ? Math.round(bc.pack_price / bc.pack_qty) : item.price;
+                return { kind: 'item', item, barcode_entry: bc, unit_price: unitPrice, qty: bc.pack_qty || 1 };
+              }
+            }
+            return { kind: 'not_found', barcode: code };
+          }
+          default: return [];
+        }
+      },
+    };
+  })();`;
+}
+
+async function capturePosViews(cdp) {
+  const clickNav = async (label) => {
+    await cdp.eval(`(() => {
+      const btn = Array.from(document.querySelectorAll('header nav button')).find((b) => (b.textContent || '').trim().startsWith(${JSON.stringify(label)}));
+      if (btn) btn.click();
+    })()`);
+    await sleep(450);
+  };
+
+  // 1. Retail Barcode Checkout (scan 4 realistic barcodes: 6-pack, weighed beef, oil keg, pasta)
+  await clickNav('Checkout');
+  for (const code of ['8716200123463', '2900105012508', '6154000881234', '6151100045123']) {
+    await cdp.eval(`(() => {
+      const inp = document.querySelector('input[data-barcode-input="true"]');
+      if (!inp) return;
+      inp.focus();
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(inp, ${JSON.stringify(code)});
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await sleep(60);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await sleep(220);
+  }
+  await sleep(350);
+  await cdp.captureOptimizedLightAndDarkMirror('pos-checkout');
+
+  // 2. Restaurant & Bar POS (add drinks & food, select waiter so Pay & Print is active in Hosila mint)
+  await clickNav('POS');
+  await cdp.eval(`(() => {
+    for (const n of ['Heineken Lager 60cl', 'Chapman Pitcher', 'Long Island Iced Tea']) {
+      const btn = Array.from(document.querySelectorAll('main button')).find((b) => (b.textContent || '').includes(n));
+      if (btn) btn.click();
+    }
+    const foodTab = Array.from(document.querySelectorAll('main button')).find((b) => (b.textContent || '').trim() === 'Food');
+    if (foodTab) foodTab.click();
+  })()`);
+  await sleep(220);
+  await cdp.eval(`(() => {
+    for (const n of ['Smoky Jollof & Grilled Chicken', 'Asun Spicy Peppered Goat']) {
+      const btn = Array.from(document.querySelectorAll('main button')).find((b) => (b.textContent || '').includes(n));
+      if (btn) btn.click();
+    }
+    const drinksTab = Array.from(document.querySelectorAll('main button')).find((b) => (b.textContent || '').trim() === 'Drinks');
+    if (drinksTab) drinksTab.click();
+    const payNow = Array.from(document.querySelectorAll('main button')).find((b) => (b.textContent || '').trim() === 'Pay Now');
+    if (payNow) payNow.click();
+    const waiterTrigger = Array.from(document.querySelectorAll('main button')).find((b) => (b.textContent || '').includes('Select waiter'));
+    if (waiterTrigger) waiterTrigger.click();
+  })()`);
+  await sleep(250);
+  await cdp.eval(`(() => {
+    const musa = Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || '').includes('Musa Bello'));
+    if (musa) musa.click();
+  })()`);
+  await sleep(350);
+  await cdp.captureOptimizedLightAndDarkMirror('pos-restaurant');
+
+  // 3. Open Tabs (select VIP Booth 2)
+  await clickNav('Tabs');
+  await sleep(450);
+  await cdp.captureOptimizedLightAndDarkMirror('pos-tabs');
+
+  // 4. Inventory, Menu & Barcodes
+  await clickNav('Inventory');
+  await sleep(450);
+  await cdp.captureOptimizedLightAndDarkMirror('pos-inventory');
+
+  // 5. Finance & Sales Reports
+  await clickNav('Finance');
+  await sleep(500);
+  await cdp.captureOptimizedLightAndDarkMirror('pos-finance');
+}
+
 async function run() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.rmSync(TMP_DIR, { recursive: true, force: true });
@@ -544,12 +941,14 @@ async function run() {
 
   let pmsProc = null;
   let imsProc = null;
+  let posProc = null;
   let chromeProc = null;
   let cdp = null;
 
   try {
     const doPms = targetProduct === 'all' || targetProduct === 'pms';
     const doIms = targetProduct === 'all' || targetProduct === 'ims';
+    const doPos = targetProduct === 'all' || targetProduct === 'pos';
 
     if (doPms) {
       pmsProc = spawn('npx.cmd', ['tsx', 'server.ts'], {
@@ -572,6 +971,17 @@ async function run() {
       });
       await waitForHttp(`http://127.0.0.1:${IMS_PORT}`);
       console.log('Hosila IMS Vite server ready.');
+    }
+
+    if (doPos) {
+      posProc = spawn('npx.cmd', ['vite', '--host', '127.0.0.1', '--port', String(POS_PORT)], {
+        cwd: POS_DIR,
+        env: { ...process.env },
+        shell: true,
+        stdio: 'pipe',
+      });
+      await waitForHttp(`http://127.0.0.1:${POS_PORT}`);
+      console.log('Hosila POS Vite server ready.');
     }
 
     chromeProc = spawn(CHROME_EXE, [
@@ -628,7 +1038,7 @@ async function run() {
 
     if (doIms) {
       console.log('Capturing Hosila IMS views...');
-      await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: buildImsPreloadScript() });
+      const imsScript = await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: buildImsPreloadScript() });
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${IMS_PORT}` });
       await cdp.waitFor(`() => (document.body?.innerText || '').includes('De Palms Central Store') && (document.body?.innerText || '').includes('Collect Stock')`);
       await cdp.eval(`document.fonts.ready`);
@@ -638,6 +1048,22 @@ async function run() {
       await cdp.waitFor(`() => document.documentElement.classList.contains('dark')`);
       await sleep(500);
       await captureImsViews(cdp, 'dark');
+      if (imsScript?.identifier) {
+        await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: imsScript.identifier }).catch(() => {});
+      }
+    }
+
+    if (doPos) {
+      console.log('Capturing Hosila POS views...');
+      const posScript = await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: buildPosPreloadScript() });
+      await cdp.send('Page.navigate', { url: `http://127.0.0.1:${POS_PORT}` });
+      await cdp.waitFor(`() => (document.body?.innerText || '').includes('Palms Lounge & Mart') && (document.body?.innerText || '').includes('Checkout')`);
+      await cdp.eval(`document.fonts.ready`);
+
+      await capturePosViews(cdp);
+      if (posScript?.identifier) {
+        await cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: posScript.identifier }).catch(() => {});
+      }
     }
 
     console.log('Mockup capture complete!');
@@ -646,6 +1072,7 @@ async function run() {
     killTree(chromeProc);
     killTree(pmsProc);
     killTree(imsProc);
+    killTree(posProc);
     await sleep(600);
     try { fs.rmSync(TMP_DIR, { recursive: true, force: true, maxRetries: 3, retryDelay: 250 }); } catch {}
   }

@@ -138,7 +138,7 @@ export function renderHeader(canonicalPath) {
               <a href="/products/pos" class="dropdown-item icon-trigger">
                 ${icon('pos-terminal', 20)}
                 <div>
-                  <div class="dropdown-item-title">Hosila POS <span class="badge">Coming Soon</span></div>
+                  <div class="dropdown-item-title">Hosila POS <span class="badge badge-mint">Available</span></div>
                   <div class="dropdown-item-desc">Standalone point-of-sale for restaurants, bars &amp; retail.</div>
                 </div>
               </a>
@@ -193,7 +193,7 @@ export function renderHeader(canonicalPath) {
         <li><a href="/" class="nav-link" style="width:100%;"${navCurrent('/')}>Home</a></li>
         <li><a href="/products/pms" class="nav-link" style="width:100%;"${navCurrent('/products/pms')}>Hosila PMS</a></li>
         <li><a href="/products/ims" class="nav-link" style="width:100%;"${navCurrent('/products/ims')}>Hosila IMS</a></li>
-        <li><a href="/products/pos" class="nav-link" style="width:100%;"${navCurrent('/products/pos')}>Hosila POS (Coming Soon)</a></li>
+        <li><a href="/products/pos" class="nav-link" style="width:100%;"${navCurrent('/products/pos')}>Hosila POS</a></li>
         <li><a href="/products/compare" class="nav-link" style="width:100%;"${navCurrent('/products/compare')}>Compare Products</a></li>
         <li><a href="/downloads" class="nav-link" style="width:100%;"${navCurrent('/downloads')}>Downloads</a></li>
         <li><a href="/releases" class="nav-link" style="width:100%;"${navCurrent('/releases')}>What&rsquo;s New</a></li>
@@ -232,7 +232,7 @@ export function renderFooter() {
         <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-45);">Applications</div>
         <a href="/products/pms" class="nav-link" style="padding:0.2rem 0;">Hosila PMS</a>
         <a href="/products/ims" class="nav-link" style="padding:0.2rem 0;">Hosila IMS</a>
-        <a href="/products/pos" class="nav-link" style="padding:0.2rem 0;">Hosila POS (Coming Soon)</a>
+        <a href="/products/pos" class="nav-link" style="padding:0.2rem 0;">Hosila POS</a>
         <a href="/products/compare" class="nav-link" style="padding:0.2rem 0;">Compare Products</a>
       </div>
 

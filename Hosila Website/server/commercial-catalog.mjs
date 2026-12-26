@@ -1,3 +1,15 @@
+export const HOLIDAY_PROMO = {
+  active: true,
+  badge: 'Hosila Holiday Discount',
+  title: 'Holiday Lifetime Offer — Any Hosila Product for ₦250,000',
+  subtitle:
+    'Lock in permanent Lifetime access to Hosila PMS, Hosila IMS, or Hosila POS for ₦250,000 one-time during our Holiday Promo. Full access, zero monthly renewals.',
+  ngn: 250000,
+  usd: 199,
+  note: 'Holiday Promo · One-time Lifetime license',
+  code: 'HOLIDAY-250K',
+};
+
 export const COMMERCIAL_CATALOG = {
   'hosila-pms': {
     product: 'hosila-pms',
@@ -7,7 +19,15 @@ export const COMMERCIAL_CATALOG = {
     terms: {
       monthly: { label: 'Monthly', days: 30, ngn: 35000, usd: 29, note: '30-day full-access license' },
       yearly: { label: 'Annual', days: 365, ngn: 350000, usd: 290, note: '1-year full-access license (save 2 months)' },
-      lifetime: { label: 'Lifetime', days: null, ngn: 950000, usd: 790, note: 'One-time purchase · Never expires' },
+      lifetime: {
+        label: 'Lifetime',
+        days: null,
+        ngn: 250000,
+        usd: 199,
+        regularNgn: 950000,
+        regularUsd: 790,
+        note: 'Holiday Promo · One-time Lifetime license',
+      },
     },
   },
   'hosila-ims': {
@@ -18,7 +38,34 @@ export const COMMERCIAL_CATALOG = {
     terms: {
       monthly: { label: 'Monthly', days: 30, ngn: 20000, usd: 19, note: '30-day full-access license' },
       yearly: { label: 'Annual', days: 365, ngn: 200000, usd: 190, note: '1-year full-access license (save 2 months)' },
-      lifetime: { label: 'Lifetime', days: null, ngn: 550000, usd: 490, note: 'One-time purchase · Never expires' },
+      lifetime: {
+        label: 'Lifetime',
+        days: null,
+        ngn: 250000,
+        usd: 199,
+        regularNgn: 550000,
+        regularUsd: 490,
+        note: 'Holiday Promo · One-time Lifetime license',
+      },
+    },
+  },
+  'hosila-pos': {
+    product: 'hosila-pos',
+    name: 'Hosila POS',
+    tagline: 'Fast offline point-of-sale for restaurants, bars, lounges, and supermarkets—touch tabs, barcode checkout, and multi-lane tills.',
+    architectureNote: 'One license per Host PC · Connect extra checkout lanes over store Wi-Fi/LAN · Full access included',
+    terms: {
+      monthly: { label: 'Monthly', days: 30, ngn: 20000, usd: 19, note: '30-day full-access license' },
+      yearly: { label: 'Annual', days: 365, ngn: 200000, usd: 190, note: '1-year full-access license (save 2 months)' },
+      lifetime: {
+        label: 'Lifetime',
+        days: null,
+        ngn: 250000,
+        usd: 199,
+        regularNgn: 550000,
+        regularUsd: 490,
+        note: 'Holiday Promo · One-time Lifetime license',
+      },
     },
   },
 };

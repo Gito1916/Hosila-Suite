@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COMMERCIAL_CATALOG, formatMoneyAmount } from '../server/commercial-catalog.mjs';
+import { COMMERCIAL_CATALOG, HOLIDAY_PROMO, formatMoneyAmount } from '../server/commercial-catalog.mjs';
 import { appWindowFrame, escHtml, icon, renderHtmlDocument, SITE_URL } from './layout-helpers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -125,9 +125,10 @@ function breadcrumbSchema(items) {
   };
 }
 
-function buildHomepage(pmsRel, imsRel) {
+function buildHomepage(pmsRel, imsRel, posRel) {
   const pmsVer = pmsRel?.data.version || '1.0.0';
   const imsVer = imsRel?.data.version || '1.0.0';
+  const posVer = posRel?.data.version || '1.0.0';
 
   const heroHtml = `<section class="hero-stage" data-hero-stage>
   <canvas class="hero-field-canvas" data-hero-field aria-hidden="true"></canvas>
@@ -138,7 +139,7 @@ function buildHomepage(pmsRel, imsRel) {
         Without the complexity.
       </h1>
       <p style="font-size:1.15rem;max-inline-size:36rem;margin-block-start:1.25rem;color:var(--ink-80);">
-        Fast, offline-ready software for hotels, restaurants, and central stores.
+        Fast, offline-ready software for hotels, restaurants, bars, supermarkets, and central stores.
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-block-start:1.75rem;">
         <a href="/products/compare" class="btn btn-primary btn-lg icon-trigger">
@@ -205,11 +206,11 @@ function buildHomepage(pmsRel, imsRel) {
       <a href="/products/pos" class="card-subtle card-interactive icon-trigger" data-stagger-item data-eco-node style="display:grid;gap:0.75rem;align-content:start;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           ${icon('pos-terminal', 24, { drawn: true })}
-          <span class="badge">Coming Soon</span>
+          <span class="badge badge-mint">Available</span>
         </div>
         <h4>Hosila POS</h4>
-        <p style="font-size:0.9375rem;">Dedicated counter and table billing for standalone restaurants, bars, lounges, and retail outlets that do not manage hotel rooms.</p>
-        <div style="font-size:0.84rem;font-weight:600;color:var(--ink-45);">For Restaurants, Bars &amp; Retail</div>
+        <p style="font-size:0.9375rem;">Dedicated touch tabs, barcode checkout, weighed labels, and multi-lane tills for restaurants, bars, lounges, and supermarkets.</p>
+        <div style="font-size:0.84rem;font-weight:600;color:var(--color-accent-ink);">For Restaurants, Bars &amp; Retail</div>
       </a>
     </div>
     <div class="eco-core">
@@ -227,7 +228,7 @@ function buildHomepage(pmsRel, imsRel) {
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem;">
       <div style="max-inline-size:40rem;display:grid;gap:0.65rem;">
         <h2 class="heading-lg">Designed to feel clear at midnight and at noon.</h2>
-        <p>Actual screens from Hosila PMS and Hosila IMS. Drag, swipe, or click any screen behind to bring it forward.</p>
+        <p>Actual screens from Hosila PMS, Hosila IMS, and Hosila POS. Drag, swipe, or click any screen behind to bring it forward.</p>
       </div>
       <div class="segmented" role="tablist" aria-label="Choose Hosila application">
         <button type="button" role="tab" class="segmented-btn is-active" aria-selected="true" data-showcase-app="pms">
@@ -235,6 +236,9 @@ function buildHomepage(pmsRel, imsRel) {
         </button>
         <button type="button" role="tab" class="segmented-btn" aria-selected="false" data-showcase-app="ims">
           Hosila IMS <span class="mono" style="font-size:0.78rem;color:var(--ink-45);">v${escHtml(imsVer)}</span>
+        </button>
+        <button type="button" role="tab" class="segmented-btn" aria-selected="false" data-showcase-app="pos">
+          Hosila POS <span class="mono" style="font-size:0.78rem;color:var(--ink-45);">v${escHtml(posVer)}</span>
         </button>
       </div>
     </div>
@@ -326,6 +330,50 @@ function buildHomepage(pmsRel, imsRel) {
         <div class="visually-hidden" aria-live="polite" data-c3d-status>Store Overview, slide 1 of 5</div>
       </div>
     </div>
+
+    <div data-showcase-panel="pos" hidden>
+      <div class="carousel-3d" data-carousel-3d tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hosila POS screenshots">
+        <div class="carousel-3d-viewport" data-c3d-viewport>
+          <div class="carousel-3d-stage" data-c3d-stage>
+            <div class="carousel-3d-slide is-center" data-c3d-slide="0" data-slide-label="Retail Checkout">
+              ${appWindowFrame({ baseName: 'pos-checkout', title: 'Hosila POS · Retail & Barcode Checkout', alt: 'Hosila POS scan-first retail and supermarket checkout screen', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="1" data-slide-label="Restaurant & Bar">
+              ${appWindowFrame({ baseName: 'pos-restaurant', title: 'Hosila POS · Restaurant & Bar Touch POS', alt: 'Hosila POS split-pane Drinks and Food ordering screen', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="2" data-slide-label="Open Tabs">
+              ${appWindowFrame({ baseName: 'pos-tabs', title: 'Hosila POS · Open Bar & Table Tabs', alt: 'Hosila POS round-by-round open tabs management with transfer, merge, and split controls', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="3" data-slide-label="Inventory & Barcodes">
+              ${appWindowFrame({ baseName: 'pos-inventory', title: 'Hosila POS · Menu, Stock & Barcodes', alt: 'Hosila POS inventory, barcodes, and weighed item catalog', eager: true, priority: false })}
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="4" data-slide-label="Finance & Shifts">
+              ${appWindowFrame({ baseName: 'pos-finance', title: 'Hosila POS · Daily Sales & Shift Reports', alt: 'Hosila POS daily sales breakdown by category, payment method, and till lane', eager: true, priority: false })}
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-bar">
+          <div class="carousel-3d-controls">
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-prev aria-label="Previous screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div class="carousel-3d-caption" data-c3d-caption>Retail Checkout · 1 / 5</div>
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-next aria-label="Next screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div class="carousel-3d-dots" role="tablist" aria-label="Hosila POS slides">
+            <button type="button" class="carousel-3d-dot is-active" data-c3d-dot="0" aria-label="Show Retail Checkout" aria-selected="true"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="1" aria-label="Show Restaurant & Bar" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="2" aria-label="Show Open Tabs" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="3" aria-label="Show Inventory & Barcodes" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="4" aria-label="Show Finance & Shifts" aria-selected="false"></button>
+          </div>
+          <a href="/products/pos" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila POS</span>${icon('arrow-right', 15)}</a>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-c3d-status>Retail Checkout, slide 1 of 5</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -401,10 +449,21 @@ function buildHomepage(pmsRel, imsRel) {
 </section>
 
 <section class="section section-bordered">
-  <div class="container">
+  <div class="container" style="display:grid;gap:1.5rem;">
+    <div class="card card-mint-edge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem;background-color:var(--mint-12);">
+      <div style="max-inline-size:38rem;display:grid;gap:0.45rem;">
+        <span class="badge badge-mint" style="justify-self:start;">${icon('sparkles-release', 14)}<span>${escHtml(HOLIDAY_PROMO.badge)}</span></span>
+        <h2 class="heading-md">${escHtml(HOLIDAY_PROMO.title)}</h2>
+        <p style="font-size:0.95rem;color:var(--ink-80);">${escHtml(HOLIDAY_PROMO.subtitle)}</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+        <a href="/pricing?term=lifetime" class="btn btn-primary icon-trigger"><span>View ₦250,000 Lifetime Offer</span>${icon('arrow-right', 16)}</a>
+      </div>
+    </div>
+
     <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2.25rem;">
       <div style="max-inline-size:34rem;display:grid;gap:0.45rem;">
-        <h2 class="heading-md">Ready to try Hosila at your property?</h2>
+        <h2 class="heading-md">Ready to try Hosila at your property or venue?</h2>
         <p style="font-size:0.95rem;">Download a 14-day free trial for Windows or chat directly with our sales team.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
@@ -560,7 +619,7 @@ function buildPmsPage(pmsRel) {
       <div style="max-inline-size:44rem;">
         <strong style="color:var(--color-ink);">Running a standalone restaurant, lounge, or retail shop without hotel rooms?</strong>
         <p style="font-size:0.92rem;margin-block-start:0.25rem;">
-          Hosila PMS&rsquo;s restaurant module is made for hotel dining and guest room bills. For standalone venues, see our upcoming <a href="/products/pos" style="color:var(--color-accent-ink);font-weight:600;text-decoration:underline;">Hosila POS</a>.
+          Hosila PMS&rsquo;s restaurant module is made for hotel dining and guest room bills. For standalone venues, see <a href="/products/pos" style="color:var(--color-accent-ink);font-weight:600;text-decoration:underline;">Hosila POS</a>.
         </p>
       </div>
       <a href="/products/compare" class="btn btn-secondary btn-sm">Compare Products</a>
@@ -727,65 +786,87 @@ function buildImsPage(imsRel) {
   );
 }
 
-function buildPosPage() {
-  const bodyHtml = `<section class="section">
-  <div class="container" style="display:grid;gap:2.5rem;max-inline-size:52rem;">
-    <div style="display:grid;gap:1rem;">
-      <div style="display:flex;gap:0.6rem;align-items:center;">
-        <span class="badge">Coming Soon</span>
-        <span class="badge">Standalone Restaurant, Bar &amp; Retail POS</span>
+function buildPosPage(posRel) {
+  const ver = posRel?.data.version || '1.0.0';
+  const dl = posRel?.data.downloadUrl || '/api/download/hosila-pos';
+
+  const bodyHtml = `<section class="section" style="border-block-end:1px solid var(--ink-10);">
+  <div class="container" style="display:grid;gap:2.5rem;">
+    <div style="display:grid;gap:1.1rem;max-inline-size:48rem;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem;">
+        <span class="badge badge-mint">Hosila POS · Version ${escHtml(ver)}</span>
+        <span class="badge">For Restaurants, Bars, Lounges &amp; Supermarkets</span>
       </div>
-      <h1 class="display-xl" style="font-size:clamp(2.2rem,4.4vw,3.5rem);">Hosila POS for independent restaurants, bars, and retail.</h1>
-      <p style="font-size:1.08rem;color:var(--ink-80);">While <strong>Hosila PMS</strong> includes a built-in restaurant module specifically for hotel dining and guest room bills, <strong>Hosila POS</strong> is designed as a standalone sales system for restaurants, lounges, and stores without hotel rooms.</p>
+      <h1 class="display-xl" style="font-size:clamp(2.2rem,4.5vw,3.6rem);">Fast offline sales for restaurants, bars, and retail stores.</h1>
+      <p style="font-size:1.1rem;color:var(--ink-80);">Touch open tabs, barcode checkout, weighed produce labels, and multi-lane store Wi-Fi tills—built into one clean Windows app.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-block-start:0.5rem;">
+        <a href="${escHtml(dl)}" class="btn btn-primary btn-lg icon-trigger">${icon('download-tray', 18)}<span>Download Hosila POS</span></a>
+        <a href="/pricing?term=lifetime" class="btn btn-secondary btn-lg icon-trigger"><span>View Holiday Promo (&#8358;250k)</span>${icon('arrow-right', 16)}</a>
+      </div>
+    </div>
+    ${appWindowFrame({ baseName: 'pos-checkout', title: 'Hosila POS · Retail & Barcode Checkout', alt: 'Hosila POS scan-first checkout with barcode items, weighed items, and instant totals', eager: true })}
+  </div>
+</section>
+
+<section class="section section-bordered content-deferred">
+  <div class="container" style="display:grid;gap:2.5rem;">
+    <div style="max-inline-size:44rem;display:grid;gap:0.55rem;">
+      <h2 class="heading-lg">Three modes in one calm till.</h2>
+      <p>Choose <strong>Restaurant / Bar</strong>, <strong>Retail / Supermarket</strong>, or <strong>Hybrid</strong> during first-run setup—so your staff only see the controls they actually use.</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;">
-      <div class="card icon-trigger" style="display:grid;gap:0.6rem;">
+    <div class="pms-features-grid" data-stagger-group data-animate-in>
+      <article class="card icon-trigger" data-stagger-item style="display:grid;gap:0.65rem;">
+        ${icon('restaurant-docket', 22, { drawn: true })}
+        <h3>Restaurant &amp; Bar Open Tabs</h3>
+        <p style="font-size:0.92rem;">Split Drinks and Food ordering with waiter assignment, round-by-round open tabs, transfer, merge, split bills, 80mm kitchen dockets, and Manager-PIN void protection.</p>
+      </article>
+      <article class="card icon-trigger" data-stagger-item style="display:grid;gap:0.65rem;">
         ${icon('pos-terminal', 22, { drawn: true })}
-        <h3>Fast Counter &amp; Table Orders</h3>
-        <p style="font-size:0.92rem;">Quick order entry, open bar tabs, split payments across cash, card, and transfer, plus clean kitchen order tickets.</p>
-      </div>
-      <div class="card icon-trigger" style="display:grid;gap:0.6rem;">
-        ${icon('offline-db', 22, { drawn: true })}
-        <h3>Runs Smoothly Offline</h3>
-        <p style="font-size:0.92rem;">Your counter stays fast during peak Friday service even when internet drops.</p>
-      </div>
-      <div class="card icon-trigger" style="display:grid;gap:0.6rem;">
-        ${icon('key-ed25519', 22, { drawn: true })}
-        <h3>Simple Single-Store Licensing</h3>
-        <p style="font-size:0.92rem;">Clear annual or lifetime options with no hidden percentage fees on your daily sales.</p>
-      </div>
+        <h3>Barcode &amp; Weighed Label Checkout</h3>
+        <p style="font-size:0.92rem;">Scan USB or Bluetooth barcodes, ring up multi-packs (single vs. 6-pack/carton), print &amp; scan weighed EAN-13 stickers, hold parked baskets, and pop cash drawers automatically.</p>
+      </article>
+      <article class="card icon-trigger" data-stagger-item style="display:grid;gap:0.65rem;">
+        ${icon('lan-sync', 22)}
+        <h3>Multi-Lane LAN Checkout</h3>
+        <p style="font-size:0.92rem;">Install your Host PC once and connect extra checkout lanes over store Wi-Fi or Ethernet. Every lane prints to its own USB printer while sharing one catalog and one license.</p>
+      </article>
+      <article class="card icon-trigger" data-stagger-item style="display:grid;gap:0.65rem;">
+        ${icon('shield-audit', 22, { drawn: true })}
+        <h3>Shifts, X/Z Reports &amp; Accountability</h3>
+        <p style="font-size:0.92rem;">Track opening floats, cash drops, and end-of-shift counts per lane, review sales by payment method and waiter, and keep running smoothly even with zero internet.</p>
+      </article>
     </div>
 
-    <div class="card" style="display:grid;gap:1.25rem;">
-      <div>
-        <h2 class="heading-md">Join the Hosila POS early-access list</h2>
-        <p style="font-size:0.92rem;margin-block-start:0.25rem;">Be the first to know when Hosila POS opens for hospitality venues.</p>
-      </div>
-      <form id="pos-waitlist-form" style="display:grid;gap:1rem;" novalidate>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;">
-          <div class="field">
-            <label for="wl-email">Work Email *</label>
-            <span id="wl-email-hint" class="field-hint">Format: owner@venue.com</span>
-            <input id="wl-email" name="email" type="email" required autocomplete="email" class="input" aria-describedby="wl-email-hint" data-error="wl-email-error" placeholder="you@business.com" />
-            <div id="wl-email-error" class="error-msg">Enter a valid email address such as you@business.com.</div>
-          </div>
-          <div class="field">
-            <label for="wl-biz">Business / Venue Name</label>
-            <span class="field-hint">Optional</span>
-            <input id="wl-biz" name="businessName" type="text" class="input" placeholder="e.g. Palms Lounge &amp; Grill" />
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
-          <button type="submit" class="btn btn-primary">Notify Me at Launch</button>
-          <span id="wl-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;color:var(--color-accent-ink);"></span>
-        </div>
-      </form>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.5rem;">
+      ${appWindowFrame({ baseName: 'pos-restaurant', title: 'Hosila POS · Restaurant & Bar Ordering', alt: 'Hosila POS Restaurant and Bar split-pane ordering screen' })}
+      ${appWindowFrame({ baseName: 'pos-tabs', title: 'Hosila POS · Open Tabs & Split Billing', alt: 'Hosila POS Open Bar and Table Tabs screen' })}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.5rem;">
+      ${appWindowFrame({ baseName: 'pos-inventory', title: 'Hosila POS · Menu, Stock & Barcodes', alt: 'Hosila POS Inventory and Barcode management' })}
+      ${appWindowFrame({ baseName: 'pos-finance', title: 'Hosila POS · Sales Report & Shift Breakdown', alt: 'Hosila POS Finance sales report and lane breakdown' })}
     </div>
   </div>
 </section>`;
 
   const schemas = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Hosila POS',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Windows 10, Windows 11',
+      softwareVersion: ver,
+      downloadUrl: `${SITE_URL}${dl}`,
+      description: 'Standalone offline point-of-sale software for restaurants, bars, lounges, and supermarkets with touch tabs, barcode scanning, weighed labels, and multi-lane LAN tills.',
+      offers: {
+        '@type': 'Offer',
+        price: '20000',
+        priceCurrency: 'NGN',
+        url: `${SITE_URL}/pricing`,
+      },
+    },
     breadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Hosila POS', path: '/products/pos' },
@@ -795,11 +876,10 @@ function buildPosPage() {
   writeOut(
     'products/pos/index.html',
     renderHtmlDocument({
-      title: 'Hosila POS — Standalone Restaurant, Bar & Retail Point of Sale',
-      description: 'Upcoming standalone point-of-sale software from Hosila for independent restaurants, bars, lounges, and retail venues.',
+      title: 'Hosila POS — Offline Restaurant, Bar & Supermarket Point of Sale',
+      description: 'Fast offline point-of-sale software for restaurants, bars, lounges, and retail supermarkets. Touch tabs, USB barcode checkout, weighed labels, and multi-lane LAN tills.',
       canonicalPath: '/products/pos',
       schemas,
-      pageScripts: ['/js/pos-waitlist.js'],
       bodyHtml,
     })
   );
@@ -820,25 +900,25 @@ function buildComparePage() {
             <th scope="col">Capability</th>
             <th scope="col"><span style="display:inline-flex;align-items:center;gap:0.4rem;">${icon('hotel-pms', 16)}Hosila PMS</span></th>
             <th scope="col"><span style="display:inline-flex;align-items:center;gap:0.4rem;">${icon('cube-ims', 16)}Hosila IMS</span></th>
-            <th scope="col"><span style="display:inline-flex;align-items:center;gap:0.4rem;">${icon('pos-terminal', 16)}Hosila POS <span class="badge" style="margin-inline-start:0.25rem;">Coming Soon</span></span></th>
+            <th scope="col"><span style="display:inline-flex;align-items:center;gap:0.4rem;">${icon('pos-terminal', 16)}Hosila POS <span class="badge badge-mint" style="margin-inline-start:0.25rem;">Available</span></span></th>
           </tr>
         </thead>
         <tbody>
           <tr><th scope="row">Hotel rooms, check-ins &amp; guest bills</th><td><span class="badge badge-mint">Included</span></td><td style="color:var(--ink-45);">&#8212;</td><td style="color:var(--ink-45);">&#8212;</td></tr>
-          <tr><th scope="row">Central store &amp; kitchen stock control</th><td style="color:var(--ink-45);">&#8212;</td><td><span class="badge badge-mint">Included</span></td><td style="color:var(--ink-45);">&#8212;</td></tr>
+          <tr><th scope="row">Central store &amp; kitchen stock control</th><td style="color:var(--ink-45);">&#8212;</td><td><span class="badge badge-mint">Included</span></td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Counter &amp; retail stock tracking</span></div></td></tr>
           <tr>
             <th scope="row">Restaurant &amp; bar billing</th>
             <td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Hotel dining &amp; room posting</span></div></td>
             <td style="color:var(--ink-45);">&#8212;</td>
-            <td><span class="badge">Planned</span></td>
+            <td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Touch tabs, splits &amp; dockets</span></div></td>
           </tr>
-          <tr><th scope="row">Market list &amp; supplier receiving</th><td style="color:var(--ink-45);">&#8212;</td><td><span class="badge badge-mint">Included</span></td><td><span class="badge">Planned</span></td></tr>
-          <tr><th scope="row">Standalone counter &amp; retail sales</th><td style="color:var(--ink-45);">&#8212;</td><td style="color:var(--ink-45);">&#8212;</td><td><span class="badge">Planned</span></td></tr>
+          <tr><th scope="row">Market list &amp; supplier receiving</th><td style="color:var(--ink-45);">&#8212;</td><td><span class="badge badge-mint">Included</span></td><td style="color:var(--ink-45);">&#8212;</td></tr>
+          <tr><th scope="row">Standalone counter, barcode &amp; retail sales</th><td style="color:var(--ink-45);">&#8212;</td><td style="color:var(--ink-45);">&#8212;</td><td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Scanners, multi-packs &amp; weighed labels</span></div></td></tr>
           <tr>
             <th scope="row">Runs without internet</th>
             <td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Main reception PC + property Wi-Fi</span></div></td>
             <td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Single store computer</span></div></td>
-            <td><span class="badge">Planned</span></td>
+            <td><div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;"><span class="badge badge-mint">Included</span><span style="font-size:0.84rem;color:var(--ink-65);">Host till + multi-lane store LAN</span></div></td>
           </tr>
         </tbody>
       </table>
@@ -857,8 +937,8 @@ function buildComparePage() {
       </a>
       <a href="/products/pos" class="card card-interactive icon-trigger" style="display:grid;gap:0.6rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;">${icon('pos-terminal', 22, { drawn: true })}${icon('arrow-right', 16)}</div>
-        <h3>Follow Hosila POS if...</h3>
-        <p style="font-size:0.92rem;">You operate a standalone restaurant, bar, lounge, or retail shop without hotel rooms and want fast counter billing.</p>
+        <h3>Choose Hosila POS if...</h3>
+        <p style="font-size:0.92rem;">You operate a standalone restaurant, bar, lounge, or supermarket and want touch tabs, barcode checkout, weighed labels, and multi-lane tills.</p>
       </a>
     </div>
   </div>
@@ -868,7 +948,7 @@ function buildComparePage() {
     'products/compare/index.html',
     renderHtmlDocument({
       title: 'Compare Hosila Products — PMS, IMS & POS',
-      description: 'Compare capabilities across Hosila PMS for hotels, Hosila IMS for stores and kitchens, and upcoming Hosila POS.',
+      description: 'Compare capabilities across Hosila PMS for hotels, Hosila IMS for stores and kitchens, and Hosila POS for restaurants, bars, and retail.',
       canonicalPath: '/products/compare',
       schemas: [
         breadcrumbSchema([
@@ -883,7 +963,7 @@ function buildComparePage() {
 
 function downloadCardHtml(rel, productHref) {
   const d = rel.data;
-  const iconName = d.product === 'hosila-pms' ? 'hotel-pms' : 'cube-ims';
+  const iconName = d.product === 'hosila-pms' ? 'hotel-pms' : d.product === 'hosila-pos' ? 'pos-terminal' : 'cube-ims';
   return `<article class="card" style="display:grid;gap:1.15rem;align-content:start;">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
     <div style="display:flex;align-items:center;gap:0.75rem;">
@@ -903,7 +983,7 @@ function downloadCardHtml(rel, productHref) {
 </article>`;
 }
 
-function buildDownloadsPage(pmsRel, imsRel, allReleases) {
+function buildDownloadsPage(pmsRel, imsRel, posRel, allReleases) {
   const archiveRows = allReleases
     .map(
       (r) => `<tr>
@@ -923,19 +1003,21 @@ function buildDownloadsPage(pmsRel, imsRel, allReleases) {
       <p style="font-size:1.06rem;color:var(--ink-80);">Includes a 14-day free trial. Compatible with Windows 10 and Windows 11.</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.5rem;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.5rem;">
       ${pmsRel ? downloadCardHtml(pmsRel, '/products/pms') : ''}
       ${imsRel ? downloadCardHtml(imsRel, '/products/ims') : ''}
+      ${posRel ? downloadCardHtml(posRel, '/products/pos') : ''}
     </div>
 
     <div class="card card-mint-edge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;background-color:var(--mint-12);">
-      <div style="display:grid;gap:0.3rem;max-inline-size:36rem;">
-        <h2 class="heading-md">Ready to activate your license?</h2>
-        <p style="font-size:0.94rem;color:var(--ink-80);">Email Hosila Sales at <strong>Hosilateam@gmail.com</strong> or open our contact form.</p>
+      <div style="display:grid;gap:0.3rem;max-inline-size:38rem;">
+        <span class="badge badge-mint" style="justify-self:start;">${escHtml(HOLIDAY_PROMO.badge)}</span>
+        <h2 class="heading-md">Holiday Lifetime Promo — &#8358;250,000 for Any Hosila App</h2>
+        <p style="font-size:0.94rem;color:var(--ink-80);">Install your 14-day trial, copy your Machine ID, and lock in permanent Lifetime access to PMS, IMS, or POS for &#8358;250,000 one-time.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-        <a href="/contact?intent=license" class="btn btn-primary icon-trigger">${icon('mail', 17)}<span>Contact Sales</span></a>
-        <a href="mailto:Hosilateam@gmail.com?subject=Hosila%20License%20Request" class="btn btn-secondary icon-trigger">${icon('mail', 16)}<span>Email Hosilateam@gmail.com</span></a>
+        <a href="/pricing?term=lifetime" class="btn btn-primary icon-trigger"><span>View Holiday Promo</span>${icon('arrow-right', 16)}</a>
+        <a href="/contact?intent=license&amp;term=lifetime&amp;promo=holiday250k" class="btn btn-secondary icon-trigger">${icon('mail', 16)}<span>Contact Sales</span></a>
       </div>
     </div>
 
@@ -969,8 +1051,8 @@ function buildDownloadsPage(pmsRel, imsRel, allReleases) {
   writeOut(
     'downloads/index.html',
     renderHtmlDocument({
-      title: 'Download Hosila for Windows — Hosila PMS & Hosila IMS',
-      description: 'Download official Windows installers for Hosila PMS (hotels and resorts) and Hosila IMS (central kitchens and hospitality stores).',
+      title: 'Download Hosila for Windows — Hosila PMS, IMS & POS',
+      description: 'Download official Windows installers for Hosila PMS (hotels and resorts), Hosila IMS (central kitchens and stores), and Hosila POS (restaurants, bars, and retail).',
       canonicalPath: '/downloads',
       schemas: [
         breadcrumbSchema([
@@ -1011,13 +1093,14 @@ function buildReleasesPage(allReleases) {
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.5rem;">
       <div style="max-inline-size:42rem;display:grid;gap:0.75rem;">
         <h1 class="display-xl" style="font-size:clamp(2.1rem,4.2vw,3.4rem);">What&rsquo;s New in Hosila</h1>
-        <p style="font-size:1.08rem;color:var(--ink-80);">New hospitality workflows, clearer reports, and everyday improvements across Hosila PMS and Hosila IMS.</p>
+        <p style="font-size:1.08rem;color:var(--ink-80);">New hospitality and retail workflows, clearer reports, and everyday improvements across Hosila PMS, Hosila IMS, and Hosila POS.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
         <div class="segmented" role="tablist" aria-label="Filter updates by product">
           <button type="button" class="segmented-btn is-active" data-rel-filter="all">All</button>
           <button type="button" class="segmented-btn" data-rel-filter="hosila-pms">Hosila PMS</button>
           <button type="button" class="segmented-btn" data-rel-filter="hosila-ims">Hosila IMS</button>
+          <button type="button" class="segmented-btn" data-rel-filter="hosila-pos">Hosila POS</button>
         </div>
         <a href="/releases/rss.xml" class="btn btn-secondary btn-sm">Update Feed</a>
       </div>
@@ -1030,7 +1113,7 @@ function buildReleasesPage(allReleases) {
     'releases/index.html',
     renderHtmlDocument({
       title: "What's New & Product Updates — Hosila Software",
-      description: 'New features, improvements, and product updates for Hosila PMS and Hosila IMS.',
+      description: 'New features, improvements, and product updates for Hosila PMS, Hosila IMS, and Hosila POS.',
       canonicalPath: '/releases',
       schemas: [
         breadcrumbSchema([
@@ -1047,50 +1130,65 @@ function buildReleasesPage(allReleases) {
 function buildPricingPage() {
   const pms = COMMERCIAL_CATALOG['hosila-pms'];
   const ims = COMMERCIAL_CATALOG['hosila-ims'];
+  const pos = COMMERCIAL_CATALOG['hosila-pos'];
   const terms = ['monthly', 'yearly', 'lifetime'];
 
   const termButtons = terms
     .map(
       (t) =>
-        `<button type="button" class="${t === 'yearly' ? 'is-active' : ''}" data-term-btn="${t}" aria-pressed="${t === 'yearly' ? 'true' : 'false'}">${escHtml(pms.terms[t].label)}</button>`
+        `<button type="button" class="${t === 'lifetime' ? 'is-active' : ''}" data-term-btn="${t}" aria-pressed="${t === 'lifetime' ? 'true' : 'false'}">${escHtml(pms.terms[t].label)}${t === 'lifetime' ? ' · Promo' : ''}</button>`
     )
     .join('\n          ');
 
-  const cards = [pms, ims]
-    .map((plan, idx) => {
+  const cards = [pms, ims, pos]
+    .map((plan) => {
+      const iconName =
+        plan.product === 'hosila-pms'
+          ? 'hotel-pms'
+          : plan.product === 'hosila-pos'
+            ? 'pos-terminal'
+            : 'cube-ims';
       const featureList =
         plan.product === 'hosila-pms'
           ? `<li>Front Desk, Interactive Room Board, Booking Chart &amp; Split Folios</li>
             <li>Built-in Hotel Restaurant &amp; Bar Billing with Room Posting</li>
             <li>Night Audit, Daily Cash Handover &amp; Accounts Reports</li>
             <li>Connect front desk, bar &amp; office staff over your hotel Wi-Fi</li>`
-          : `<li>Automatic crate, bag, pack &amp; single-bottle unit conversions</li>
+          : plan.product === 'hosila-pos'
+            ? `<li>Restaurant/Bar, Retail/Supermarket &amp; Hybrid modes in one app</li>
+            <li>Touch Open Tabs, Split Bills &amp; 80mm Kitchen/Bar Dockets</li>
+            <li>USB Barcode Scanning, Multi-Packs &amp; Weighed EAN-13 Labels</li>
+            <li>Connect extra checkout lanes over store Wi-Fi/LAN on one license</li>`
+            : `<li>Automatic crate, bag, pack &amp; single-bottle unit conversions</li>
             <li>Weighted stock valuation updated automatically on every delivery</li>
             <li>Signed department stock issues &amp; returnable item tracking</li>
             <li>Import &amp; check market Excel lists before updating store balances</li>`;
 
-      return `<article class="card ${idx === 0 ? 'card-mint-edge' : ''}" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;">
+      return `<article class="card card-mint-edge" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;">
   <div style="display:grid;gap:0.9rem;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
       <div style="display:inline-flex;align-items:center;gap:0.65rem;">
-        <span class="icon-frame">${icon(plan.product === 'hosila-pms' ? 'hotel-pms' : 'cube-ims', 20)}</span>
+        <span class="icon-frame">${icon(iconName, 20)}</span>
         <h2 class="heading-md">${escHtml(plan.name)}</h2>
       </div>
       <span class="badge badge-mint">100% Full Access</span>
     </div>
     <p style="font-size:0.95rem;">${escHtml(plan.tagline)}</p>
-    <div style="padding-block:0.85rem;border-block:1px solid var(--ink-08);display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
-      <div>
-        <span class="mono display-xl" style="font-size:2.15rem;" data-price-display="${plan.product}" data-ngn-monthly="${escHtml(formatMoneyAmount(plan.terms.monthly.ngn, 'NGN'))}" data-ngn-yearly="${escHtml(formatMoneyAmount(plan.terms.yearly.ngn, 'NGN'))}" data-ngn-lifetime="${escHtml(formatMoneyAmount(plan.terms.lifetime.ngn, 'NGN'))}" data-usd-monthly="${escHtml(formatMoneyAmount(plan.terms.monthly.usd, 'USD'))}" data-usd-yearly="${escHtml(formatMoneyAmount(plan.terms.yearly.usd, 'USD'))}" data-usd-lifetime="${escHtml(formatMoneyAmount(plan.terms.lifetime.usd, 'USD'))}">${escHtml(formatMoneyAmount(plan.terms.yearly.ngn, 'NGN'))}</span>
-        <span class="mono" style="font-size:0.84rem;font-weight:600;color:var(--ink-65);margin-inline-start:0.35rem;" data-term-suffix="${plan.product}">/ year</span>
+    <div style="padding-block:0.85rem;border-block:1px solid var(--ink-08);display:grid;gap:0.45rem;">
+      <div style="display:flex;align-items:baseline;gap:0.65rem;flex-wrap:wrap;">
+        <span class="mono" style="font-size:1rem;color:var(--ink-45);text-decoration:line-through;" data-regular-price="${plan.product}" data-regular-ngn="${escHtml(formatMoneyAmount(plan.terms.lifetime.regularNgn, 'NGN'))}" data-regular-usd="${escHtml(formatMoneyAmount(plan.terms.lifetime.regularUsd, 'USD'))}">${escHtml(formatMoneyAmount(plan.terms.lifetime.regularNgn, 'NGN'))}</span>
+        <span class="mono display-xl" style="font-size:2.15rem;" data-price-display="${plan.product}" data-ngn-monthly="${escHtml(formatMoneyAmount(plan.terms.monthly.ngn, 'NGN'))}" data-ngn-yearly="${escHtml(formatMoneyAmount(plan.terms.yearly.ngn, 'NGN'))}" data-ngn-lifetime="${escHtml(formatMoneyAmount(plan.terms.lifetime.ngn, 'NGN'))}" data-usd-monthly="${escHtml(formatMoneyAmount(plan.terms.monthly.usd, 'USD'))}" data-usd-yearly="${escHtml(formatMoneyAmount(plan.terms.yearly.usd, 'USD'))}" data-usd-lifetime="${escHtml(formatMoneyAmount(plan.terms.lifetime.usd, 'USD'))}">${escHtml(formatMoneyAmount(plan.terms.lifetime.ngn, 'NGN'))}</span>
+        <span class="mono" style="font-size:0.84rem;font-weight:600;color:var(--ink-65);" data-term-suffix="${plan.product}">one-time</span>
       </div>
-      <span class="badge" data-term-note="${plan.product}">${escHtml(plan.terms.yearly.note)}</span>
+      <div>
+        <span class="badge badge-mint" data-term-note="${plan.product}">${escHtml(plan.terms.lifetime.note)}</span>
+      </div>
     </div>
     <p style="font-size:0.88rem;color:var(--ink-80);font-weight:500;">${escHtml(plan.architectureNote)}</p>
     <ul style="margin:0;padding-inline-start:1.15rem;display:grid;gap:0.45rem;font-size:0.92rem;color:var(--ink-80);">${featureList}</ul>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-    <a href="/contact?product=${plan.product}&amp;term=yearly&amp;intent=license" class="btn btn-primary icon-trigger" data-contact-buy="${plan.product}" style="flex:1;justify-content:center;">${icon('mail', 16)}<span>Pay &amp; Get License via Email</span></a>
+    <a href="/contact?product=${plan.product}&amp;term=lifetime&amp;intent=license&amp;promo=holiday250k" class="btn btn-primary icon-trigger" data-contact-buy="${plan.product}" style="flex:1;justify-content:center;">${icon('mail', 16)}<span>Pay &amp; Get License via Email</span></a>
     <a href="/downloads" class="btn btn-secondary btn-sm">Download Free Trial</a>
   </div>
 </article>`;
@@ -1099,6 +1197,17 @@ function buildPricingPage() {
 
   const bodyHtml = `<section class="section">
   <div class="container" style="display:grid;gap:2.25rem;">
+    <div class="card card-mint-edge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;background-color:var(--mint-12);">
+      <div style="display:grid;gap:0.35rem;max-inline-size:44rem;">
+        <span class="badge badge-mint" style="justify-self:start;">${icon('sparkles-release', 14)}<span>${escHtml(HOLIDAY_PROMO.badge)}</span></span>
+        <h2 class="heading-md">${escHtml(HOLIDAY_PROMO.title)}</h2>
+        <p style="font-size:0.95rem;color:var(--ink-80);">${escHtml(HOLIDAY_PROMO.subtitle)}</p>
+      </div>
+      <button type="button" class="btn btn-primary icon-trigger" data-select-term="lifetime">
+        <span>Claim &#8358;250,000 Lifetime</span>${icon('arrow-right', 16)}
+      </button>
+    </div>
+
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.5rem;">
       <div style="max-inline-size:42rem;display:grid;gap:0.75rem;">
         <h1 class="display-xl" style="font-size:clamp(2.1rem,4.2vw,3.35rem);">Pay for the product you run. Zero per-staff fees.</h1>
@@ -1113,16 +1222,16 @@ function buildPricingPage() {
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1.5rem;align-items:stretch;">${cards}</div>
+    <div id="pricing-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.5rem;align-items:stretch;">${cards}</div>
 
     <div class="card card-elevated" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;">
       <div style="display:grid;gap:0.35rem;max-inline-size:36rem;">
         <h2 class="heading-md">Ready to get licensed?</h2>
-        <p style="font-size:0.95rem;">Email us at <strong>Hosilateam@gmail.com</strong> or use our sales form.</p>
+        <p style="font-size:0.95rem;">Email us at <strong>Hosilateam@gmail.com</strong> or use our sales form to claim the &#8358;250,000 Holiday Lifetime promo.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
-        <a href="/contact?intent=license" class="btn btn-primary btn-lg icon-trigger">${icon('mail', 17)}<span>Open Sales Form</span></a>
-        <a href="mailto:Hosilateam@gmail.com?subject=Hosila%20Pricing%20Inquiry" class="btn btn-secondary btn-lg icon-trigger">${icon('mail', 17)}<span>Hosilateam@gmail.com</span></a>
+        <a href="/contact?intent=license&amp;term=lifetime&amp;promo=holiday250k" class="btn btn-primary btn-lg icon-trigger">${icon('mail', 17)}<span>Open Sales Form</span></a>
+        <a href="mailto:Hosilateam@gmail.com?subject=Hosila%20Holiday%20Lifetime%20Promo%20(%E2%82%A6250,000)" class="btn btn-secondary btn-lg icon-trigger">${icon('mail', 17)}<span>Hosilateam@gmail.com</span></a>
       </div>
     </div>
   </div>
@@ -1133,13 +1242,13 @@ function buildPricingPage() {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: 'Hosila Software Licenses',
-      description: 'Straightforward property and store licenses for Hosila PMS and Hosila IMS with full feature access and no per-staff fees.',
+      description: 'Straightforward licenses for Hosila PMS, Hosila IMS, and Hosila POS with full feature access, zero per-staff fees, and Holiday ₦250,000 Lifetime promo.',
       offers: {
         '@type': 'AggregateOffer',
         priceCurrency: 'NGN',
         lowPrice: '20000',
-        highPrice: '950000',
-        offerCount: 6,
+        highPrice: '350000',
+        offerCount: 9,
       },
     },
     breadcrumbSchema([
@@ -1151,8 +1260,8 @@ function buildPricingPage() {
   writeOut(
     'pricing/index.html',
     renderHtmlDocument({
-      title: 'Pricing & Plans — Hosila PMS & Hosila IMS',
-      description: 'Transparent pricing for Hosila PMS and Hosila IMS. Download free for 14 days, then email Hosila Sales at Hosilateam@gmail.com to pay and activate.',
+      title: 'Pricing & Holiday Lifetime Promo — Hosila PMS, IMS & POS',
+      description: 'Transparent pricing for Hosila PMS, Hosila IMS, and Hosila POS—plus our Holiday Discount offering Lifetime access to any Hosila product for ₦250,000.',
       canonicalPath: '/pricing',
       schemas,
       pageScripts: ['/js/pricing.js'],
@@ -1209,8 +1318,9 @@ function buildContactPage() {
             <select id="ct-product" name="product" class="input" required>
               <option value="hosila-pms">Hosila PMS (Hotels &amp; Resorts)</option>
               <option value="hosila-ims">Hosila IMS (Central Stores &amp; Kitchens)</option>
+              <option value="hosila-pos">Hosila POS (Restaurants, Bars &amp; Retail)</option>
               <option value="both">Both Hosila PMS &amp; Hosila IMS</option>
-              <option value="hosila-pos">Hosila POS (Early Access)</option>
+              <option value="suite">Multiple / Full Hosila Suite</option>
             </select>
           </div>
           <div class="form-field">
@@ -1229,9 +1339,9 @@ function buildContactPage() {
           <div id="ct-plan-field" class="form-field">
             <label for="ct-plan">Preferred License Plan</label>
             <select id="ct-plan" name="plan" class="input">
-              <option value="yearly" selected>Annual Plan (1 Year — Save 2 Months)</option>
+              <option value="lifetime" selected>Lifetime Plan — Holiday Promo (&#8358;250,000 One-time)</option>
+              <option value="yearly">Annual Plan (1 Year — Save 2 Months)</option>
               <option value="monthly">Monthly Plan (30 Days)</option>
-              <option value="lifetime">Lifetime Plan (One-time)</option>
               <option value="undecided">Not sure yet — advise me</option>
             </select>
           </div>
@@ -1335,7 +1445,7 @@ function writeRssFeed(allReleases) {
     <title>Hosila Software — Product Updates</title>
     <link>${SITE_URL}/releases</link>
     <atom:link href="${SITE_URL}/releases/rss.xml" rel="self" type="application/rss+xml" />
-    <description>New hospitality features and updates for Hosila PMS and Hosila IMS.</description>
+    <description>New hospitality and retail features and updates for Hosila PMS, Hosila IMS, and Hosila POS.</description>
     <language>en-us</language>
 ${items}
   </channel>
@@ -1357,7 +1467,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
     { loc: `${SITE_URL}/`, priority: '1.0', changefreq: 'weekly', lastmod: latestDate },
     { loc: `${SITE_URL}/products/pms`, priority: '0.9', changefreq: 'monthly', lastmod: latestDate },
     { loc: `${SITE_URL}/products/ims`, priority: '0.9', changefreq: 'monthly', lastmod: latestDate },
-    { loc: `${SITE_URL}/products/pos`, priority: '0.7', changefreq: 'monthly', lastmod: latestDate },
+    { loc: `${SITE_URL}/products/pos`, priority: '0.9', changefreq: 'monthly', lastmod: latestDate },
     { loc: `${SITE_URL}/products/compare`, priority: '0.85', changefreq: 'monthly', lastmod: latestDate },
     { loc: `${SITE_URL}/downloads`, priority: '0.9', changefreq: 'weekly', lastmod: latestDate },
     { loc: `${SITE_URL}/releases`, priority: '0.85', changefreq: 'weekly', lastmod: latestDate },
@@ -1408,14 +1518,15 @@ ${xmlUrls}
 const allReleases = loadAllReleases();
 const pmsRel = allReleases.find((r) => r.data.product === 'hosila-pms');
 const imsRel = allReleases.find((r) => r.data.product === 'hosila-ims');
+const posRel = allReleases.find((r) => r.data.product === 'hosila-pos');
 const latestDate = String(allReleases[0]?.data.publishedAt || new Date().toISOString().slice(0, 10));
 
-buildHomepage(pmsRel, imsRel);
+buildHomepage(pmsRel, imsRel, posRel);
 buildPmsPage(pmsRel);
 buildImsPage(imsRel);
-buildPosPage();
+buildPosPage(posRel);
 buildComparePage();
-buildDownloadsPage(pmsRel, imsRel, allReleases);
+buildDownloadsPage(pmsRel, imsRel, posRel, allReleases);
 buildReleasesPage(allReleases);
 buildPricingPage();
 buildContactPage();

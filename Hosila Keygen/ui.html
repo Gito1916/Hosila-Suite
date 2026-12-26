@@ -259,11 +259,14 @@
         <div id="errBox" class="err"></div>
 
         <div class="field">
-          <label for="product">Hosila Product</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label for="product" style="margin-bottom:0;">Hosila Product</label>
+            <span style="font-size:10px;font-weight:600;color:var(--accent-ink);">PMS · IMS · POS Active</span>
+          </div>
           <select id="product">
-            <option value="hosila-pms">Hosila PMS (Hotel Management)</option>
-            <option value="hosila-ims">Hosila IMS (Inventory Management)</option>
-            <option value="hosila-pos">Hosila POS (Point of Sale)</option>
+            <option value="hosila-pms">Hosila PMS — Hotel Management (Active)</option>
+            <option value="hosila-ims">Hosila IMS — Store &amp; Inventory (Active)</option>
+            <option value="hosila-pos">Hosila POS — Restaurant, Bar &amp; Retail (Active)</option>
             <option value="*" disabled>All Hosila Products (Master Only)</option>
           </select>
         </div>
@@ -337,6 +340,20 @@
         if (showingHistory) await loadHistory();
       };
 
+      function syncProductPlaceholder() {
+        if (keyType === 'master') {
+          el('customerName').placeholder = 'Hosila Master License';
+          return;
+        }
+        const prod = el('product').value;
+        el('customerName').placeholder =
+          prod === 'hosila-pos'
+            ? 'e.g. Palms Lounge & Supermarket'
+            : prod === 'hosila-ims'
+              ? 'e.g. De Palms Central Store'
+              : 'e.g. Grand Palms Hotel';
+      }
+
       function setType(t) {
         keyType = t;
         el('modeCommercial').classList.toggle('active', t === 'commercial');
@@ -346,14 +363,14 @@
         if (t === 'master') {
           el('product').value = '*';
           el('machineId').placeholder = '* (Any PC — optional)';
-          el('customerName').placeholder = 'Hosila Master License';
         } else {
           if (el('product').value === '*') el('product').value = 'hosila-pms';
           el('machineId').placeholder = 'HSLA-8F3A-92C1-4D0E';
-          el('customerName').placeholder = 'e.g. Grand Palms Hotel';
         }
+        syncProductPlaceholder();
       }
 
+      el('product').onchange = syncProductPlaceholder;
       el('modeCommercial').onclick = () => setType('commercial');
       el('modeMaster').onclick = () => setType('master');
 

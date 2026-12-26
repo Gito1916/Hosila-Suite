@@ -1,6 +1,6 @@
 # Hosila Suite — Production Build, Packaging, Verification & Deployment Guide
 
-This guide documents the complete end-to-end engineering workflow for **Hosila Suite**: building Windows `.exe` installers (`Hosila PMS`, `Hosila IMS`, and internal `Hosila Keygen`), building and verifying the **Hosila Website**, committing safely to GitHub, uploading installers to **Vercel Blob**, and deploying live to **`https://hosila.com`** on **Vercel**.
+This guide documents the complete end-to-end engineering workflow for **Hosila Suite**: building Windows `.exe` installers (`Hosila PMS`, `Hosila IMS`, `Hosila POS`, and internal `Hosila Keygen`), building and verifying the **Hosila Website**, committing safely to GitHub, uploading installers to **Vercel Blob**, and deploying live to **`https://hosila.com`** on **Vercel**.
 
 ---
 
@@ -10,6 +10,7 @@ This guide documents the complete end-to-end engineering workflow for **Hosila S
 Hosila Suite/
 ├── Hosila PMS/          # Hotel Management (React + Vite + Express + SQLite + C# Windows wrapper)
 ├── Hosila IMS/          # Central Store & Inventory (Tauri v2 + Rust hosila-core + React + SQLite)
+├── Hosila POS/          # Point of Sale (Tauri v2 + Rust + SQLite + React 19 + Multi-Lane LAN)
 ├── Hosila Keygen/       # INTERNAL ONLY — Offline Ed25519 license signer (NEVER commit private .pem!)
 ├── Hosila Website/      # Pure Vanilla HTML5/CSS/JS + Three.js/GSAP + Markdown releases + Starlight docs
 ├── Hosila Releases/     # Local staging folder for built .exe installers (gitignored; hosted on Vercel Blob)
@@ -86,7 +87,30 @@ Hosila Suite/
 
 ---
 
-### C. Hosila Keygen (`Hosila KeyGen.exe` — INTERNAL ONLY)
+### C. Hosila POS (`Hosila-POS-Setup.exe`)
+1. Bump `"version"` in `Hosila POS/package.json`, `Hosila POS/src-tauri/tauri.conf.json`, and `Hosila POS/src-tauri/Cargo.toml`.
+2. Ensure official Hosila multi-resolution icons (`icons/installer.ico`, `icons/icon.ico`, `icons/32x32.png`, `icons/128x128.png`, `icons/128x128@2x.png`) are configured in `src-tauri/tauri.conf.json`.
+3. Run TypeScript check, Vite build, and Rust unit tests (`--jobs 1` avoids RAM contention):
+   ```powershell
+   $env:Path = "$env:USERPROFILE\.cargo\bin;C:\Users\Public\Software\.tools\node;$env:Path"
+   cd "c:\Users\Administrator\Desktop\Hosila Suite\Hosila POS"
+   npx tsc --noEmit
+   npx vite build
+   Set-Location src-tauri; cargo test --lib --jobs 1; Set-Location ..
+   ```
+4. Build the Tauri v2 NSIS Windows installer:
+   ```powershell
+   npm run tauri build
+   ```
+   **Output:** `Hosila POS\src-tauri\target\release\bundle\nsis\Hosila POS_<version>_x64-setup.exe`.
+5. Copy and standardize the filename in local staging:
+   ```powershell
+   Copy-Item "src-tauri\target\release\bundle\nsis\Hosila POS_*_x64-setup.exe" "..\Hosila Releases\Hosila-POS-Setup.exe" -Force
+   ```
+
+---
+
+### D. Hosila Keygen (`Hosila KeyGen.exe` — INTERNAL ONLY)
 > **SECURITY RULE:** Never deploy `Hosila Keygen`, `Hosila KeyGen.exe`, or `hosila-master-private.pem` to the website, GitHub, or Vercel Blob. License signing is strictly offline on your authorized admin PC.
 
 ```powershell
@@ -99,13 +123,14 @@ powershell -ExecutionPolicy Bypass -File .\build-exe.ps1
 
 ## 3. Uploading New Installers to Vercel Blob
 
-Installers are served directly from the public **`hosila-releases`** Vercel Blob store (`store_sD6k88hbtArXLRqt`) and mapped behind clean URLs (`/api/download/hosila-pms` and `/api/download/hosila-ims`) in `Hosila Website/vercel.json`.
+Installers are served directly from the public **`hosila-releases`** Vercel Blob store (`store_sD6k88hbtArXLRqt`) and mapped behind clean URLs (`/api/download/hosila-pms`, `/api/download/hosila-ims`, and `/api/download/hosila-pos`) in `Hosila Website/vercel.json`.
 
 ### Option 1 — Upload via Vercel Dashboard (No CLI needed)
 1. Open **Vercel Dashboard → `hosila-website` → Storage → `hosila-releases` → Browser**.
 2. Upload your new installers into versioned paths:
    - `hosila-pms/<version>/Hosila-PMS-Setup.exe`
    - `hosila-ims/<version>/Hosila-IMS-Setup.exe`
+   - `hosila-pos/<version>/Hosila-POS-Setup.exe`
 3. Copy each file's public **Download URL** (ending in `?download=1`).
 
 ### Option 2 — Upload via Node.js Script (Automated)
@@ -124,6 +149,7 @@ const baseDir = 'c:\\\\Users\\\\Administrator\\\\Desktop\\\\Hosila Suite\\\\Hosi
 const files = [
   { local: 'Hosila-PMS-Setup.exe', remote: 'hosila-pms/' + ver + '/Hosila-PMS-Setup.exe' },
   { local: 'Hosila-IMS-Setup.exe', remote: 'hosila-ims/' + ver + '/Hosila-IMS-Setup.exe' },
+  { local: 'Hosila-POS-Setup.exe', remote: 'hosila-pos/' + ver + '/Hosila-POS-Setup.exe' },
 ];
 (async () => {
   for (const f of files) {
@@ -158,6 +184,11 @@ Update the two download redirect destinations in `Hosila Website/vercel.json` (a
 {
   "source": "/api/download/hosila-ims",
   "destination": "https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com/hosila-ims/<version>/Hosila-IMS-Setup.exe?download=1",
+  "permanent": false
+},
+{
+  "source": "/api/download/hosila-pos",
+  "destination": "https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com/hosila-pos/<version>/Hosila-POS-Setup.exe?download=1",
   "permanent": false
 }
 ```
@@ -246,6 +277,7 @@ node -e "
     'https://hosila.com/activate',
     'https://hosila.com/api/download/hosila-pms',
     'https://hosila.com/api/download/hosila-ims',
+    'https://hosila.com/api/download/hosila-pos',
   ];
   for (const u of urls) {
     const r = await fetch(u, { method: 'HEAD', redirect: 'manual' });

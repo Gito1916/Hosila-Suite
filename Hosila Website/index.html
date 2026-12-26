@@ -107,7 +107,7 @@
               <a href="/products/pos" class="dropdown-item icon-trigger">
                 <span class="hosila-icon" data-name="pos-terminal" style="width:20px;height:20px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="10" rx="2" data-draw /><path d="M8 8h8M6 18h12l1 3H5l1-3Z" stroke="var(--color-accent-ink)" /></svg></span>
                 <div>
-                  <div class="dropdown-item-title">Hosila POS <span class="badge">Coming Soon</span></div>
+                  <div class="dropdown-item-title">Hosila POS <span class="badge badge-mint">Available</span></div>
                   <div class="dropdown-item-desc">Standalone point-of-sale for restaurants, bars &amp; retail.</div>
                 </div>
               </a>
@@ -162,7 +162,7 @@
         <li><a href="/" class="nav-link" style="width:100%;" aria-current="page">Home</a></li>
         <li><a href="/products/pms" class="nav-link" style="width:100%;">Hosila PMS</a></li>
         <li><a href="/products/ims" class="nav-link" style="width:100%;">Hosila IMS</a></li>
-        <li><a href="/products/pos" class="nav-link" style="width:100%;">Hosila POS (Coming Soon)</a></li>
+        <li><a href="/products/pos" class="nav-link" style="width:100%;">Hosila POS</a></li>
         <li><a href="/products/compare" class="nav-link" style="width:100%;">Compare Products</a></li>
         <li><a href="/downloads" class="nav-link" style="width:100%;">Downloads</a></li>
         <li><a href="/releases" class="nav-link" style="width:100%;">What&rsquo;s New</a></li>
@@ -186,7 +186,7 @@
         Without the complexity.
       </h1>
       <p style="font-size:1.15rem;max-inline-size:36rem;margin-block-start:1.25rem;color:var(--ink-80);">
-        Fast, offline-ready software for hotels, restaurants, and central stores.
+        Fast, offline-ready software for hotels, restaurants, bars, supermarkets, and central stores.
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-block-start:1.75rem;">
         <a href="/products/compare" class="btn btn-primary btn-lg icon-trigger">
@@ -224,7 +224,7 @@
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem;">
       <div style="max-inline-size:40rem;display:grid;gap:0.65rem;">
         <h2 class="heading-lg">Designed to feel clear at midnight and at noon.</h2>
-        <p>Actual screens from Hosila PMS and Hosila IMS. Drag, swipe, or click any screen behind to bring it forward.</p>
+        <p>Actual screens from Hosila PMS, Hosila IMS, and Hosila POS. Drag, swipe, or click any screen behind to bring it forward.</p>
       </div>
       <div class="segmented" role="tablist" aria-label="Choose Hosila application">
         <button type="button" role="tab" class="segmented-btn is-active" aria-selected="true" data-showcase-app="pms">
@@ -232,6 +232,9 @@
         </button>
         <button type="button" role="tab" class="segmented-btn" aria-selected="false" data-showcase-app="ims">
           Hosila IMS <span class="mono" style="font-size:0.78rem;color:var(--ink-45);">v1.0.0</span>
+        </button>
+        <button type="button" role="tab" class="segmented-btn" aria-selected="false" data-showcase-app="pos">
+          Hosila POS <span class="mono" style="font-size:0.78rem;color:var(--ink-45);">v1.0.0</span>
         </button>
       </div>
     </div>
@@ -663,6 +666,220 @@
         <div class="visually-hidden" aria-live="polite" data-c3d-status>Store Overview, slide 1 of 5</div>
       </div>
     </div>
+
+    <div data-showcase-panel="pos" hidden>
+      <div class="carousel-3d" data-carousel-3d tabindex="0" role="region" aria-roledescription="carousel" aria-label="Hosila POS screenshots">
+        <div class="carousel-3d-viewport" data-c3d-viewport>
+          <div class="carousel-3d-stage" data-c3d-stage>
+            <div class="carousel-3d-slide is-center" data-c3d-slide="0" data-slide-label="Retail Checkout">
+              <div class="window-stage">
+  <div class="app-window" data-perspective-card>
+    <div class="window-chrome">
+      <div class="window-dots" aria-hidden="true">
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+      </div>
+      <div class="window-title">Hosila POS · Retail &amp; Barcode Checkout</div>
+      <button type="button" class="btn btn-ghost btn-sm" style="padding:0.25rem 0.55rem;font-size:0.78rem;font-weight:600;color:var(--ink-80);" data-open-dialog="dlg-pos-checkout" aria-label="Expand Hosila POS · Retail &amp; Barcode Checkout screenshot">Zoom</button>
+    </div>
+    <div class="window-viewport">
+      <picture class="theme-img-light">
+        <source type="image/webp" srcset="/mockups/pos-checkout-light-1x.webp 1x, /mockups/pos-checkout-light-2x.webp 2x" />
+        <img src="/mockups/pos-checkout-light-1x.webp" alt="Hosila POS scan-first retail and supermarket checkout screen (Light Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+      <picture class="theme-img-dark">
+        <source type="image/webp" srcset="/mockups/pos-checkout-dark-1x.webp 1x, /mockups/pos-checkout-dark-2x.webp 2x" />
+        <img src="/mockups/pos-checkout-dark-1x.webp" alt="Hosila POS scan-first retail and supermarket checkout screen (Dark Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+    </div>
+  </div>
+</div>
+<dialog id="dlg-pos-checkout" class="hosila-dialog" closedby="any" aria-labelledby="dlg-pos-checkout-title">
+  <div class="window-chrome">
+    <span id="dlg-pos-checkout-title" class="window-title" style="font-weight:600;color:var(--color-ink);">Hosila POS · Retail &amp; Barcode Checkout</span>
+    <form method="dialog">
+      <button type="submit" class="btn btn-secondary btn-sm" aria-label="Close preview"><span class="hosila-icon" data-name="close" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span><span>Close</span></button>
+    </form>
+  </div>
+  <div style="padding:0;background:var(--color-canvas);">
+    <img src="/mockups/pos-checkout-light-2x.webp" alt="Hosila POS scan-first retail and supermarket checkout screen (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
+    <img src="/mockups/pos-checkout-dark-2x.webp" alt="Hosila POS scan-first retail and supermarket checkout screen (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
+  </div>
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="1" data-slide-label="Restaurant & Bar">
+              <div class="window-stage">
+  <div class="app-window" data-perspective-card>
+    <div class="window-chrome">
+      <div class="window-dots" aria-hidden="true">
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+      </div>
+      <div class="window-title">Hosila POS · Restaurant &amp; Bar Touch POS</div>
+      <button type="button" class="btn btn-ghost btn-sm" style="padding:0.25rem 0.55rem;font-size:0.78rem;font-weight:600;color:var(--ink-80);" data-open-dialog="dlg-pos-restaurant" aria-label="Expand Hosila POS · Restaurant &amp; Bar Touch POS screenshot">Zoom</button>
+    </div>
+    <div class="window-viewport">
+      <picture class="theme-img-light">
+        <source type="image/webp" srcset="/mockups/pos-restaurant-light-1x.webp 1x, /mockups/pos-restaurant-light-2x.webp 2x" />
+        <img src="/mockups/pos-restaurant-light-1x.webp" alt="Hosila POS split-pane Drinks and Food ordering screen (Light Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+      <picture class="theme-img-dark">
+        <source type="image/webp" srcset="/mockups/pos-restaurant-dark-1x.webp 1x, /mockups/pos-restaurant-dark-2x.webp 2x" />
+        <img src="/mockups/pos-restaurant-dark-1x.webp" alt="Hosila POS split-pane Drinks and Food ordering screen (Dark Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+    </div>
+  </div>
+</div>
+<dialog id="dlg-pos-restaurant" class="hosila-dialog" closedby="any" aria-labelledby="dlg-pos-restaurant-title">
+  <div class="window-chrome">
+    <span id="dlg-pos-restaurant-title" class="window-title" style="font-weight:600;color:var(--color-ink);">Hosila POS · Restaurant &amp; Bar Touch POS</span>
+    <form method="dialog">
+      <button type="submit" class="btn btn-secondary btn-sm" aria-label="Close preview"><span class="hosila-icon" data-name="close" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span><span>Close</span></button>
+    </form>
+  </div>
+  <div style="padding:0;background:var(--color-canvas);">
+    <img src="/mockups/pos-restaurant-light-2x.webp" alt="Hosila POS split-pane Drinks and Food ordering screen (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
+    <img src="/mockups/pos-restaurant-dark-2x.webp" alt="Hosila POS split-pane Drinks and Food ordering screen (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
+  </div>
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="2" data-slide-label="Open Tabs">
+              <div class="window-stage">
+  <div class="app-window" data-perspective-card>
+    <div class="window-chrome">
+      <div class="window-dots" aria-hidden="true">
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+      </div>
+      <div class="window-title">Hosila POS · Open Bar &amp; Table Tabs</div>
+      <button type="button" class="btn btn-ghost btn-sm" style="padding:0.25rem 0.55rem;font-size:0.78rem;font-weight:600;color:var(--ink-80);" data-open-dialog="dlg-pos-tabs" aria-label="Expand Hosila POS · Open Bar &amp; Table Tabs screenshot">Zoom</button>
+    </div>
+    <div class="window-viewport">
+      <picture class="theme-img-light">
+        <source type="image/webp" srcset="/mockups/pos-tabs-light-1x.webp 1x, /mockups/pos-tabs-light-2x.webp 2x" />
+        <img src="/mockups/pos-tabs-light-1x.webp" alt="Hosila POS round-by-round open tabs management with transfer, merge, and split controls (Light Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+      <picture class="theme-img-dark">
+        <source type="image/webp" srcset="/mockups/pos-tabs-dark-1x.webp 1x, /mockups/pos-tabs-dark-2x.webp 2x" />
+        <img src="/mockups/pos-tabs-dark-1x.webp" alt="Hosila POS round-by-round open tabs management with transfer, merge, and split controls (Dark Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+    </div>
+  </div>
+</div>
+<dialog id="dlg-pos-tabs" class="hosila-dialog" closedby="any" aria-labelledby="dlg-pos-tabs-title">
+  <div class="window-chrome">
+    <span id="dlg-pos-tabs-title" class="window-title" style="font-weight:600;color:var(--color-ink);">Hosila POS · Open Bar &amp; Table Tabs</span>
+    <form method="dialog">
+      <button type="submit" class="btn btn-secondary btn-sm" aria-label="Close preview"><span class="hosila-icon" data-name="close" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span><span>Close</span></button>
+    </form>
+  </div>
+  <div style="padding:0;background:var(--color-canvas);">
+    <img src="/mockups/pos-tabs-light-2x.webp" alt="Hosila POS round-by-round open tabs management with transfer, merge, and split controls (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
+    <img src="/mockups/pos-tabs-dark-2x.webp" alt="Hosila POS round-by-round open tabs management with transfer, merge, and split controls (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
+  </div>
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="3" data-slide-label="Inventory & Barcodes">
+              <div class="window-stage">
+  <div class="app-window" data-perspective-card>
+    <div class="window-chrome">
+      <div class="window-dots" aria-hidden="true">
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+      </div>
+      <div class="window-title">Hosila POS · Menu, Stock &amp; Barcodes</div>
+      <button type="button" class="btn btn-ghost btn-sm" style="padding:0.25rem 0.55rem;font-size:0.78rem;font-weight:600;color:var(--ink-80);" data-open-dialog="dlg-pos-inventory" aria-label="Expand Hosila POS · Menu, Stock &amp; Barcodes screenshot">Zoom</button>
+    </div>
+    <div class="window-viewport">
+      <picture class="theme-img-light">
+        <source type="image/webp" srcset="/mockups/pos-inventory-light-1x.webp 1x, /mockups/pos-inventory-light-2x.webp 2x" />
+        <img src="/mockups/pos-inventory-light-1x.webp" alt="Hosila POS inventory, barcodes, and weighed item catalog (Light Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+      <picture class="theme-img-dark">
+        <source type="image/webp" srcset="/mockups/pos-inventory-dark-1x.webp 1x, /mockups/pos-inventory-dark-2x.webp 2x" />
+        <img src="/mockups/pos-inventory-dark-1x.webp" alt="Hosila POS inventory, barcodes, and weighed item catalog (Dark Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+    </div>
+  </div>
+</div>
+<dialog id="dlg-pos-inventory" class="hosila-dialog" closedby="any" aria-labelledby="dlg-pos-inventory-title">
+  <div class="window-chrome">
+    <span id="dlg-pos-inventory-title" class="window-title" style="font-weight:600;color:var(--color-ink);">Hosila POS · Menu, Stock &amp; Barcodes</span>
+    <form method="dialog">
+      <button type="submit" class="btn btn-secondary btn-sm" aria-label="Close preview"><span class="hosila-icon" data-name="close" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span><span>Close</span></button>
+    </form>
+  </div>
+  <div style="padding:0;background:var(--color-canvas);">
+    <img src="/mockups/pos-inventory-light-2x.webp" alt="Hosila POS inventory, barcodes, and weighed item catalog (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
+    <img src="/mockups/pos-inventory-dark-2x.webp" alt="Hosila POS inventory, barcodes, and weighed item catalog (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
+  </div>
+</dialog>
+            </div>
+            <div class="carousel-3d-slide" data-c3d-slide="4" data-slide-label="Finance & Shifts">
+              <div class="window-stage">
+  <div class="app-window" data-perspective-card>
+    <div class="window-chrome">
+      <div class="window-dots" aria-hidden="true">
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+        <span class="window-dot"></span>
+      </div>
+      <div class="window-title">Hosila POS · Daily Sales &amp; Shift Reports</div>
+      <button type="button" class="btn btn-ghost btn-sm" style="padding:0.25rem 0.55rem;font-size:0.78rem;font-weight:600;color:var(--ink-80);" data-open-dialog="dlg-pos-finance" aria-label="Expand Hosila POS · Daily Sales &amp; Shift Reports screenshot">Zoom</button>
+    </div>
+    <div class="window-viewport">
+      <picture class="theme-img-light">
+        <source type="image/webp" srcset="/mockups/pos-finance-light-1x.webp 1x, /mockups/pos-finance-light-2x.webp 2x" />
+        <img src="/mockups/pos-finance-light-1x.webp" alt="Hosila POS daily sales breakdown by category, payment method, and till lane (Light Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+      <picture class="theme-img-dark">
+        <source type="image/webp" srcset="/mockups/pos-finance-dark-1x.webp 1x, /mockups/pos-finance-dark-2x.webp 2x" />
+        <img src="/mockups/pos-finance-dark-1x.webp" alt="Hosila POS daily sales breakdown by category, payment method, and till lane (Dark Mode)" width="1440" height="900" loading="eager" />
+      </picture>
+    </div>
+  </div>
+</div>
+<dialog id="dlg-pos-finance" class="hosila-dialog" closedby="any" aria-labelledby="dlg-pos-finance-title">
+  <div class="window-chrome">
+    <span id="dlg-pos-finance-title" class="window-title" style="font-weight:600;color:var(--color-ink);">Hosila POS · Daily Sales &amp; Shift Reports</span>
+    <form method="dialog">
+      <button type="submit" class="btn btn-secondary btn-sm" aria-label="Close preview"><span class="hosila-icon" data-name="close" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18" /></svg></span><span>Close</span></button>
+    </form>
+  </div>
+  <div style="padding:0;background:var(--color-canvas);">
+    <img src="/mockups/pos-finance-light-2x.webp" alt="Hosila POS daily sales breakdown by category, payment method, and till lane (Light Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-light" style="inline-size:100%;block-size:auto;" />
+    <img src="/mockups/pos-finance-dark-2x.webp" alt="Hosila POS daily sales breakdown by category, payment method, and till lane (Dark Mode Zoom)" width="2880" height="1800" loading="lazy" class="theme-img-dark" style="inline-size:100%;block-size:auto;" />
+  </div>
+</dialog>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-3d-bar">
+          <div class="carousel-3d-controls">
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-prev aria-label="Previous screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div class="carousel-3d-caption" data-c3d-caption>Retail Checkout · 1 / 5</div>
+            <button type="button" class="btn btn-secondary btn-sm carousel-3d-btn" data-c3d-next aria-label="Next screen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div class="carousel-3d-dots" role="tablist" aria-label="Hosila POS slides">
+            <button type="button" class="carousel-3d-dot is-active" data-c3d-dot="0" aria-label="Show Retail Checkout" aria-selected="true"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="1" aria-label="Show Restaurant & Bar" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="2" aria-label="Show Open Tabs" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="3" aria-label="Show Inventory & Barcodes" aria-selected="false"></button>
+            <button type="button" class="carousel-3d-dot" data-c3d-dot="4" aria-label="Show Finance & Shifts" aria-selected="false"></button>
+          </div>
+          <a href="/products/pos" class="btn btn-secondary btn-sm icon-trigger"><span>Explore Hosila POS</span><span class="hosila-icon" data-name="arrow-right" style="width:15px;height:15px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arrow-shaft"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></g></svg></span></a>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-c3d-status>Retail Checkout, slide 1 of 5</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -742,11 +959,11 @@
       <a href="/products/pos" class="card-subtle card-interactive icon-trigger" data-stagger-item data-eco-node style="display:grid;gap:0.75rem;align-content:start;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span class="hosila-icon icon-drawn" data-name="pos-terminal" style="width:24px;height:24px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="10" rx="2" data-draw /><path d="M8 8h8M6 18h12l1 3H5l1-3Z" stroke="var(--color-accent-ink)" /></svg></span>
-          <span class="badge">Coming Soon</span>
+          <span class="badge badge-mint">Available</span>
         </div>
         <h4>Hosila POS</h4>
-        <p style="font-size:0.9375rem;">Dedicated counter and table billing for standalone restaurants, bars, lounges, and retail outlets that do not manage hotel rooms.</p>
-        <div style="font-size:0.84rem;font-weight:600;color:var(--ink-45);">For Restaurants, Bars &amp; Retail</div>
+        <p style="font-size:0.9375rem;">Dedicated touch tabs, barcode checkout, weighed labels, and multi-lane tills for restaurants, bars, lounges, and supermarkets.</p>
+        <div style="font-size:0.84rem;font-weight:600;color:var(--color-accent-ink);">For Restaurants, Bars &amp; Retail</div>
       </a>
     </div>
     <div class="eco-core">
@@ -785,10 +1002,21 @@
 </section>
 
 <section class="section section-bordered">
-  <div class="container">
+  <div class="container" style="display:grid;gap:1.5rem;">
+    <div class="card card-mint-edge" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem;background-color:var(--mint-12);">
+      <div style="max-inline-size:38rem;display:grid;gap:0.45rem;">
+        <span class="badge badge-mint" style="justify-self:start;"><span class="hosila-icon" data-name="sparkles-release" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z" class="spark-top" stroke="var(--color-accent-ink)" /><path d="m18.5 14 1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2Z" /></svg></span><span>Hosila Holiday Discount</span></span>
+        <h2 class="heading-md">Holiday Lifetime Offer — Any Hosila Product for ₦250,000</h2>
+        <p style="font-size:0.95rem;color:var(--ink-80);">Lock in permanent Lifetime access to Hosila PMS, Hosila IMS, or Hosila POS for ₦250,000 one-time during our Holiday Promo. Full access, zero monthly renewals.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+        <a href="/pricing?term=lifetime" class="btn btn-primary icon-trigger"><span>View ₦250,000 Lifetime Offer</span><span class="hosila-icon" data-name="arrow-right" style="width:16px;height:16px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arrow-shaft"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></g></svg></span></a>
+      </div>
+    </div>
+
     <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;padding:2.25rem;">
       <div style="max-inline-size:34rem;display:grid;gap:0.45rem;">
-        <h2 class="heading-md">Ready to try Hosila at your property?</h2>
+        <h2 class="heading-md">Ready to try Hosila at your property or venue?</h2>
         <p style="font-size:0.95rem;">Download a 14-day free trial for Windows or chat directly with our sales team.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
@@ -820,7 +1048,7 @@
         <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-45);">Applications</div>
         <a href="/products/pms" class="nav-link" style="padding:0.2rem 0;">Hosila PMS</a>
         <a href="/products/ims" class="nav-link" style="padding:0.2rem 0;">Hosila IMS</a>
-        <a href="/products/pos" class="nav-link" style="padding:0.2rem 0;">Hosila POS (Coming Soon)</a>
+        <a href="/products/pos" class="nav-link" style="padding:0.2rem 0;">Hosila POS</a>
         <a href="/products/compare" class="nav-link" style="padding:0.2rem 0;">Compare Products</a>
       </div>
 

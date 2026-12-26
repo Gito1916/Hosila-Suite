@@ -20,7 +20,7 @@
 | --- | --- | --- | --- |
 | **Hosila PMS** | Hotel property management, front desk, reservations, integrated dining & accounting | Windows Host + LAN Web Clients | **Available** |
 | **Hosila IMS** | Kitchen, bar & central store inventory, unit conversions & market purchasing | Native Windows Desktop (Tauri + Rust) | **Available** |
-| **Hosila POS** | Standalone point-of-sale for independent restaurants, bars & retail venues | Windows Desktop | **Coming Soon** |
+| **Hosila POS** | Standalone point-of-sale for restaurants, bars, lounges & retail supermarkets | Native Windows Desktop (Tauri + Rust) + Multi-Lane LAN | **Available** |
 | **Hosila Website** | Product marketing, downloads, release notes, user guides & sales contact | Pure HTML/CSS/JS + Starlight (`hosila.com`) | **Live** |
 | **Hosila Keygen** | Internal Ed25519 (`HSL1`) offline activation key tools (desktop & private admin PWA) | Internal Tooling | **Internal Only** |
 
@@ -45,10 +45,13 @@ Dedicated offline inventory control for central stores, hotel kitchens, bars, an
 - **Market Excel Import & Review:** Imports buyer `.xlsx` market spreadsheets directly offline, flagging sudden price jumps, unit mix-ups, and total mismatches for storekeeper sign-off before updating stock balances.
 - **Signed Collections & Over-Issue Guard:** Blocks issuing more stock than exists on the shelf and tracks returnable trays and crates with collector/storekeeper sign-off.
 
-### 3. Hosila POS *(Coming Soon)*
-Standalone counter and table point-of-sale software built specifically for independent restaurants, bars, lounges, and retail outlets that do not manage hotel rooms (keeping a clear boundary from Hosila PMS's integrated hotel dining module).
+### 3. Hosila POS (`Hosila POS/`)
+Dedicated offline point-of-sale software for independent restaurants, bars, lounges, and retail supermarkets—built with **Tauri v2**, **Rust**, **SQLite (WAL)**, **React 19**, and **Tailwind CSS v4** (keeping a clear boundary from Hosila PMS's integrated hotel dining module).
 
-- Fast counter & table ordering, split tender payments, kitchen tickets, and offline-first resilience during peak service hours.
+- **Three Built-In Modes:** Select **Restaurant / Bar**, **Retail / Supermarket**, or **Hybrid** during first-run setup (switchable anytime in Settings).
+- **Restaurant & Bar Service:** Touch-optimized Drinks/Food split-pane ordering, waiter assignment, Quick Sales, round-by-round Open Tabs, Transfer/Merge/Split bills, Manager-PIN voids, and 80mm kitchen/bar dockets.
+- **Retail & Supermarket Checkout:** Global USB/Bluetooth barcode scanning, multi-pack pricing, weighed EAN-13 stickers & TSPL/ZPL/80mm label printing, `F3` Price Check, `F8`/`F9` Hold & Recall, `F12` Pay, and RJ11 cash drawer kick.
+- **Multi-Lane Store LAN:** Host PC shares SQLite catalog, sales, and its single `hosila-pos` license with Client Lane PCs over LAN/Wi-Fi, while each lane prints locally and tracks its own shift/float.
 
 ### 4. Hosila Website (`Hosila Website/`)
 The official public site live at **[hosila.com](https://hosila.com)**, hosted on Vercel with Windows installers distributed via Vercel Blob.
@@ -58,7 +61,7 @@ The official public site live at **[hosila.com](https://hosila.com)**, hosted on
 - **Markdown Releases & Starlight Docs:** Release notes synced from `releases-md/*.md` and searchable documentation compiled from `docs-starlight/`.
 
 ### 5. Hosila Keygen (`Hosila Keygen/` & `hosila-keygen-mobile/`)
-Internal offline **Ed25519 (`HSL1`)** licensing tools used exclusively by authorized Hosila administrators to issue machine-bound commercial activation keys (`HSLA-XXXX-XXXX-XXXX`). Issued keys verify **100% offline** inside Hosila PMS and Hosila IMS using the embedded public key.
+Internal offline **Ed25519 (`HSL1`)** licensing tools used exclusively by authorized Hosila administrators to issue machine-bound commercial activation keys (`HSLA-XXXX-XXXX-XXXX`). Issued keys verify **100% offline** inside Hosila PMS, Hosila IMS, and Hosila POS using the embedded public key.
 
 > **Security Note:** All private signing keys (`*.pem`, `*.key`), environment secrets, databases (`*.db`), and built binaries (`*.exe`) are excluded via `.gitignore` and never stored in this repository.
 
@@ -70,6 +73,7 @@ Internal offline **Ed25519 (`HSL1`)** licensing tools used exclusively by author
 Hosila Suite/
 ├── Hosila PMS/            # Hotel PMS (React + Vite + Express + SQLite + C# Windows installer)
 ├── Hosila IMS/            # Inventory Management (Tauri v2 + Rust hosila-core + React + SQLite)
+├── Hosila POS/            # Point of Sale (Tauri v2 + Rust + SQLite + React 19 + Multi-Lane LAN)
 ├── Hosila Keygen/         # Internal desktop Ed25519 offline license generator
 ├── hosila-keygen-mobile/  # Private mobile admin keygen PWA (Vercel Serverless Functions)
 ├── Hosila Website/        # Public static website (Vanilla HTML/CSS/JS + Three.js + GSAP + Starlight)

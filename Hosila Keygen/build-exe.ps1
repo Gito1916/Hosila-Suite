@@ -10,7 +10,10 @@ if (-not (Test-Path $csc)) {
 
 # Generate a proper Windows .ico from Hosila icon logo.png (PNG-in-ICO format, crisp 256x256)
 $icoPath = Join-Path $dir "hosila.ico"
-$logoPng = Resolve-Path (Join-Path $dir "..\public\hosila-logo.png") -ErrorAction SilentlyContinue
+$logoPng = Resolve-Path (Join-Path $dir "..\hosila-logo.png") -ErrorAction SilentlyContinue
+if (-not $logoPng) {
+  $logoPng = Resolve-Path (Join-Path $dir "..\public\hosila-logo.png") -ErrorAction SilentlyContinue
+}
 if ($logoPng) {
   Add-Type -AssemblyName System.Drawing
   $srcImg = [System.Drawing.Image]::FromFile($logoPng.Path)

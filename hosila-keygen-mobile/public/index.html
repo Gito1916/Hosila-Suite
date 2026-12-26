@@ -251,7 +251,10 @@
           </div>
 
           <div class="field">
-            <label>Product</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label>Product</label>
+              <span style="font-size:0.74rem;font-weight:600;color:var(--mint);">PMS · IMS · POS Active</span>
+            </div>
             <div class="seg" data-seg="product">
               <button type="button" class="active" data-val="hosila-pms">Hosila PMS</button>
               <button type="button" data-val="hosila-ims">Hosila IMS</button>
@@ -414,6 +417,14 @@
             seg.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             state[key] = btn.dataset.val;
+            if (key === 'product') {
+              customerInput.placeholder =
+                state.product === 'hosila-pos'
+                  ? 'e.g. Palms Lounge & Supermarket'
+                  : state.product === 'hosila-ims'
+                    ? 'e.g. De Palms Central Store'
+                    : 'e.g. Royal Palms Hotel';
+            }
             if (key === 'duration') {
               customDaysWrap.hidden = state.duration !== 'custom';
             }
