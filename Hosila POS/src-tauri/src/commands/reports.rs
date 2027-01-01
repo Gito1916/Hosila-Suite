@@ -9,7 +9,10 @@ use tauri::State;
 use crate::commands::auth::{require_perm, SessionState};
 use crate::db::DbState;
 use crate::error::{AppError, AppResult};
-use crate::models::{AnalysisReport, NamedAmount, SalesReport, SalesReportItemRow};
+use crate::models::{
+    AnalysisReport, NamedAmount, SalesReport, SalesReportItemRow, StockReconciliationReport,
+    StockReconciliationRow,
+};
 use crate::print::escpos::{build_escpos_sales_summary, clean_ascii, fmt_kobo};
 use crate::print::queue::{enqueue_print_job, PrintQueue};
 use crate::print::{is_full_cut, load_restaurant_profile};
@@ -19,6 +22,14 @@ pub struct DateRangeInput {
     pub date_from: String,
     pub date_to: String,
     pub shift_id: Option<i64>,
+}
+
+#[derive(Deserialize)]
+pub struct StockReconciliationInput {
+    pub date_from: String,
+    pub date_to: String,
+    /// `"drink"` (default — Bar drinks) or `"all"` (all tracked stock items)
+    pub scope: Option<String>,
 }
 
 fn normalize_range(date_from: &str, date_to: &str) -> (String, String, String, String) {
@@ -734,4 +745,496 @@ pub fn open_exports_folder(
             .spawn();
     }
     Ok(())
+}
+
+fn round_qty(q: f64) -> f64 {
+    let r = (q * 1000.0).round() / 1000.0;
+    if r.abs() < 1e-9 {
+        0.0
+    } else {
+        r
+    }
+}
+
+pub fn build_stock_reconciliation_conn(
+    conn: &Connection,
+    input: &StockReconciliationInput,
+) -> AppResult<StockReconciliationReport> {
+    let (df_label, dt_label, dfrom, dto) = normalize_range(&input.date_from, &input.date_to);
+    let scope = match input.scope.as_deref().map(str::trim) {
+        Some("all") => "all".to_string(),
+        _ => "drink".to_string(),
+    };
+
+    // Include active tracked items in scope, plus any archived tracked items that moved during [dfrom, dto]
+    let mut item_stmt = conn.prepare(
+        "SELECT m.id,
+                m.name,
+                COALESCE(c.name, 'Uncategorised') AS cat_name,
+                m.type,
+                m.unit,
+                m.cost,
+                m.price,
+                m.stock_qty
+         FROM menu_items m
+         LEFT JOIN categories c ON c.id = m.category_id
+         WHERE m.track_stock = 1
+           AND (?1 = 'all' OR m.type = 'drink')
+           AND (
+             m.archived = 0
+             OR EXISTS (
+               SELECT 1 FROM stock_movements sm
+               WHERE sm.menu_item_id = m.id
+                 AND sm.created_at >= ?2
+                 AND sm.created_at <= ?3
+             )
+           )
+         ORDER BY cat_name ASC, m.name ASC",
+    )?;
+
+    let raw_items: Vec<(i64, String, String, String, String, i64, i64, f64)> = item_stmt
+        .query_map(params![scope, dfrom, dto], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5)?,
+                r.get(6)?,
+                r.get(7)?,
+            ))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+
+    // Pre-aggregate actual settled net sales per menu_item_id during [dfrom, dto]
+    let mut sales_by_item = std::collections::HashMap::<i64, i64>::new();
+    {
+        let mut s_stmt = conn.prepare(
+            "SELECT oi.menu_item_id,
+                    COALESCE(SUM(
+                      oi.line_total - CASE
+                        WHEN o.subtotal > 0 THEN CAST(ROUND(CAST(oi.line_total AS REAL) * o.discount_total / o.subtotal) AS INTEGER)
+                        ELSE 0
+                      END
+                    ), 0)
+             FROM order_items oi
+             JOIN orders o ON o.id = oi.order_id
+             WHERE o.status = 'settled'
+               AND oi.voided = 0
+               AND oi.menu_item_id IS NOT NULL
+               AND COALESCE(o.settled_at, o.opened_at) >= ?1
+               AND COALESCE(o.settled_at, o.opened_at) <= ?2
+             GROUP BY oi.menu_item_id",
+        )?;
+        let s_rows = s_stmt.query_map(params![dfrom, dto], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))
+        })?;
+        for (item_id, net) in s_rows.flatten() {
+            sales_by_item.insert(item_id, net.max(0));
+        }
+    }
+
+    let mut rows = Vec::with_capacity(raw_items.len());
+    let mut counted_items_count = 0usize;
+    let mut shortage_items_count = 0usize;
+    let mut total_opening_qty = 0.0f64;
+    let mut total_restocked_qty = 0.0f64;
+    let mut total_sold_qty = 0.0f64;
+    let mut total_expected_closing_qty = 0.0f64;
+    let mut total_actual_closing_qty = 0.0f64;
+    let mut total_variance_qty = 0.0f64;
+    let mut total_sold_retail_value = 0i64;
+    let mut total_actual_sales_net = 0i64;
+    let mut total_variance_cost_value = 0i64;
+    let mut total_variance_retail_value = 0i64;
+    let mut total_closing_cost_value = 0i64;
+
+    for (item_id, item_name, category_name, item_type, unit, unit_cost, unit_price, current_qty) in
+        raw_items
+    {
+        let delta_after: f64 = conn.query_row(
+            "SELECT COALESCE(SUM(qty_delta), 0.0)
+             FROM stock_movements
+             WHERE menu_item_id = ?1 AND created_at > ?2",
+            params![item_id, dto],
+            |r| r.get(0),
+        )?;
+
+        let (restocked, sold_delta, adjusted, count_delta, count_events, delta_in_period): (
+            f64,
+            f64,
+            f64,
+            f64,
+            i64,
+            f64,
+        ) = conn.query_row(
+            "SELECT
+                COALESCE(SUM(CASE WHEN kind = 'restock' THEN qty_delta ELSE 0.0 END), 0.0),
+                COALESCE(SUM(CASE WHEN kind IN ('sale', 'void_return', 'refund_return') THEN qty_delta ELSE 0.0 END), 0.0),
+                COALESCE(SUM(CASE WHEN kind = 'adjust' THEN qty_delta ELSE 0.0 END), 0.0),
+                COALESCE(SUM(CASE WHEN kind = 'count' THEN qty_delta ELSE 0.0 END), 0.0),
+                COALESCE(SUM(CASE WHEN kind = 'count' THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(qty_delta), 0.0)
+             FROM stock_movements
+             WHERE menu_item_id = ?1
+               AND created_at >= ?2
+               AND created_at <= ?3",
+            params![item_id, dfrom, dto],
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                ))
+            },
+        )?;
+
+        let actual_closing_qty = round_qty(current_qty - delta_after);
+        let opening_qty = round_qty(actual_closing_qty - delta_in_period);
+        let restocked_qty = round_qty(restocked);
+        let sold_qty = round_qty(-sold_delta);
+        let adjusted_qty = round_qty(adjusted);
+        let variance_qty = round_qty(count_delta);
+        let expected_closing_qty = round_qty(opening_qty + restocked_qty - sold_qty + adjusted_qty);
+        let has_physical_count = count_events > 0;
+
+        let sold_retail_value = (sold_qty * unit_price as f64).round() as i64;
+        let actual_sales_net = *sales_by_item.get(&item_id).unwrap_or(&0);
+        let variance_cost_value = (variance_qty * unit_cost as f64).round() as i64;
+        let variance_retail_value = (variance_qty * unit_price as f64).round() as i64;
+        let closing_cost_value = (actual_closing_qty * unit_cost as f64).round() as i64;
+
+        if has_physical_count {
+            counted_items_count += 1;
+        }
+        if variance_qty < -1e-9 {
+            shortage_items_count += 1;
+        }
+
+        total_opening_qty = round_qty(total_opening_qty + opening_qty);
+        total_restocked_qty = round_qty(total_restocked_qty + restocked_qty);
+        total_sold_qty = round_qty(total_sold_qty + sold_qty);
+        total_expected_closing_qty = round_qty(total_expected_closing_qty + expected_closing_qty);
+        total_actual_closing_qty = round_qty(total_actual_closing_qty + actual_closing_qty);
+        total_variance_qty = round_qty(total_variance_qty + variance_qty);
+        total_sold_retail_value += sold_retail_value;
+        total_actual_sales_net += actual_sales_net;
+        total_variance_cost_value += variance_cost_value;
+        total_variance_retail_value += variance_retail_value;
+        total_closing_cost_value += closing_cost_value;
+
+        rows.push(StockReconciliationRow {
+            menu_item_id: item_id,
+            item_name,
+            category_name,
+            item_type,
+            unit,
+            unit_cost,
+            unit_price,
+            opening_qty,
+            restocked_qty,
+            sold_qty,
+            adjusted_qty,
+            expected_closing_qty,
+            actual_closing_qty,
+            variance_qty,
+            has_physical_count,
+            sold_retail_value,
+            actual_sales_net,
+            variance_cost_value,
+            variance_retail_value,
+            closing_cost_value,
+        });
+    }
+
+    let items_count = rows.len();
+    Ok(StockReconciliationReport {
+        date_from: df_label,
+        date_to: dt_label,
+        scope,
+        rows,
+        items_count,
+        counted_items_count,
+        shortage_items_count,
+        total_opening_qty,
+        total_restocked_qty,
+        total_sold_qty,
+        total_expected_closing_qty,
+        total_actual_closing_qty,
+        total_variance_qty,
+        total_sold_retail_value,
+        total_actual_sales_net,
+        total_variance_cost_value,
+        total_variance_retail_value,
+        total_closing_cost_value,
+    })
+}
+
+#[tauri::command]
+pub fn get_stock_reconciliation(
+    input: StockReconciliationInput,
+    db: State<'_, DbState>,
+    session: State<'_, SessionState>,
+) -> AppResult<StockReconciliationReport> {
+    let conn = db.lock_conn()?;
+    let _ = require_perm(&conn, &session, "finance_reports")?;
+    build_stock_reconciliation_conn(&conn, &input)
+}
+
+pub fn write_stock_reconciliation_excel_to_path(
+    conn: &Connection,
+    input: &StockReconciliationInput,
+    path: &std::path::Path,
+) -> AppResult<StockReconciliationReport> {
+    let report = build_stock_reconciliation_conn(conn, input)?;
+    let restaurant = load_restaurant_profile(conn);
+    let (_, _, dfrom, dto) = normalize_range(&input.date_from, &input.date_to);
+
+    let mut wb = Workbook::new();
+    let bold = Format::new().set_bold();
+    let money_fmt = Format::new().set_num_format("#,##0.00");
+    let bold_money = Format::new().set_bold().set_num_format("#,##0.00");
+    let qty_fmt = Format::new().set_num_format("#,##0.##");
+    let bold_qty = Format::new().set_bold().set_num_format("#,##0.##");
+
+    // Sheet 1: Bar Stock Reconciliation
+    {
+        let ws = wb.add_worksheet();
+        let sheet_title = if report.scope == "all" {
+            "Stock Reconciliation"
+        } else {
+            "Bar Stock Reconciliation"
+        };
+        let _ = ws.set_name(sheet_title);
+
+        let _ = ws.write_string_with_format(0, 0, &restaurant.name, &bold);
+        let _ = ws.write_string(
+            1,
+            0,
+            &format!(
+                "{} — {} to {} ({} items, {} with physical count, {} shortage(s))",
+                sheet_title,
+                report.date_from,
+                report.date_to,
+                report.items_count,
+                report.counted_items_count,
+                report.shortage_items_count
+            ),
+        );
+
+        let headers = [
+            "Item",
+            "Category",
+            "Unit",
+            "Opening",
+            "Restocked",
+            "Net Sold",
+            "Adjustments",
+            "Expected Closing",
+            "Actual Closing",
+            "Variance",
+            "Count Posted",
+            "Unit Cost",
+            "Unit Price",
+            "Settled Sales",
+            "Variance (Cost)",
+            "Variance (Retail)",
+            "Closing Value (Cost)",
+        ];
+        for (c, h) in headers.iter().enumerate() {
+            let _ = ws.write_string_with_format(3, c as u16, *h, &bold);
+        }
+
+        let mut r = 4u32;
+        for row in &report.rows {
+            let _ = ws.write_string(r, 0, &row.item_name);
+            let _ = ws.write_string(r, 1, &row.category_name);
+            let _ = ws.write_string(r, 2, &row.unit);
+            let _ = ws.write_number_with_format(r, 3, row.opening_qty, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 4, row.restocked_qty, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 5, row.sold_qty, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 6, row.adjusted_qty, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 7, row.expected_closing_qty, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 8, row.actual_closing_qty, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 9, row.variance_qty, &qty_fmt);
+            let _ = ws.write_string(r, 10, if row.has_physical_count { "Yes" } else { "No" });
+            let _ = ws.write_number_with_format(r, 11, row.unit_cost as f64 / 100.0, &money_fmt);
+            let _ = ws.write_number_with_format(r, 12, row.unit_price as f64 / 100.0, &money_fmt);
+            let _ =
+                ws.write_number_with_format(r, 13, row.actual_sales_net as f64 / 100.0, &money_fmt);
+            let _ = ws.write_number_with_format(
+                r,
+                14,
+                row.variance_cost_value as f64 / 100.0,
+                &money_fmt,
+            );
+            let _ = ws.write_number_with_format(
+                r,
+                15,
+                row.variance_retail_value as f64 / 100.0,
+                &money_fmt,
+            );
+            let _ = ws.write_number_with_format(
+                r,
+                16,
+                row.closing_cost_value as f64 / 100.0,
+                &money_fmt,
+            );
+            r += 1;
+        }
+
+        // Totals Row
+        r += 1;
+        let _ = ws.write_string_with_format(r, 0, "TOTAL", &bold);
+        let _ = ws.write_number_with_format(r, 3, report.total_opening_qty, &bold_qty);
+        let _ = ws.write_number_with_format(r, 4, report.total_restocked_qty, &bold_qty);
+        let _ = ws.write_number_with_format(r, 5, report.total_sold_qty, &bold_qty);
+        let _ = ws.write_number_with_format(r, 7, report.total_expected_closing_qty, &bold_qty);
+        let _ = ws.write_number_with_format(r, 8, report.total_actual_closing_qty, &bold_qty);
+        let _ = ws.write_number_with_format(r, 9, report.total_variance_qty, &bold_qty);
+        let _ = ws.write_number_with_format(
+            r,
+            13,
+            report.total_actual_sales_net as f64 / 100.0,
+            &bold_money,
+        );
+        let _ = ws.write_number_with_format(
+            r,
+            14,
+            report.total_variance_cost_value as f64 / 100.0,
+            &bold_money,
+        );
+        let _ = ws.write_number_with_format(
+            r,
+            15,
+            report.total_variance_retail_value as f64 / 100.0,
+            &bold_money,
+        );
+        let _ = ws.write_number_with_format(
+            r,
+            16,
+            report.total_closing_cost_value as f64 / 100.0,
+            &bold_money,
+        );
+
+        let widths = [
+            28.0, 18.0, 10.0, 11.0, 11.0, 11.0, 12.0, 16.0, 14.0, 11.0, 13.0, 13.0, 13.0, 15.0,
+            15.0, 16.0, 18.0,
+        ];
+        for (c, w) in widths.iter().enumerate() {
+            let _ = ws.set_column_width(c as u16, *w);
+        }
+    }
+
+    // Sheet 2: Backing Stock Movements Ledger for the Audit Period
+    {
+        let ws = wb.add_worksheet();
+        let _ = ws.set_name("Stock Movements");
+        let _ = ws.write_string_with_format(
+            0,
+            0,
+            &format!("Stock Movements Ledger ({} to {})", report.date_from, report.date_to),
+            &bold,
+        );
+
+        let headers = [
+            "Date / Time",
+            "Item",
+            "Unit",
+            "Type",
+            "Qty Delta",
+            "Unit Cost",
+            "Supplier",
+            "Order #",
+            "Reason",
+            "Staff",
+        ];
+        for (c, h) in headers.iter().enumerate() {
+            let _ = ws.write_string_with_format(2, c as u16, *h, &bold);
+        }
+
+        let mut stmt = conn.prepare(
+            "SELECT sm.created_at,
+                    m.name,
+                    m.unit,
+                    sm.kind,
+                    sm.qty_delta,
+                    sm.unit_cost,
+                    COALESCE(sup.name, ''),
+                    COALESCE(o.number, ''),
+                    sm.reason,
+                    COALESCE(st.name, '')
+             FROM stock_movements sm
+             JOIN menu_items m ON m.id = sm.menu_item_id
+             LEFT JOIN suppliers sup ON sup.id = sm.supplier_id
+             LEFT JOIN orders o ON o.id = sm.ref_order_id
+             LEFT JOIN staff st ON st.id = sm.by_id
+             WHERE m.track_stock = 1
+               AND (?1 = 'all' OR m.type = 'drink')
+               AND sm.created_at >= ?2
+               AND sm.created_at <= ?3
+             ORDER BY sm.created_at ASC, sm.id ASC",
+        )?;
+        let mut r = 3u32;
+        let mv_rows = stmt.query_map(params![report.scope, dfrom, dto], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, f64>(4)?,
+                row.get::<_, i64>(5)?,
+                row.get::<_, String>(6)?,
+                row.get::<_, String>(7)?,
+                row.get::<_, String>(8)?,
+                row.get::<_, String>(9)?,
+            ))
+        })?;
+        for mv in mv_rows.flatten() {
+            let _ = ws.write_string(r, 0, &mv.0);
+            let _ = ws.write_string(r, 1, &mv.1);
+            let _ = ws.write_string(r, 2, &mv.2);
+            let _ = ws.write_string(r, 3, &mv.3);
+            let _ = ws.write_number_with_format(r, 4, mv.4, &qty_fmt);
+            let _ = ws.write_number_with_format(r, 5, mv.5 as f64 / 100.0, &money_fmt);
+            let _ = ws.write_string(r, 6, &mv.6);
+            let _ = ws.write_string(r, 7, &mv.7);
+            let _ = ws.write_string(r, 8, &mv.8);
+            let _ = ws.write_string(r, 9, &mv.9);
+            r += 1;
+        }
+
+        let widths = [22.0, 26.0, 10.0, 14.0, 11.0, 13.0, 20.0, 14.0, 28.0, 18.0];
+        for (c, w) in widths.iter().enumerate() {
+            let _ = ws.set_column_width(c as u16, *w);
+        }
+    }
+
+    wb.save(path).map_err(|e| AppError::Export(e.to_string()))?;
+    Ok(report)
+}
+
+#[tauri::command]
+pub fn export_stock_reconciliation_excel(
+    input: StockReconciliationInput,
+    db: State<'_, DbState>,
+    session: State<'_, SessionState>,
+) -> AppResult<String> {
+    let conn = db.lock_conn()?;
+    let _ = require_perm(&conn, &session, "finance_reports")?;
+    let (df_label, dt_label, _, _) = normalize_range(&input.date_from, &input.date_to);
+    let prefix = if input.scope.as_deref() == Some("all") {
+        "stock_reconciliation"
+    } else {
+        "bar_reconciliation"
+    };
+    let dir = exports_dir(&db)?;
+    let ts = Local::now().format("%Y%m%d_%H%M%S");
+    let path = dir.join(format!("{}_{}_{}_{}.xlsx", prefix, df_label, dt_label, ts));
+    write_stock_reconciliation_excel_to_path(&conn, &input, &path)?;
+    Ok(path.to_string_lossy().to_string())
 }

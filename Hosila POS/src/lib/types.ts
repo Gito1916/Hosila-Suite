@@ -361,6 +361,50 @@ export type AnalysisReport = {
   discounts_total: number;
 };
 
+export type StockReconciliationRow = {
+  menu_item_id: number;
+  item_name: string;
+  category_name: string;
+  item_type: 'drink' | 'food' | 'retail';
+  unit: string;
+  unit_cost: number;
+  unit_price: number;
+  opening_qty: number;
+  restocked_qty: number;
+  sold_qty: number;
+  adjusted_qty: number;
+  expected_closing_qty: number;
+  actual_closing_qty: number;
+  variance_qty: number;
+  has_physical_count: boolean;
+  sold_retail_value: number;
+  actual_sales_net: number;
+  variance_cost_value: number;
+  variance_retail_value: number;
+  closing_cost_value: number;
+};
+
+export type StockReconciliationReport = {
+  date_from: string;
+  date_to: string;
+  scope: 'drink' | 'all';
+  rows: StockReconciliationRow[];
+  items_count: number;
+  counted_items_count: number;
+  shortage_items_count: number;
+  total_opening_qty: number;
+  total_restocked_qty: number;
+  total_sold_qty: number;
+  total_expected_closing_qty: number;
+  total_actual_closing_qty: number;
+  total_variance_qty: number;
+  total_sold_retail_value: number;
+  total_actual_sales_net: number;
+  total_variance_cost_value: number;
+  total_variance_retail_value: number;
+  total_closing_cost_value: number;
+};
+
 export type BackupFileInfo = {
   filename: string;
   path: string;

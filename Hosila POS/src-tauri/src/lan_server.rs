@@ -24,7 +24,10 @@ use crate::commands::menu::{
     SaveMenuItemInput,
 };
 use crate::commands::orders::{add_round_to_tab_conn, place_order_conn, AddRoundInput, PlaceOrderInput};
-use crate::commands::reports::{build_analysis_report_conn, build_sales_report_conn, DateRangeInput};
+use crate::commands::reports::{
+    build_analysis_report_conn, build_sales_report_conn, build_stock_reconciliation_conn,
+    DateRangeInput, StockReconciliationInput,
+};
 use crate::commands::settings::{
     save_staff_conn, SavePaymentMethodInput, SaveStaffInput, SaveTaxInput,
 };
@@ -193,7 +196,7 @@ fn handle_http_request(mut request: Request, db: &DbState, session: &SessionStat
                 "ok": true,
                 "restaurant_name": get_setting(&conn, "restaurant_name"),
                 "business_mode": get_setting(&conn, "business_mode"),
-                "version": "1.0.0",
+                "version": env!("CARGO_PKG_VERSION"),
             }),
             Err(_) => json!({ "ok": false, "error": "Database busy" }),
         };
@@ -614,6 +617,11 @@ fn dispatch_lan_command(
             let _ = require_lan_perm(&conn, session, session_token, "finance_reports")?;
             let input: DateRangeInput = parse_arg(&args, "input")?;
             serde_json::to_value(build_analysis_report_conn(&conn, &input)?)?
+        }
+        "get_stock_reconciliation" => {
+            let _ = require_lan_perm(&conn, session, session_token, "finance_reports")?;
+            let input: StockReconciliationInput = parse_arg(&args, "input")?;
+            serde_json::to_value(build_stock_reconciliation_conn(&conn, &input)?)?
         }
         "open_shift" => {
             crate::license::require_writable_license(&conn)?;

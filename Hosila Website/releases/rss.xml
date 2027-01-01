@@ -7,6 +7,13 @@
     <description>New hospitality and retail features and updates for Hosila PMS, Hosila IMS, and Hosila POS.</description>
     <language>en-us</language>
     <item>
+      <title>Hosila POS v1.1.0</title>
+      <link>https://hosila.com/releases#pos-1.1.0</link>
+      <guid isPermaLink="true">https://hosila.com/releases#pos-1.1.0</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>Adds one-click Weekly Bar Stock Reconciliation with custom Monday–Sunday audit week selection and 2-sheet Excel export, plus smoother multi-lane onboarding and live version tracking.</description>
+    </item>
+    <item>
       <title>Hosila POS v1.0.0</title>
       <link>https://hosila.com/releases#pos-1.0.0</link>
       <guid isPermaLink="true">https://hosila.com/releases#pos-1.0.0</guid>

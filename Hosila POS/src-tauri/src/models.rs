@@ -332,6 +332,52 @@ pub struct AnalysisReport {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StockReconciliationRow {
+    pub menu_item_id: i64,
+    pub item_name: String,
+    pub category_name: String,
+    pub item_type: String,
+    pub unit: String,
+    pub unit_cost: i64,
+    pub unit_price: i64,
+    pub opening_qty: f64,
+    pub restocked_qty: f64,
+    pub sold_qty: f64,
+    pub adjusted_qty: f64,
+    pub expected_closing_qty: f64,
+    pub actual_closing_qty: f64,
+    pub variance_qty: f64,
+    pub has_physical_count: bool,
+    pub sold_retail_value: i64,
+    pub actual_sales_net: i64,
+    pub variance_cost_value: i64,
+    pub variance_retail_value: i64,
+    pub closing_cost_value: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StockReconciliationReport {
+    pub date_from: String,
+    pub date_to: String,
+    pub scope: String, // "drink" | "all"
+    pub rows: Vec<StockReconciliationRow>,
+    pub items_count: usize,
+    pub counted_items_count: usize,
+    pub shortage_items_count: usize,
+    pub total_opening_qty: f64,
+    pub total_restocked_qty: f64,
+    pub total_sold_qty: f64,
+    pub total_expected_closing_qty: f64,
+    pub total_actual_closing_qty: f64,
+    pub total_variance_qty: f64,
+    pub total_sold_retail_value: i64,
+    pub total_actual_sales_net: i64,
+    pub total_variance_cost_value: i64,
+    pub total_variance_retail_value: i64,
+    pub total_closing_cost_value: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LicenseStatus {
     pub status: String, // "active" | "grace" | "trial" | "unlicensed" | "trial_expired" | "expired" | "invalid"
     pub read_only: bool,

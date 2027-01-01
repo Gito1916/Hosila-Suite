@@ -23,6 +23,55 @@ export function startOfWeekStr(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function toYmd(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function parseYmdLocal(ymd: string): Date {
+  const [y, m, day] = ymd.split('-').map(Number);
+  return new Date(y || 2026, (m || 1) - 1, day || 1);
+}
+
+/** Previous completed Monday–Sunday audit week. */
+export function lastCompletedWeekRange(): { from: string; to: string } {
+  const monThisWeek = parseYmdLocal(startOfWeekStr());
+  const prevMon = new Date(monThisWeek);
+  prevMon.setDate(prevMon.getDate() - 7);
+  const prevSun = new Date(monThisWeek);
+  prevSun.setDate(prevSun.getDate() - 1);
+  return { from: toYmd(prevMon), to: toYmd(prevSun) };
+}
+
+/** Shifts a custom week range by +/- N full 7-day weeks, keeping the selected start weekday (always 7 days: start -> start+6). */
+export function shiftCustomWeekRange(
+  currentFrom: string,
+  weeksDelta: number,
+): { from: string; to: string } {
+  const start = parseYmdLocal(currentFrom);
+  start.setDate(start.getDate() + weeksDelta * 7);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  return { from: toYmd(start), to: toYmd(end) };
+}
+
+export function formatDateWithWeekday(ymd: string): string {
+  const d = parseYmdLocal(ymd);
+  if (Number.isNaN(d.getTime())) return ymd;
+  return d.toLocaleDateString([], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+export function countInclusiveDays(fromYmd: string, toYmdStr: string): number {
+  const a = parseYmdLocal(fromYmd);
+  const b = parseYmdLocal(toYmdStr);
+  const diff = Math.round((b.getTime() - a.getTime()) / 86_400_000) + 1;
+  return Number.isFinite(diff) && diff > 0 ? diff : 1;
+}
+
 export function startOfMonthStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;

@@ -21,6 +21,8 @@ import {
   saveClientLaneConfig,
 } from '../lib/api';
 import { formatDateTimeShort } from '../lib/format';
+
+declare const __HOSILA_POS_VERSION__: string;
 import { Button } from '../components/Button';
 import { Segmented } from '../components/Segmented';
 import { Sheet } from '../components/Sheet';
@@ -1321,7 +1323,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <div>
                   <h2 className="text-[20px] font-semibold text-ink">License & Activation</h2>
                   <p className="text-[14px] text-ink-2">
-                    Hosila POS v1.0.0 · Product ID: <span className="font-mono text-ink">hosila-pos</span>
+                    Hosila POS v{__HOSILA_POS_VERSION__} · Product ID: <span className="font-mono text-ink">hosila-pos</span>
                   </p>
                 </div>
               </div>

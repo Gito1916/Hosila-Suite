@@ -118,7 +118,16 @@ function getDownloadVersion(product) {
         });
       }
     }
-    entries.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    entries.sort((a, b) => {
+      const byDate = b.publishedAt.localeCompare(a.publishedAt);
+      if (byDate !== 0) return byDate;
+      const pa = a.version.split('.').map((n) => Number.parseInt(n, 10) || 0);
+      const pb = b.version.split('.').map((n) => Number.parseInt(n, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pb[i] || 0) !== (pa[i] || 0)) return (pb[i] || 0) - (pa[i] || 0);
+      }
+      return 0;
+    });
     if (entries[0]?.version) return entries[0].version;
   } catch {}
   return '1.0.0';

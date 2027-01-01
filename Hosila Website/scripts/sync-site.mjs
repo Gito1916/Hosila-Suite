@@ -99,11 +99,73 @@ function renderReleaseMarkdown(md) {
   return out.join('\n');
 }
 
+function compareSemverDesc(a, b) {
+  const pa = String(a || '0.0.0').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = String(b || '0.0.0').split('.').map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pb[i] || 0) !== (pa[i] || 0)) return (pb[i] || 0) - (pa[i] || 0);
+  }
+  return 0;
+}
+
 function loadAllReleases() {
   const files = fs.readdirSync(RELEASES_DIR).filter((f) => f.endsWith('.md'));
   return files
     .map((f) => parseReleaseFile(path.join(RELEASES_DIR, f)))
-    .sort((a, b) => String(b.data.publishedAt).localeCompare(String(a.data.publishedAt)));
+    .sort((a, b) => {
+      const byDate = String(b.data.publishedAt).localeCompare(String(a.data.publishedAt));
+      if (byDate !== 0) return byDate;
+      return compareSemverDesc(a.data.version, b.data.version);
+    });
+}
+
+function syncDownloadRedirects(pmsRel, imsRel, posRel) {
+  const BLOB_BASE = 'https://sd6k88hbtarxlrqt.public.blob.vercel-storage.com';
+  const latestMap = new Map();
+  for (const rel of [pmsRel, imsRel, posRel]) {
+    if (!rel?.data?.product || !rel?.data?.version || !rel?.data?.fileName) continue;
+    latestMap.set(
+      `/api/download/${rel.data.product}`,
+      `${BLOB_BASE}/${rel.data.product}/${rel.data.version}/${rel.data.fileName}?download=1`
+    );
+  }
+
+  // Keep vercel.json download redirects synced with latest releases-md versions
+  const vercelPath = path.join(ROOT, 'vercel.json');
+  if (fs.existsSync(vercelPath)) {
+    const cfg = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
+    if (Array.isArray(cfg.redirects)) {
+      for (const [src, dest] of latestMap.entries()) {
+        const existing = cfg.redirects.find((r) => r.source === src);
+        if (existing) {
+          existing.destination = dest;
+        } else {
+          cfg.redirects.push({ source: src, destination: dest, permanent: false });
+        }
+      }
+      fs.writeFileSync(vercelPath, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+    }
+  }
+
+  // Keep _redirects synced for parity
+  const redirectsPath = path.join(ROOT, '_redirects');
+  if (fs.existsSync(redirectsPath)) {
+    const lines = fs.readFileSync(redirectsPath, 'utf8').split(/\r?\n/).filter(Boolean);
+    const seen = new Set();
+    const updated = lines.map((line) => {
+      for (const [src, dest] of latestMap.entries()) {
+        if (line.startsWith(`${src} `)) {
+          seen.add(src);
+          return `${src} ${dest} 302`;
+        }
+      }
+      return line;
+    });
+    for (const [src, dest] of latestMap.entries()) {
+      if (!seen.has(src)) updated.push(`${src} ${dest} 302`);
+    }
+    fs.writeFileSync(redirectsPath, updated.join('\n') + '\n', 'utf8');
+  }
 }
 
 function writeOut(relPath, content) {
@@ -1532,6 +1594,9 @@ buildPricingPage();
 buildContactPage();
 build404Page();
 writeRssFeed(allReleases);
+syncDownloadRedirects(pmsRel, imsRel, posRel);
 const urlCount = writeRobotsAndSitemap(latestDate);
 
-console.log(`Synced 10 HTML pages, RSS feed, robots.txt, and sitemap.xml (${urlCount} canonical URLs).`);
+console.log(
+  `Synced 10 HTML pages, RSS feed, vercel.json/_redirects, robots.txt, and sitemap.xml (${urlCount} canonical URLs) — PMS v${pmsRel?.data.version}, IMS v${imsRel?.data.version}, POS v${posRel?.data.version}.`
+);

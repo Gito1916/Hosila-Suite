@@ -23,6 +23,7 @@ import type {
   ShiftReport,
   StaffUser,
   StockMovement,
+  StockReconciliationReport,
   Supplier,
   TaxRule,
   WindowsPrinterInfo,
@@ -357,8 +358,18 @@ export const api = {
     callBackend<SalesReport>('get_sales_report', { input }),
   getAnalysisReport: (input: { date_from: string; date_to: string; shift_id?: number | null }) =>
     callBackend<AnalysisReport>('get_analysis_report', { input }),
+  getStockReconciliation: (input: {
+    date_from: string;
+    date_to: string;
+    scope?: 'drink' | 'all';
+  }) => callBackend<StockReconciliationReport>('get_stock_reconciliation', { input }),
   exportSalesExcel: (input: { date_from: string; date_to: string; shift_id?: number | null }) =>
     invoke<string>('export_sales_excel', { input }),
+  exportStockReconciliationExcel: (input: {
+    date_from: string;
+    date_to: string;
+    scope?: 'drink' | 'all';
+  }) => invoke<string>('export_stock_reconciliation_excel', { input }),
   exportSalesPdf: (input: { date_from: string; date_to: string; shift_id?: number | null }) =>
     invoke<string>('export_sales_pdf', { input }),
   printSalesSummary: (input: { date_from: string; date_to: string; shift_id?: number | null }) =>

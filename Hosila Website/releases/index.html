@@ -191,7 +191,33 @@
         <a href="/releases/rss.xml" class="btn btn-secondary btn-sm">Update Feed</a>
       </div>
     </div>
-    <div style="display:grid;gap:2rem;"><article id="pos-1.0.0" class="card release-row" data-rel-product="hosila-pos">
+    <div style="display:grid;gap:2rem;"><article id="pos-1.1.0" class="card release-row" data-rel-product="hosila-pos">
+  <aside class="release-rail">
+    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+      <span class="badge badge-mint mono">Version 1.1.0</span>
+    </div>
+    <div style="font-weight:700;font-size:1.05rem;color:var(--color-ink);margin-block-start:0.5rem;">Hosila POS</div>
+    <div class="mono" style="font-size:0.84rem;color:var(--ink-65);margin-block-start:0.15rem;">2027-01-01</div>
+    <a href="/api/download/hosila-pos" class="btn btn-secondary btn-sm icon-trigger" style="margin-block-start:0.9rem;justify-self:start;">
+      <span class="hosila-icon" data-name="download-tray" style="width:14px;height:14px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="tray-arrow"><path d="M12 4v11" /><path d="m7.5 10.5 4.5 4.5 4.5-4.5" /></g><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg></span><span>Download Update</span>
+    </a>
+  </aside>
+  <div class="release-body">
+    <p style="font-size:1.04rem;color:var(--color-ink);font-weight:600;">Adds one-click Weekly Bar Stock Reconciliation with custom Monday–Sunday audit week selection and 2-sheet Excel export, plus smoother multi-lane onboarding and live version tracking.</p>
+    <div class="release-markdown"><h3>Added</h3>
+<ul>
+<li><strong>Weekly Bar Stock Reconciliation (<code>Finance → Stock Audit</code>):</strong> Audit every stock-tracked drink (or all tracked stock) on one screen showing <strong>Opening Stock</strong>, <strong>Restocked</strong>, <strong>Net Sold</strong>, <strong>Adjustments</strong>, <strong>Expected Closing</strong>, <strong>Actual Closing</strong>, <strong>Physical Count Variance</strong> (Qty, Cost Value, and Retail Value), and <strong>Settled Sales</strong>.</li>
+<li><strong>Custom Selectable Audit Weeks:</strong> Defaults automatically to the <strong>previous completed Monday–Sunday week</strong> so Tuesday or mid-week audits never slip off-cycle. Includes <strong><code>Prev Week</code></strong> / <strong><code>Next Week</code></strong> 7-day steppers, <strong><code>Last Week (Mon–Sun)</code></strong> and <strong><code>This Week</code></strong> presets, exact weekday labels, and custom From/To date pickers.</li>
+<li><strong>One-Click 2-Sheet Excel Export:</strong> Export a complete auditor-ready <code>.xlsx</code> workbook containing both the <strong>Bar Stock Reconciliation</strong> sheet (with totals) and the full <strong>Stock Movements</strong> ledger for the exact audit window.</li>
+</ul>
+<h3>Improved</h3>
+<ul>
+<li><strong>Faster Secondary Lane Onboarding:</strong> Secondary tills can now click <strong>Connect as Lane</strong> straight from the Activation screen without activating locally first, and Host PC onboarding displays the <strong>Host PC Machine ID</strong> with one-click copy.</li>
+<li><strong>Automatic Version Tracking:</strong> Settings, LAN discovery, and website release downloads now stay synchronized automatically on every patch or feature update.</li>
+</ul></div>
+  </div>
+</article>
+<article id="pos-1.0.0" class="card release-row" data-rel-product="hosila-pos">
   <aside class="release-rail">
     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
       <span class="badge badge-mint mono">Version 1.0.0</span>
@@ -396,7 +422,7 @@
     </div>
 
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;border-block-start:1px solid var(--ink-08);padding-block-start:1.5rem;font-size:0.875rem;color:var(--ink-45);">
-      <span>&copy; 2026 Hosila Software. Built for dependable daily hospitality operations.</span>
+      <span>&copy; 2027 Hosila Software. Built for dependable daily hospitality operations.</span>
       <span style="display:inline-flex;align-items:center;gap:0.45rem;color:var(--ink-80);font-weight:600;">
         <span class="hosila-icon" data-name="sha-verified" style="width:15px;height:15px;" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.5 9 8 10 4.5-1 8-5 8-10V7l-8-4Z" data-draw /><path d="m8.5 12.5 2.5 2.5 4.5-5" stroke="var(--color-accent-ink)" /></svg></span>
         <span>Hospitality Suite</span>

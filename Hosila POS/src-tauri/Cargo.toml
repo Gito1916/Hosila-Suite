@@ -1,6 +1,6 @@
 [package]
 name = "hosila-pos"
-version = "1.0.0"
+version = "1.1.0"
 description = "Hosila POS - Standalone Windows Point of Sale"
 authors = ["Hosila"]
 edition = "2021"

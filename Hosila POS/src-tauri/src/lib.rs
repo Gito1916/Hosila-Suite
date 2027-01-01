@@ -115,7 +115,9 @@ pub fn run() {
             // Reports
             commands::reports::get_sales_report,
             commands::reports::get_analysis_report,
+            commands::reports::get_stock_reconciliation,
             commands::reports::export_sales_excel,
+            commands::reports::export_stock_reconciliation_excel,
             commands::reports::export_sales_pdf,
             commands::reports::print_sales_summary,
             commands::reports::open_exports_folder,
@@ -180,7 +182,10 @@ mod integration_tests {
         add_round_to_tab_conn, place_order_conn, AddRoundInput, OrderItemInput, PaymentInput,
         PlaceOrderInput,
     };
-    use crate::commands::reports::{build_sales_report_conn, DateRangeInput};
+    use crate::commands::reports::{
+        build_sales_report_conn, build_stock_reconciliation_conn,
+        write_stock_reconciliation_excel_to_path, DateRangeInput, StockReconciliationInput,
+    };
     use crate::commands::settings::{save_staff_conn, SaveStaffInput};
     use crate::commands::shifts::{
         build_shift_report_conn, close_shift_conn, open_shift_conn, CloseShiftInput,
@@ -959,5 +964,117 @@ mod integration_tests {
         assert!(login_resp.contains("session_token"));
 
         lan.stop();
+    }
+
+    #[test]
+    fn bar_stock_reconciliation_opening_sales_restock_and_count_variance() {
+        use crate::commands::stock::{adjust_stock_conn, restock_drink_conn, AdjustStockInput, RestockInput};
+
+        let f = setup_fixture();
+        let mut conn = f.db.lock_conn().unwrap();
+        // Fixture starts with Star Lager (drink, cost 50,000, price 80,000) at 10.0 bottles
+
+        // 1. Restock +12 bottles -> 22.0
+        restock_drink_conn(
+            &mut conn,
+            f.owner.id,
+            &RestockInput {
+                menu_item_id: f.drink_id,
+                qty: 12.0,
+                packs: Some(1.0),
+                units_per_pack: Some(12.0),
+                unit_cost: 50_000,
+                supplier_id: None,
+                reason: Some("Weekly bar restock".into()),
+            },
+        )
+        .unwrap();
+
+        // 2. Sell 3 bottles (quick sale) -> 19.0
+        place_order_conn(
+            &mut conn,
+            &f.owner,
+            &PlaceOrderInput {
+                kind: "quick".into(),
+                waiter_id: Some(f.waiter_id),
+                lane_name: None,
+                table_no: None,
+                customer_name: None,
+                items: vec![OrderItemInput {
+                    menu_item_id: f.drink_id,
+                    qty: 3.0,
+                    notes: None,
+                    barcode_id: None,
+                }],
+                payments: Some(vec![PaymentInput {
+                    method_id: f.cash_pm_id,
+                    amount: 240_000,
+                    tendered: Some(240_000),
+                }]),
+                discount_total: None,
+                discount_reason: None,
+                approver_pin: None,
+                skip_docket: Some(true),
+            },
+            None,
+        )
+        .unwrap();
+
+        // 3. Manual breakage adjustment -1 -> 18.0
+        adjust_stock_conn(
+            &mut conn,
+            f.owner.id,
+            &AdjustStockInput {
+                menu_item_id: f.drink_id,
+                qty_delta: -1.0,
+                reason: "Broken bottle".into(),
+            },
+        )
+        .unwrap();
+
+        // 4. Physical stock count finds only 16 bottles (-2 shortage!)
+        let now = now_iso();
+        conn.execute(
+            "UPDATE menu_items SET stock_qty = 16.0 WHERE id = ?1",
+            params![f.drink_id],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO stock_movements(menu_item_id, qty_delta, kind, unit_cost, reason, by_id, created_at)
+             VALUES (?1, -2.0, 'count', 50000, 'Weekly bar audit count', ?2, ?3)",
+            params![f.drink_id, f.owner.id, now],
+        )
+        .unwrap();
+
+        let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+        let input = StockReconciliationInput {
+            date_from: today.clone(),
+            date_to: today.clone(),
+            scope: Some("drink".into()),
+        };
+        let rec = build_stock_reconciliation_conn(&conn, &input).unwrap();
+        assert_eq!(rec.rows.len(), 1);
+        let row = &rec.rows[0];
+        assert_eq!(row.opening_qty, 10.0);
+        assert_eq!(row.restocked_qty, 12.0);
+        assert_eq!(row.sold_qty, 3.0);
+        assert_eq!(row.adjusted_qty, -1.0);
+        assert_eq!(row.expected_closing_qty, 18.0);
+        assert_eq!(row.actual_closing_qty, 16.0);
+        assert_eq!(row.variance_qty, -2.0);
+        assert!(row.has_physical_count);
+        assert_eq!(row.actual_sales_net, 240_000);
+        assert_eq!(row.variance_cost_value, -100_000);
+        assert_eq!(row.variance_retail_value, -160_000);
+        assert_eq!(row.closing_cost_value, 800_000);
+        assert_eq!(rec.shortage_items_count, 1);
+
+        // 5. Verify 2-sheet Excel workbook writes cleanly
+        let xlsx_path = std::env::temp_dir().join(format!("hosila_bar_rec_test_{}.xlsx", std::process::id()));
+        let _ = std::fs::remove_file(&xlsx_path);
+        write_stock_reconciliation_excel_to_path(&conn, &input, &xlsx_path).unwrap();
+        let meta = std::fs::metadata(&xlsx_path).expect("xlsx file should exist");
+        assert!(meta.len() > 2000, "xlsx workbook should be non-empty");
+        let _ = std::fs::remove_file(&xlsx_path);
     }
 }

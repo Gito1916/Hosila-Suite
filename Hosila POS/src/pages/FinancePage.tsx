@@ -1,11 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { FileSpreadsheet, FileText, Printer } from 'lucide-react';
-import { AnalysisReport, SalesReport, ShiftRecord, ShiftReport, StaffUser } from '../lib/types';
+import { ChevronLeft, ChevronRight, FileSpreadsheet, FileText, Printer } from 'lucide-react';
+import {
+  AnalysisReport,
+  SalesReport,
+  ShiftRecord,
+  ShiftReport,
+  StaffUser,
+  StockReconciliationReport,
+} from '../lib/types';
 import { api, extractError, hasPerm } from '../lib/api';
 import { formatMoney } from '../lib/money';
 import {
+  countInclusiveDays,
   formatDateTimeShort,
+  formatDateWithWeekday,
   formatQty,
+  lastCompletedWeekRange,
+  shiftCustomWeekRange,
+  startOfWeekStr,
   todayDateStr,
 } from '../lib/format';
 import { Button } from '../components/Button';
@@ -36,7 +48,7 @@ export const FinancePage: React.FC<FinancePageProps> = ({
   onToast,
 }) => {
   const canFullReports = hasPerm(user, 'finance_reports');
-  const [subTab, setSubTab] = useState<'sales' | 'analysis' | 'shifts'>(
+  const [subTab, setSubTab] = useState<'sales' | 'analysis' | 'reconciliation' | 'shifts'>(
     canFullReports ? 'sales' : 'shifts',
   );
   const [salesGroup, setSalesGroup] = useState<'retail' | 'drink' | 'food'>(
@@ -45,15 +57,35 @@ export const FinancePage: React.FC<FinancePageProps> = ({
   const [dateFrom, setDateFrom] = useState(todayDateStr());
   const [dateTo, setDateTo] = useState(todayDateStr());
   const [shiftFilterId, setShiftFilterId] = useState<number | null>(null);
+  const [recScope, setRecScope] = useState<'drink' | 'all'>(
+    businessMode === 'retail' ? 'all' : 'drink',
+  );
+  const [recInitialized, setRecInitialized] = useState(false);
 
   const [sales, setSales] = useState<SalesReport | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisReport | null>(null);
+  const [reconciliation, setReconciliation] = useState<StockReconciliationReport | null>(null);
   const [shifts, setShifts] = useState<ShiftRecord[]>([]);
   const [selectedShiftReport, setSelectedShiftReport] = useState<ShiftReport | null>(null);
 
   useEffect(() => {
     api.listShifts().then(setShifts).catch(() => {});
   }, []);
+
+  const handleTabChange = (next: 'sales' | 'analysis' | 'reconciliation' | 'shifts') => {
+    if (
+      next === 'reconciliation' &&
+      !recInitialized &&
+      dateFrom === todayDateStr() &&
+      dateTo === todayDateStr()
+    ) {
+      const prev = lastCompletedWeekRange();
+      setDateFrom(prev.from);
+      setDateTo(prev.to);
+      setRecInitialized(true);
+    }
+    setSubTab(next);
+  };
 
   const loadData = async () => {
     try {
@@ -67,6 +99,14 @@ export const FinancePage: React.FC<FinancePageProps> = ({
         );
       } else if (subTab === 'analysis' && canFullReports) {
         setAnalysis(await api.getAnalysisReport({ date_from: dateFrom, date_to: dateTo }));
+      } else if (subTab === 'reconciliation' && canFullReports) {
+        setReconciliation(
+          await api.getStockReconciliation({
+            date_from: dateFrom,
+            date_to: dateTo,
+            scope: recScope,
+          }),
+        );
       } else if (subTab === 'shifts') {
         setShifts(await api.listShifts());
       }
@@ -77,7 +117,7 @@ export const FinancePage: React.FC<FinancePageProps> = ({
 
   useEffect(() => {
     void loadData();
-  }, [subTab, dateFrom, dateTo, shiftFilterId]);
+  }, [subTab, dateFrom, dateTo, shiftFilterId, recScope]);
 
   const inspectShift = async (id: number) => {
     try {
@@ -95,12 +135,13 @@ export const FinancePage: React.FC<FinancePageProps> = ({
           <h1 className="text-[28px] font-semibold text-ink">Finance</h1>
           <Segmented
             value={subTab}
-            onChange={setSubTab}
+            onChange={handleTabChange}
             options={
               canFullReports
                 ? [
                     { value: 'sales', label: 'Sales Report' },
                     { value: 'analysis', label: 'Analysis' },
+                    { value: 'reconciliation', label: 'Stock Audit' },
                     { value: 'shifts', label: 'Shifts' },
                   ]
                 : [{ value: 'shifts', label: 'Shifts' }]
@@ -437,6 +478,288 @@ export const FinancePage: React.FC<FinancePageProps> = ({
                 meta: `${h.count}`,
               }))}
             />
+          </>
+        )}
+
+        {subTab === 'reconciliation' && reconciliation && (
+          <>
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
+                <Segmented
+                  value={recScope}
+                  onChange={setRecScope}
+                  options={[
+                    { value: 'drink', label: 'Bar Drinks' },
+                    { value: 'all', label: 'All Tracked Stock' },
+                  ]}
+                />
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const prev = shiftCustomWeekRange(dateFrom, -1);
+                      setDateFrom(prev.from);
+                      setDateTo(prev.to);
+                    }}
+                    className="h-10 px-2.5 text-[13px]"
+                    title="Step back 1 full week"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Prev Week
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const prev = lastCompletedWeekRange();
+                      setDateFrom(prev.from);
+                      setDateTo(prev.to);
+                    }}
+                    className="h-10 px-3 text-[13px]"
+                  >
+                    Last Week (Mon–Sun)
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setDateFrom(startOfWeekStr());
+                      setDateTo(todayDateStr());
+                    }}
+                    className="h-10 px-3 text-[13px]"
+                  >
+                    This Week
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const next = shiftCustomWeekRange(dateFrom, 1);
+                      setDateFrom(next.from);
+                      setDateTo(next.to);
+                    }}
+                    className="h-10 px-2.5 text-[13px]"
+                    title="Step forward 1 full week"
+                  >
+                    Next Week
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  try {
+                    await api.exportStockReconciliationExcel({
+                      date_from: dateFrom,
+                      date_to: dateTo,
+                      scope: recScope,
+                    });
+                    onToast('Bar stock reconciliation Excel saved (2 sheets).', 'info', {
+                      actionLabel: 'Open Folder',
+                      onAction: () => void api.openExportsFolder(),
+                    });
+                  } catch (e) {
+                    onToast(extractError(e), 'error');
+                  }
+                }}
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                Export Reconciliation Excel
+              </Button>
+            </div>
+
+            <div className="text-[14px] text-ink-2">
+              Audit Period:{' '}
+              <strong className="text-ink tabular-nums">
+                {formatDateWithWeekday(reconciliation.date_from)}
+              </strong>{' '}
+              to{' '}
+              <strong className="text-ink tabular-nums">
+                {formatDateWithWeekday(reconciliation.date_to)}
+              </strong>{' '}
+              <span className="tabular-nums">
+                ({countInclusiveDays(reconciliation.date_from, reconciliation.date_to)} day(s))
+              </span>{' '}
+              · <strong className="text-ink tabular-nums">{reconciliation.items_count}</strong> tracked item(s) ·{' '}
+              <strong className="text-ink tabular-nums">{reconciliation.counted_items_count}</strong> with physical count posted
+            </div>
+
+            <StatRow
+              items={[
+                {
+                  label: 'Settled Sales',
+                  value: formatMoney(reconciliation.total_actual_sales_net, currency),
+                  subtitle: `${formatQty(reconciliation.total_sold_qty)} units sold`,
+                  tone: 'accent',
+                },
+                {
+                  label: 'Closing Stock Value',
+                  value: formatMoney(reconciliation.total_closing_cost_value, currency),
+                  subtitle: `${formatQty(reconciliation.total_actual_closing_qty)} units on hand`,
+                },
+                {
+                  label: 'Variance (Cost)',
+                  value: `${reconciliation.total_variance_cost_value > 0 ? '+' : ''}${formatMoney(reconciliation.total_variance_cost_value, currency)}`,
+                  subtitle: `${reconciliation.total_variance_qty > 0 ? '+' : ''}${formatQty(reconciliation.total_variance_qty)} units`,
+                  tone: reconciliation.total_variance_cost_value < 0 ? 'danger' : 'default',
+                },
+                {
+                  label: 'Variance (Retail)',
+                  value: `${reconciliation.total_variance_retail_value > 0 ? '+' : ''}${formatMoney(reconciliation.total_variance_retail_value, currency)}`,
+                  subtitle: `${reconciliation.shortage_items_count} shortage item(s)`,
+                  tone: reconciliation.total_variance_retail_value < 0 ? 'danger' : 'default',
+                },
+              ]}
+            />
+
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead className="border-b border-hairline">
+                  <tr className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-2">
+                    <th className="py-3 text-left">Item</th>
+                    <th className="py-3 text-left">Category</th>
+                    <th className="py-3 text-right">Opening</th>
+                    <th className="py-3 text-right">Restocked</th>
+                    <th className="py-3 text-right">Net Sold</th>
+                    <th className="py-3 text-right">Adj</th>
+                    <th className="py-3 text-right">Expected</th>
+                    <th className="py-3 text-right">Actual</th>
+                    <th className="py-3 text-right">Variance</th>
+                    <th className="py-3 text-right">Settled Sales</th>
+                    <th className="py-3 text-right">Var (Cost)</th>
+                    <th className="py-3 text-right">Var (Retail)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline">
+                  {reconciliation.rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={12} className="py-10 text-center text-[15px] text-ink-2">
+                        No stock-tracked items found for this scope. Enable Stock Tracking on items in Inventory to audit them here.
+                      </td>
+                    </tr>
+                  ) : (
+                    reconciliation.rows.map((row) => (
+                      <tr key={row.menu_item_id} className="hover:bg-fill">
+                        <td className="py-3 text-[15px] font-medium text-ink">
+                          <div>{row.item_name}</div>
+                          <div className="text-[12px] text-ink-2">
+                            {row.unit}
+                            {row.has_physical_count ? ' · Counted' : ' · No count yet'}
+                          </div>
+                        </td>
+                        <td className="py-3 text-[14px] text-ink-2">{row.category_name}</td>
+                        <td className="py-3 text-right text-[14px] tabular-nums text-ink">
+                          {formatQty(row.opening_qty)}
+                        </td>
+                        <td className="py-3 text-right text-[14px] tabular-nums text-ink">
+                          {row.restocked_qty > 0 ? `+${formatQty(row.restocked_qty)}` : '0'}
+                        </td>
+                        <td className="py-3 text-right text-[14px] tabular-nums text-ink font-medium">
+                          {formatQty(row.sold_qty)}
+                        </td>
+                        <td className="py-3 text-right text-[14px] tabular-nums text-ink-2">
+                          {row.adjusted_qty === 0
+                            ? '0'
+                            : `${row.adjusted_qty > 0 ? '+' : ''}${formatQty(row.adjusted_qty)}`}
+                        </td>
+                        <td className="py-3 text-right text-[14px] tabular-nums text-ink">
+                          {formatQty(row.expected_closing_qty)}
+                        </td>
+                        <td className="py-3 text-right text-[14px] tabular-nums font-semibold text-ink">
+                          {formatQty(row.actual_closing_qty)}
+                        </td>
+                        <td
+                          className={`py-3 text-right text-[14px] tabular-nums font-semibold ${
+                            row.variance_qty < 0
+                              ? 'text-danger-ink'
+                              : row.variance_qty > 0
+                                ? 'text-accent-ink'
+                                : 'text-ink-2'
+                          }`}
+                        >
+                          {row.variance_qty === 0
+                            ? '0'
+                            : `${row.variance_qty > 0 ? '+' : ''}${formatQty(row.variance_qty)}`}
+                        </td>
+                        <td className="py-3 text-right text-[14px] tabular-nums text-ink">
+                          {formatMoney(row.actual_sales_net)}
+                        </td>
+                        <td
+                          className={`py-3 text-right text-[14px] tabular-nums ${
+                            row.variance_cost_value < 0 ? 'text-danger-ink font-semibold' : 'text-ink-2'
+                          }`}
+                        >
+                          {row.variance_cost_value === 0
+                            ? '0'
+                            : `${row.variance_cost_value > 0 ? '+' : ''}${formatMoney(row.variance_cost_value)}`}
+                        </td>
+                        <td
+                          className={`py-3 text-right text-[14px] tabular-nums ${
+                            row.variance_retail_value < 0 ? 'text-danger-ink font-semibold' : 'text-ink-2'
+                          }`}
+                        >
+                          {row.variance_retail_value === 0
+                            ? '0'
+                            : `${row.variance_retail_value > 0 ? '+' : ''}${formatMoney(row.variance_retail_value)}`}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+                {reconciliation.rows.length > 0 && (
+                  <tfoot className="border-t-2 border-hairline">
+                    <tr className="text-[14px] font-semibold text-ink tabular-nums">
+                      <td colSpan={2} className="py-3.5">
+                        Total ({reconciliation.rows.length} items)
+                      </td>
+                      <td className="py-3.5 text-right">{formatQty(reconciliation.total_opening_qty)}</td>
+                      <td className="py-3.5 text-right">
+                        {reconciliation.total_restocked_qty > 0
+                          ? `+${formatQty(reconciliation.total_restocked_qty)}`
+                          : '0'}
+                      </td>
+                      <td className="py-3.5 text-right">{formatQty(reconciliation.total_sold_qty)}</td>
+                      <td className="py-3.5 text-right text-ink-2">—</td>
+                      <td className="py-3.5 text-right">
+                        {formatQty(reconciliation.total_expected_closing_qty)}
+                      </td>
+                      <td className="py-3.5 text-right">
+                        {formatQty(reconciliation.total_actual_closing_qty)}
+                      </td>
+                      <td
+                        className={`py-3.5 text-right ${
+                          reconciliation.total_variance_qty < 0
+                            ? 'text-danger-ink'
+                            : reconciliation.total_variance_qty > 0
+                              ? 'text-accent-ink'
+                              : ''
+                        }`}
+                      >
+                        {reconciliation.total_variance_qty === 0
+                          ? '0'
+                          : `${reconciliation.total_variance_qty > 0 ? '+' : ''}${formatQty(reconciliation.total_variance_qty)}`}
+                      </td>
+                      <td className="py-3.5 text-right">
+                        {formatMoney(reconciliation.total_actual_sales_net)}
+                      </td>
+                      <td
+                        className={`py-3.5 text-right ${
+                          reconciliation.total_variance_cost_value < 0 ? 'text-danger-ink' : ''
+                        }`}
+                      >
+                        {formatMoney(reconciliation.total_variance_cost_value)}
+                      </td>
+                      <td
+                        className={`py-3.5 text-right ${
+                          reconciliation.total_variance_retail_value < 0 ? 'text-danger-ink' : ''
+                        }`}
+                      >
+                        {formatMoney(reconciliation.total_variance_retail_value)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
           </>
         )}
 

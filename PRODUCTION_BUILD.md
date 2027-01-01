@@ -199,10 +199,15 @@ Update the two download redirect destinations in `Hosila Website/vercel.json` (a
 
 The website in `Hosila Website/` uses **pure Vanilla HTML5 + CSS + JS ES modules**, with **Three.js + GSAP** served locally from `/vendor/`, Markdown release notes in `releases-md/*.md`, and static **Astro Starlight** docs in `docs-starlight/`.
 
-### Adding a New Product Release Note
-1. Add or edit a Markdown file in `Hosila Website/releases-md/` (e.g., `pms-1.1.0.md` or `ims-1.1.0.md`).
-   - Keep copy in **plain hospitality business language** (no developer/infrastructure jargon).
-2. Rebuild/sync all static HTML pages, RSS feed, `robots.txt`, and `sitemap.xml`:
+### Adding a New Product Release Note & Version Bump (Automated)
+1. Run the 1-command version bump helper from the **`Hosila Suite/`** root to bump `package.json`, `tauri.conf.json`, `Cargo.toml`, generate `Hosila Website/releases-md/<product>-<version>.md`, and automatically sync all website pages, RSS feed, `vercel.json`, and `_redirects` to the new version:
+   ```powershell
+   node .\scripts\bump-version.mjs pos patch "Fix receipt cut delay" --kind fixed
+   # or minor / major / explicit version (e.g. 1.2.0):
+   node .\scripts\bump-version.mjs pos 1.2.0 "Add new feature" --kind added --note "Plain-language feature description."
+   ```
+   - Keep copy in **plain hospitality & retail business language** (no developer/infrastructure jargon).
+2. Or edit any Markdown file in `Hosila Website/releases-md/` manually and rebuild/sync all static HTML pages, download redirects, RSS feed, `robots.txt`, and `sitemap.xml`:
    ```powershell
    cd "c:\Users\Administrator\Desktop\Hosila Suite\Hosila Website"
    # If only marketing pages, CSS, JS, or releases-md changed:
